@@ -1,0 +1,20 @@
+{
+ "n": 11,
+ "outcomes": {
+  "invented API path": 8,
+  "undefined name": 3
+ },
+ "per_op": {
+  "gcd": "invented API path",
+  "hamming": "invented API path",
+  "hypot": "undefined name",
+  "i0": "undefined name",
+  "ldexp": "invented API path",
+  "logspace": "invented API path",
+  "ptp": "invented API path",
+  "sinc": "invented API path",
+  "tri": "undefined name",
+  "logsumexp": "invented API path",
+  "rgb_to_grayscale": "invented API path"
+ }
+}

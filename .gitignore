@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+incoming/
+keras_wt/
+patch_wt/
+space_wt/
+adapter_raw/
+*.tar
+*.tar.zst
+adaption_state*.json
+state_*.json
+.env
+.tools/

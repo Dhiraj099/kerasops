@@ -1,0 +1,114 @@
+# KerasOps: package v1.7 (Claude, 9 Dec 2026): v3 dataset for run 2; review fixes
+
+A small model that writes Keras backend-agnostic `_<op>()` fallbacks, graded by Keras's own tests.
+Pinned to keras@5c5480d (2026-12-07), keras-mlx@ccf75b0, keras-openvino@89acd6a.
+
+## What's here
+
+| Path | What it is |
+|---|---|
+| `data/gold_all.jsonl` | All 53 merged `_<op>()` helpers with the backend-agnostic guard (49 numpy, 3 nn, 1 math), with PR, date, public spec and numpy-backend reference |
+| `data/train_gold.jsonl` | 36 helpers merged before 2026-11-04 (training) |
+| `data/tasks_eval.jsonl` | 35 eval tasks: 17 `eval_recent_gold` (merged 2026-11-04 to 12-07) + 18 `eval_queue` (no helper yet, no open PR). Leakage check passes |
+| `data/collected_ids.txt` | pytest node IDs for numpy/math/linalg/image op tests at the pinned commit |
+| `data/synth_rows_seed.jsonl` | 44 verified synthetic rows from 10 seed tasks (decompose, decompose_ref, repair) |
+| `data/sft_rows_gold.jsonl`, `data/gold_specs.json` | 105 gold SFT rows (36 gold + 69 repair) and their editable `<spec>` texts |
+| `runs/oracle_results.jsonl` | Grader calibration: 17/17 merged eval helpers pass on 4 backends |
+| `scripts/keras_test_grader.py` | `sweep` / `grade`: splices a candidate into a Keras worktree, runs the op's own tests with the agnostic path forced on, on numpy/jax/mlx/openvino; adds Gate-1 lint |
+| `scripts/force_agnostic_plugin.py` | pytest plugin that pins the agnostic flag on (parameterized tests otherwise reset it to False) |
+| `scripts/generate.py` | Kaggle GPU generation: Qwen3.5-4B (or + LoRA), greedy, thinking off; asserts LoRA weights actually loaded |
+| `kaggle_baseline.ipynb` | One-click baseline: generate, then grade |
+| `scripts/synth_build.py`, `synth_catalog_seed.py` | Synthetic task verifier (5 gates x 4 backends) and row builder, with bug mutations for repair rows |
+| `scripts/mine_gold.py`, `build_tasks.py` | Rebuild the data from a Keras checkout |
+| `scripts/repro_squareplus.py` | Repro of a real bug in merged Keras code (below) |
+| `gemini_diff/*.diff` | Changes to Gemini's scripts, for review |
+
+## Verified today
+- Grader: merged `hypot` passes 114-116 tests per backend on all 4; a broken version fails about 80; a missing-guard version passes tests but fails Gate 1.
+- Sweep of merged helpers with the agnostic path forced on: 49 of 53 ops have collected tests; jax 2,326 passed / 0 failed, numpy 2,318 passed / 0 failed. No tests collected for `rms_normalization`, `layer_normalization`, `squareplus` (nn_test.py needs torch, not installable here; Kaggle has it) and `cbrt`.
+- Oracle run: all 17 `eval_recent_gold` merged helpers spliced back through the grader pass on numpy, jax, mlx and openvino (17/17), so the grader does not reject correct code. Note `fliplr`/`flipud` have only 4 tests each.
+- `_sinc` (queue op) written by Claude: 14/14 tests on numpy, jax, mlx, openvino. It's a candidate PR once Dhiraj has reviewed and understood it.
+- Seed synthetic generator: 10/10 tasks pass all gates on 4 backends -> 44 rows; planted bugs are rejected (missing guard 10/10, public `ops` 10/10, single-where autodiff caught on jax).
+
+## Runs (Adaption AutoScientist, all raw mode, SFT LoRA, augmentation 0, reasoning off, voucher)
+| Run | Model | Data | Run ID | State file |
+|---|---|---|---|---|
+| 1 | Qwen/Qwen3.5-4B | v2 (1,494) | da0f12cb-b9f5-4d6d-9d61-7b368e87760a | adaption_state.json |
+| 2a | Qwen/Qwen3.5-4B | v3 (1,818) | 40f3b0b4-8f63-4a84-95b4-469abb7f5c2d | state_v3_4b.json |
+| 2b | Qwen/Qwen3.5-9B | v3 (1,818) | 21dffc53-2890-4327-96ef-cdb83908e360 | state_v3_9b.json |
+
+Base held-out baseline graded: 0/128 (89 crashes on invented API paths, 30 forbidden imports, 9 contract). Full base table: `runs/results_table_base.md`.
+
+## v1.7
+- **v3 dataset (`data/adaption_sft_v3.csv`, `data/sft_full_v3.jsonl`): 1,818 rows** = 1,200 from scratch + 618 repair (34%), 618 distinct functions, template share 21%. Adds Gemini's run-2 batch (`synth_catalog_gemini_7/8.py`): array creation with `dtype`, integer arithmetic, reductions with axis/keepdims/ddof, offset/shift with `k`, and `data_format` image utilities. 108/108 verified on numpy, jax, mlx, openvino; 12 near-duplicates of eval ops excluded (ptp-, inner/vdot-, correlate-, cdist-, meshgrid- and rgb_to_grayscale-like; reasons in `synth_build.NEAR_DUPLICATE_EXCLUDE`).
+- `assemble_dataset.py`: held-out rows are never assembled into training; the leakage check now covers eval v1, eval v2 and held-out names; `--tag` writes versioned outputs (v3 here; v1/v2 files unchanged).
+- **Run-2 options (decide after run-1 grading):** (a) Qwen3.5-4B warm-started from run 1 on v3 (push run 1's raw adapter to HF first); (b) Qwen3.5-4B fresh on v3; (c) Qwen3.5-9B on v3 (`adaption_run.py --model Qwen/Qwen3.5-9B --state state_9b.json`). Same settings otherwise (raw, SFT, LoRA, augmentation 0, reasoning off).
+- **Gemini's review applied:** `REPO_README.md` (patches provenance; headline wording "no merged helper at keras@5c5480d" + partial-overlap note; JSON snippet fix), `patches/INDEX.md` provenance note (sinc/rsqrt are Claude stand-ins), `space/README.md` + `space/requirements.txt` added, Space repo links now Space variables (`KOPS_MODEL_URL`, `KOPS_DATASET_URL`, `KOPS_CODE_URL`); fixed a missing `import os` in `space/app.py`. Gemini's updated cards + `HACKCULTURE_SUBMISSION.md` included.
+
+## v1.6
+- **Held-out synthetic eval (`data/tasks_heldout.jsonl`): 128 applied-science formula tasks** (physics, chemistry, finance, statistics, signal processing, geometry, biology), never trained on; all 128 pass every gate on 4 backends with their reference code. Max code-token overlap with any training function: 0.46 (no near-copies). Graded with `scripts/heldout_eval.py` (5 gates x 4 backends vs each task's reference; Gate 3 now flags any non-finite gradient where the verified reference's gradient is finite, so unguarded sqrt/log at a boundary is caught).
+- **Kaggle task files:** `data/tasks_r1_all.jsonl` (181 = 53 Keras ops + 128 held-out) for the trained run; `data/tasks_heldout.jsonl` for the base model on held-out; `data/tasks_cutoff_base.jsonl` (21) for the optional 4,096-token robustness check. `kaggle_generate.ipynb` lists the settings.
+- **Patches (`patches/`):** `scripts/make_patches.py` turns passing answers into idiomatic, ruff-clean Keras patches (helper placement, routing, imports, `BACKEND_AGNOSTIC_OPS` test parameterization) verified on 4 backends with the flag default and forced. Included: `sinc` 26/26, `rsqrt` 22/22 (stand-ins written by Claude), and the **`squareplus` bug fix** 24/24 (before: 5/13 with the agnostic path forced). Torch-only nn tests not run (no torch here).
+- **Results explorer (`explorer/`):** one self-contained HTML (`index.html`, base; `demo_two_models.html` layout demo). Rebuild with `explorer/build_explorer.py --model NAME:RESULTS:COMPLETIONS ...`.
+- **KerasOps Verifier Space (`space/`):** Gradio app for CPU: paste a helper, run Gate 1 + Keras tests on numpy/jax with the agnostic path forced; unsafe code blocked. Self-test 5/5 (10-16 s per check).
+- **Release kit (`release/`):** `push_to_hub.py` (adapter / merged / dataset repo with data + code + results), `push_to_kaggle.py` (Kaggle Model + Dataset), `merge_adapter.py`; `kaggle_reproduce.ipynb` (one-click judge reproduction); `scripts/summarize_results.py` (results table incl. clean queue and held-out).
+- **Visualize:** `data/visualize_v2.csv` = v2 training rows + family/feature columns (source, kind, family, repair bug, lines, double-where, dtype/axis/data_format args). Thinnest families: array creation 84 rows, integer arithmetic 75.
+- **adaption_run.py --model** (e.g. Qwen/Qwen3.5-9B) with separate state files.
+- **Run-2 training batch (NumPy-API-shaped tasks): not produced.** The agent was stopped by Anthropic safeguards twice (false positive per the error text). Options: rerun in a new session / other model, or Gemini writes it; Claude verifies either way.
+- Repo skeleton: `REPO_README.md`, `LICENSE` (Apache 2.0), `.gitignore`.
+
+## v1.5
+- **53-task baseline** (`runs/baseline_v2_summary.json`): clean queue **0/32** (headline), all queue 0/36, recent-gold 1/17, all 1/53. Causes over 53: 21 cut off while rambling, 16 invented API paths, 13 forbidden imports, 2 wrong logic.
+- **Exposed eval ops (rule):** an eval op is exposed if some training function implements the same core formula up to a constant or comparison. Exposed: `logaddexp`, `logaddexp2` (8 training functions use the stable max + log1p(exp(-|x|)) identity), `arctanh` (affine `logit`), `tri` (eye/band mask construction). Graded and reported, not in the headline. Partial (kept in the headline, disclosed): `logsumexp`, `tril`, `triu`. Training data unchanged (Gemini's audit + Claude's wider scan).
+- **Headline = clean queue, 32 ops.** Also reported: all 36 queue ops, recent-gold 17, Adaption win rate.
+- Notebook: adapter cell accepts `ADAPTER_ARCHIVE = 'auto'` (finds a tar, tar.zst or Kaggle-unpacked adapter under /kaggle/input).
+- Gemini's cards (MODEL_CARD, DATASET_CARD, KAGGLE_MODEL_DESCRIPTION, RESULTS_TABLE_TEMPLATE) included; need the exposed-op headline update.
+
+## v1.4
+- **Run 1 (Adaption):** `da0f12cb-b9f5-4d6d-9d61-7b368e87760a`, Qwen/Qwen3.5-4B, SFT LoRA, chat format, loss on answers only, augmentation 0, reasoning off, 3 rounds, target win rate 0.7, on the v2 dataset (`data/adaption_sft_v2.csv`, 1,494 rows). Launched with `scripts/adaption_run.py` (raw datasets must be mapped as `original_prompt` / `original_completion`).
+- **v2 dataset:** v1 + Gemini batch 2 (144/145 tasks verified on 4 backends; 10 near-duplicates of eval ops excluded, reasons in `synth_build.NEAR_DUPLICATE_EXCLUDE`). 1,494 rows: 984 from scratch, 510 repair (34%), 510 distinct functions, template share 26%.
+- **Eval v2 (`data/tasks_eval_v2.jsonl`): 53 tasks = 17 recent-gold + 36 queue** (18 new queue ops in `data/tasks_eval_new.jsonl`: logaddexp, meshgrid, trunc, tensordot, triu, unravel_index, count_nonzero, cross, digitize, arcsinh, arctanh, arccosh, erfc, pinv, lstsq, rgb_to_hsv, hsv_to_rgb, gaussian_blur). Chosen as composable ops with tests and no near-duplicate in the v2 training data (norm, heaviside, bartlett and others excluded for that reason; pad_images/crop_images excluded because they are already composed in Keras). Checked: no v2 training row targets or defines any of them.
+- **Import ablation (fairness):** removing the forbidden import lines from the 11 affected base answers rescues none (8 then fail on invented API paths, 3 on undefined names): `runs/baseline_import_ablation.json`.
+- **Notebook:** `kaggle_generate.ipynb` replaces `kaggle_baseline.ipynb`: generation only, plus an adapter cell (unpacks tar or tar.zst, detects the module prefix from the model structure, fixes the copy; the original archive stays untouched for run-2 warm start).
+
+## v1.3: baseline (Qwen/Qwen3.5-4B, greedy, thinking off, max 1,536 new tokens, same prompt as training)
+Graded here on numpy, jax, mlx, openvino with the fixed grader (`runs/results_base_v2.jsonl`):
+- **eval_queue: 0/18 pass@1** (headline split: no correct answer exists anywhere yet)
+- eval_recent_gold: 1/17 (only `fabs`)
+- Failure causes (`runs/baseline_failure_taxonomy.json`): 12 invented API paths (`backend.ops.reshape`, `backend.ops.mean`, `backend.floatx()` instead of `backend.ops.numpy.*` / `config.floatx()`); 11 forbidden imports (`from keras import dtypes` -> circular import); 9 rambling answers cut off at 1,536 tokens; 2 wrong logic.
+- Decision: GO. 32 of 34 failures are Keras-internals knowledge or output discipline, which the training data targets directly. Real proof is the trained model's queue score.
+- Grader fix in v1.3: the prompt promises names in scope (rule 6) that `math.py`, `image.py`, `nn.py` and `linalg.py` don't import (`image.py` lacks even `config`). The grader now adds the missing promised imports when splicing (`scope_shim` in splice notes); a correct `rsqrt` passes 12/12 on 4 backends. Baseline regraded with the fix: unchanged totals.
+- Protocol note: both models get the same 1,536-token budget. A robustness re-run of the 9 cut-off tasks with a larger budget is optional.
+- From now on Kaggle only generates; grading runs in Claude's workspace (4 backends).
+
+## v1.2: training dataset (1,062 rows, ready to upload)
+- `data/adaption_sft.csv`: `prompt`,`completion` only. Upload with `processing_mode="raw"` (no rewriting of code). `data/sft_full.jsonl`: same rows plus metadata (source, kind, op) for Visualize. `data/dataset_report.json`: counts.
+- Built by `scripts/assemble_dataset.py --max-repairs-per-task 1 --max-template-share 0.4`: 696 from-scratch rows (36 gold + 330 decompose + 330 decompose-with-reference) + 366 repair rows (34%); template share 36%; 366 distinct target functions.
+- Sources: gold 72 (36 + 36 repairs, Gemini-polished specs), Gemini catalogs 579 (193/197 tasks verified on numpy/jax/mlx/openvino; 5 near-duplicates of eval ops excluded: pearson_pair_axis~corrcoef, reverse_first/last_axis~flipud/fliplr, two log-sum-exp implementations~logsumexp), templates 381 (127/139 verified), seed 30.
+- Leakage check: no eval op targeted or defined in any completion; no duplicate prompts.
+- Every task is dropped unless it passes all gates on all 4 backends. 16 tasks fell to one OpenVINO quirk: native `keras.ops.max`/`min` ignore NaN (`max([1, nan, 3])` = 3.0 on OpenVINO, NaN on numpy/jax/mlx), a second real cross-backend difference.
+
+## v1.1 fixes (from Gemini's review + follow-up checks)
+1. `synth_build.py`: repair prompts no longer drop the `Returns:` description (24/24 rows were affected).
+2. `synth_build.py`: `decompose_ref` prompts now carry a full reference-function block, same structure as eval prompts.
+3. `gold_rows.py` (new): 36 gold rows get `<spec>` blocks (rule-generated, conservative; editable in `data/gold_specs.json`) plus 69 Gate-1-verified repair rows -> `data/sft_rows_gold.jsonl` (105 rows).
+4. `generate.py`: sets `pad_token`, default `--batch-size 4`, retries one prompt at a time on CUDA OOM.
+5. `keras_test_grader.py`: Gemini's reroute check found a real hole. 5 queue ops (`lcm`, `ldexp`, `logaddexp2`, `nan_to_num`, `rsqrt`) store the native op as `call_fn = backend.ops.<m>.<op>`, which was not rerouted (some tests would have hit the native op). 3 gold ops (`exp2`, `gcd`, `divide_no_nan`) bind `call_fn = _<op>` at import, which would have made every candidate fail at import. Both now use late-bound lambdas, and the grader reports `UNROUTED_REFERENCES` if any native reference is left.
+
+## Real bug found in merged Keras code: `squareplus`
+With the agnostic path on, `keras.ops.squareplus(int32 [1,2,3])` returns int32 `[1,2,3]`; the native path returns float32 `[1.618, 2.414, 3.303]`. `_squareplus` casts the result back to `x.dtype`, and `test_squareplus` (dtype) is not parameterized with `BACKEND_AGNOSTIC_OPS`, so CI never runs the fallback on ints. Fix: promote with `dtypes.promote_to_float_dtype` like the numpy backend, and parameterize the dtype test. Needs an approved issue first (PR validation converts PRs without one to draft).
+
+## Changes to Gemini's scripts (see `gemini_diff/`)
+1. **API paths (critical):** on keras master, `keras.src.backend` has no `convert_to_tensor`, `convert_to_numpy`, `standardize_dtype` or `floatx`. They are `backend.ops.convert_to_tensor`, `backend.ops.convert_to_numpy`, `keras.src.backend.common.standardize_dtype` and `config.floatx()`. Unfixed, Gates 2 and 4 error on every candidate, and the `_sinc` example taught a broken API.
+2. **Gate 1 `.shape`:** rejected 12 of 53 merged helpers. Now `len(x.shape)` and f-strings pass, and `x.shape[i]` / `tuple(x.shape)` are warnings (merged argpartition, cov and nanquantile use them). Result: 52/53 merged helpers pass; the remaining one (`layer_normalization`, 2025) really assigns a bare `x.shape`.
+3. **Gate 1 public API:** `from keras import ops` plus `ops.sin(...)` was not caught; now flagged.
+4. **Gates 3/4 per-op rules:** new optional `native_fn`. The dtype must match the native op (fmax, fmin and fmod keep ints), and NaN gradients are flagged only where the native gradient is finite (cbrt and fmod are undefined at 0). Without this, 5 of 14 merged elementwise ops failed; with it 13/14, and the 14th is the real squareplus bug.
+5. **Prompt rules:** `backend.ops.convert_to_tensor`; `promote_to_float_dtype` / `result_type`; the `.shape` nuance; names in scope (`python_math`, `canonicalize_axis`, ...); optional numpy-backend reference section (`OpExample.reference_impl`).
+
+## Adaption facts that change the plan
+- DPO on Adaption needs at least 12,000 rows, whatever the model (supported-models page), so round 2 is a warm-start SFT with repair rows unless we can generate 12k+ verified pairs.
+- Upload in `processing_mode="raw"`; minimum 1,000 SFT rows for Qwen3.5-4B.
+
+## Run the baseline (Kaggle)
+1. Upload `kops_day1.zip` as a Kaggle dataset; new notebook from `kaggle_baseline.ipynb`; GPU on, internet on.
+2. Run all cells. Download `runs_base.zip` and send it back. Claude can grade on all 4 backends here.

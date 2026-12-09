@@ -1,0 +1,756 @@
+{
+ "backends": {
+  "jax": {
+   "rms_normalization": {
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "layer_normalization": {
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "squareplus": {
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "cbrt": {
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "lgamma": {
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "hsplit": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "vsplit": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "float_power": {
+    "passed": 246,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "copysign": {
+    "passed": 246,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "cov": {
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "dsplit": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "allclose": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "angle": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "deg2rad": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "fmax": {
+    "passed": 114,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "fmin": {
+    "passed": 114,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "rad2deg": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "fmod": {
+    "passed": 114,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanmax": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanmin": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanmedian": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanargmax": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanargmin": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nansum": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nancumsum": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanmean": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nancumprod": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanprod": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanvar": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanstd": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanquantile": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanpercentile": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "argpartition": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 2,
+    "run_error": false,
+    "failures": []
+   },
+   "array_split": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "blackman": {
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "diagflat": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "corrcoef": {
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "correlate": {
+    "passed": 123,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "divide_no_nan": {
+    "passed": 116,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "dstack": {
+    "passed": 114,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "empty_like": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "exp2": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "fabs": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "fliplr": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "flipud": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "gcd": {
+    "passed": 34,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "geomspace": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "hamming": {
+    "passed": 28,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "hanning": {
+    "passed": 28,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "histogram": {
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "hypot": {
+    "passed": 116,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "i0": {
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "inner": {
+    "passed": 114,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   }
+  },
+  "numpy": {
+   "rms_normalization": {
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "layer_normalization": {
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "squareplus": {
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "cbrt": {
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "lgamma": {
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "hsplit": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "vsplit": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "float_power": {
+    "passed": 246,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "copysign": {
+    "passed": 246,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "cov": {
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "dsplit": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "allclose": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "angle": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "deg2rad": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "fmax": {
+    "passed": 114,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "fmin": {
+    "passed": 114,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "rad2deg": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "fmod": {
+    "passed": 114,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanmax": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanmin": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanmedian": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanargmax": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanargmin": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nansum": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nancumsum": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanmean": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nancumprod": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanprod": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanvar": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanstd": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanquantile": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "nanpercentile": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "argpartition": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 2,
+    "run_error": false,
+    "failures": []
+   },
+   "array_split": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "blackman": {
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "diagflat": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "corrcoef": {
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "correlate": {
+    "passed": 123,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "divide_no_nan": {
+    "passed": 114,
+    "failed": 0,
+    "skipped": 2,
+    "run_error": false,
+    "failures": []
+   },
+   "dstack": {
+    "passed": 114,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "empty_like": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "exp2": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "fabs": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "fliplr": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "flipud": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "gcd": {
+    "passed": 34,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "geomspace": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "hamming": {
+    "passed": 28,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "hanning": {
+    "passed": 28,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "histogram": {
+    "passed": 16,
+    "failed": 0,
+    "skipped": 4,
+    "run_error": false,
+    "failures": []
+   },
+   "hypot": {
+    "passed": 114,
+    "failed": 0,
+    "skipped": 2,
+    "run_error": false,
+    "failures": []
+   },
+   "i0": {
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "inner": {
+    "passed": 114,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   }
+  }
+ },
+ "ops_without_tests": [
+  "rms_normalization",
+  "layer_normalization",
+  "squareplus",
+  "cbrt"
+ ]
+}

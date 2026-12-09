@@ -1,0 +1,82 @@
+"""Publish KerasOps to Hugging Face: the LoRA adapter (model repo) and the data + code (dataset repo).
+
+  pip install -U huggingface_hub
+  huggingface-cli login                 # or: export HF_TOKEN=...   (your token; never share it)
+  python release/push_to_hub.py model   --repo YOUR_USER/kerasops-qwen3.5-4b-lora --adapter-dir /path/to/fixed_adapter
+  python release/push_to_hub.py merged  --repo YOUR_USER/kerasops-qwen3.5-4b --merged-dir /path/to/merged   (optional)
+  python release/push_to_hub.py dataset --repo YOUR_USER/kerasops-backend-agnostic-ops
+
+The adapter must be the key-fixed copy (scripts/fix_adaption_qwen_adapter.py) so it loads with
+AutoModelForCausalLM + PeftModel on the public Qwen/Qwen3.5-4B. Keep the raw Adaption download for warm starts.
+"""
+import argparse
+import shutil
+import tempfile
+from pathlib import Path
+
+from huggingface_hub import HfApi
+
+ROOT = Path(__file__).resolve().parent.parent
+DATASET_FILES = [
+    "data/adaption_sft_v2.csv", "data/sft_full_v2.jsonl", "data/adaption_sft_v1.csv",
+    "data/tasks_eval_v2.jsonl", "data/tasks_eval.jsonl", "data/tasks_eval_new.jsonl", "data/tasks_heldout.jsonl",
+    "data/gold_all.jsonl", "data/train_gold.jsonl", "data/gold_specs.json", "data/collected_ids.txt",
+    "data/dataset_report_v2.json",
+]
+CODE_DIRS = ["scripts", "release"]
+NOTEBOOKS = ["kaggle_generate.ipynb", "kaggle_reproduce.ipynb"]
+
+
+def stage_dataset(tmp):
+    out = Path(tmp)
+    for f in DATASET_FILES:
+        p = ROOT / f
+        if p.exists():
+            (out / f).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, out / f)
+    for d in CODE_DIRS:
+        shutil.copytree(ROOT / d, out / d, ignore=shutil.ignore_patterns("__pycache__", "zz_*", "*.pyc"))
+    for nb in NOTEBOOKS:
+        if (ROOT / nb).exists():
+            shutil.copy2(ROOT / nb, out / nb)
+    import glob
+    run_files = sorted(set(glob.glob(str(ROOT / "runs/completions_*.jsonl")) + glob.glob(str(ROOT / "runs/results_*.jsonl"))
+                           + glob.glob(str(ROOT / "runs/results_table*")) + glob.glob(str(ROOT / "runs/baseline_*.json"))
+                           + [str(ROOT / "runs/oracle_results.jsonl")]))
+    for f in [str(Path(x).relative_to(ROOT)) for x in run_files if "selftest" not in x and "sanity" not in x and "rsqrt_check" not in x and "gold3" not in x]:
+        p = ROOT / f
+        if p.exists():
+            (out / f).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, out / f)
+    shutil.copy2(ROOT / "DATASET_CARD.md", out / "README.md")
+    return out
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("what", choices=["model", "merged", "dataset"])
+    p.add_argument("--repo", required=True)
+    p.add_argument("--adapter-dir")
+    p.add_argument("--merged-dir")
+    p.add_argument("--private", action="store_true")
+    a = p.parse_args()
+    api = HfApi()
+    repo_type = "dataset" if a.what == "dataset" else "model"
+    api.create_repo(a.repo, repo_type=repo_type, private=a.private, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        if a.what == "dataset":
+            folder = stage_dataset(tmp)
+        else:
+            src = Path(a.adapter_dir if a.what == "model" else a.merged_dir)
+            need = "adapter_model.safetensors" if a.what == "model" else "config.json"
+            assert (src / need).exists(), f"{need} not found in {src}"
+            folder = Path(tmp) / "repo"
+            shutil.copytree(src, folder)
+            shutil.copy2(ROOT / "MODEL_CARD.md", folder / "README.md")
+        api.upload_folder(repo_id=a.repo, folder_path=str(folder), repo_type=repo_type,
+                          commit_message=f"KerasOps {a.what} upload")
+    print(f"done: https://huggingface.co/{'datasets/' if repo_type == 'dataset' else ''}{a.repo}")
+
+
+if __name__ == "__main__":
+    main()

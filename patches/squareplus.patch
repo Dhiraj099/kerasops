@@ -1,0 +1,59 @@
+diff --git a/keras/src/ops/nn.py b/keras/src/ops/nn.py
+index 35b429add..651e398bb 100644
+--- a/keras/src/ops/nn.py
++++ b/keras/src/ops/nn.py
+@@ -324,6 +324,7 @@ def _squareplus(x, b=4):
+     ):
+         return backend.ops.nn.squareplus(x, b)
+     x = backend.ops.convert_to_tensor(x)
++    x = backend.ops.cast(x, dtypes.promote_to_float_dtype(x.dtype))
+     b = backend.ops.convert_to_tensor(b, dtype=x.dtype)
+     y = (x + backend.ops.numpy.sqrt(backend.ops.numpy.square(x) + b)) / 2.0
+     return backend.ops.cast(y, dtype=x.dtype)
+diff --git a/keras/src/ops/nn_test.py b/keras/src/ops/nn_test.py
+index 3924f8a5f..213dcabca 100644
+--- a/keras/src/ops/nn_test.py
++++ b/keras/src/ops/nn_test.py
+@@ -51,6 +51,11 @@ from keras.src.testing.op_test_case import X
+ from keras.src.testing.op_test_case import Z
+ from keras.src.testing.test_utils import named_product
+ 
++BACKEND_AGNOSTIC_OPS = [
++    {"testcase_name": "backend_specific", "backend_agnostic_ops": False},
++    {"testcase_name": "backend_agnostic", "backend_agnostic_ops": True},
++]
++
+ 
+ def _dot_product_attention(
+     query, key, value, bias=None, mask=None, scale=None, is_causal=False
+@@ -1718,7 +1723,10 @@ class NNOpsCorrectnessTest(testing.TestCase):
+             [0.0, 0.0, 1.0, 2.0, 3.0],
+         )
+ 
+-    def test_squareplus(self):
++    @parameterized.named_parameters(named_product(BACKEND_AGNOSTIC_OPS))
++    def test_squareplus(self, backend_agnostic_ops):
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
+         x = np.array([-0.5, 0, 1, 2, 3], dtype=np.float32)
+         self.assertAllClose(
+             knn.squareplus(x),
+@@ -3406,12 +3414,16 @@ class NNOpsDtypeTest(testing.TestCase):
+         )
+ 
+     @parameterized.named_parameters(
+-        named_product(dtype=FLOAT_DTYPES + INT_DTYPES + ["bool"])
++        named_product(
++            BACKEND_AGNOSTIC_OPS, dtype=FLOAT_DTYPES + INT_DTYPES + ["bool"]
++        )
+     )
+-    def test_squareplus(self, dtype):
++    def test_squareplus(self, backend_agnostic_ops, dtype):
+         import jax.nn as jnn
+         import jax.numpy as jnp
+ 
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
+         x = knp.ones((2), dtype=dtype)
+         x_jax = jnp.ones((2), dtype=dtype)
+         expected_dtype = standardize_dtype(jnn.squareplus(x_jax).dtype)

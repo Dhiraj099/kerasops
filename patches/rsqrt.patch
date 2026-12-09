@@ -1,0 +1,73 @@
+diff --git a/keras/src/ops/math.py b/keras/src/ops/math.py
+index 6598744b2..c0a9b275a 100644
+--- a/keras/src/ops/math.py
++++ b/keras/src/ops/math.py
+@@ -7,6 +7,7 @@ from keras.src.api_export import keras_export
+ from keras.src.backend import config
+ from keras.src.backend.common import KerasTensor
+ from keras.src.backend.common import any_symbolic_tensors
++from keras.src.backend.common import dtypes
+ from keras.src.backend.common.dtypes import canonicalize_dtype
+ from keras.src.backend.common.dtypes import promote_to_float_dtype
+ from keras.src.backend.common.dtypes import result_type
+@@ -1154,8 +1155,20 @@ def istft(
+     )
+ 
+ 
++def _rsqrt(x):
++    if not config._use_backend_agnostic_ops() and hasattr(
++        backend.ops.math, "rsqrt"
++    ):
++        return backend.ops.math.rsqrt(x)
++    x = backend.ops.convert_to_tensor(x)
++    x = backend.ops.cast(x, dtypes.promote_to_float_dtype(x.dtype))
++    return backend.ops.numpy.divide(
++        backend.ops.numpy.ones_like(x), backend.ops.numpy.sqrt(x)
++    )
++
++
+ class Rsqrt(ElementwiseUnaryOperation):
+-    call_fn = backend.ops.math.rsqrt
++    call_fn = _rsqrt
+     promote_to_float = True
+ 
+ 
+@@ -1177,7 +1190,7 @@ def rsqrt(x):
+     """
+     if any_symbolic_tensors((x,)):
+         return Rsqrt().symbolic_call(x)
+-    return backend.ops.math.rsqrt(x)
++    return _rsqrt(x)
+ 
+ 
+ class Erf(ElementwiseUnaryOperation):
+diff --git a/keras/src/ops/math_test.py b/keras/src/ops/math_test.py
+index b2bc09de7..a3f229a21 100644
+--- a/keras/src/ops/math_test.py
++++ b/keras/src/ops/math_test.py
+@@ -1094,7 +1094,10 @@ class MathOpsCorrectnessTest(testing.TestCase):
+         ref = np.nan_to_num(ref, nan=0.0)
+         self.assertAllClose(output, ref, atol=1e-5, rtol=1e-5)
+ 
+-    def test_rsqrt(self):
++    @parameterized.named_parameters(named_product(BACKEND_AGNOSTIC_OPS))
++    def test_rsqrt(self, backend_agnostic_ops):
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
+         x = np.array([[1, 4, 9], [16, 25, 36]], dtype="float32")
+         self.assertAllClose(kmath.rsqrt(x), 1 / np.sqrt(x))
+         self.assertAllClose(kmath.Rsqrt()(x), 1 / np.sqrt(x))
+@@ -1419,9 +1422,11 @@ class MathDtypeTest(testing.TestCase):
+         )
+ 
+     @parameterized.named_parameters(
+-        named_product(dtype=FLOAT_DTYPES + INT_DTYPES)
++        named_product(BACKEND_AGNOSTIC_OPS, dtype=FLOAT_DTYPES + INT_DTYPES)
+     )
+-    def test_rsqrt(self, dtype):
++    def test_rsqrt(self, backend_agnostic_ops, dtype):
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
+         x = knp.ones((1,), dtype=dtype)
+         x_jax = jnp.ones((1,), dtype=dtype)
+ 

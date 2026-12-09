@@ -1,0 +1,793 @@
+{
+ "table": {
+  "eval_queue_clean (headline)": {
+   "base": {
+    "tasks": 32,
+    "pass@1": 0.0,
+    "k": 1,
+    "pass@k": 0.0,
+    "solved_tasks": 0
+   }
+  },
+  "eval_queue_exposed": {
+   "base": {
+    "tasks": 4,
+    "pass@1": 0.0,
+    "k": 1,
+    "pass@k": 0.0,
+    "solved_tasks": 0
+   }
+  },
+  "eval_queue (all)": {
+   "base": {
+    "tasks": 36,
+    "pass@1": 0.0,
+    "k": 1,
+    "pass@k": 0.0,
+    "solved_tasks": 0
+   }
+  },
+  "eval_recent_gold": {
+   "base": {
+    "tasks": 17,
+    "pass@1": 0.058823529411764705,
+    "k": 1,
+    "pass@k": 0.058823529411764705,
+    "solved_tasks": 1
+   }
+  },
+  "all Keras ops (53)": {
+   "base": {
+    "tasks": 53,
+    "pass@1": 0.018867924528301886,
+    "k": 1,
+    "pass@k": 0.018867924528301886,
+    "solved_tasks": 1
+   }
+  },
+  "eval_heldout (synthetic)": {
+   "base": {
+    "tasks": 128,
+    "pass@1": 0.0,
+    "k": 1,
+    "pass@k": 0.0,
+    "solved_tasks": 0
+   }
+  }
+ },
+ "causes": {
+  "base": {
+   "invented API path": 16,
+   "cut off (rambling)": 21,
+   "wrong logic": 2,
+   "passed": 1,
+   "forbidden import": 13
+  }
+ },
+ "per_op": {
+  "corrcoef": {
+   "split": "eval_recent_gold",
+   "base": false
+  },
+  "correlate": {
+   "split": "eval_recent_gold",
+   "base": false
+  },
+  "divide_no_nan": {
+   "split": "eval_recent_gold",
+   "base": false
+  },
+  "dstack": {
+   "split": "eval_recent_gold",
+   "base": false
+  },
+  "empty_like": {
+   "split": "eval_recent_gold",
+   "base": false
+  },
+  "exp2": {
+   "split": "eval_recent_gold",
+   "base": false
+  },
+  "fabs": {
+   "split": "eval_recent_gold",
+   "base": true
+  },
+  "fliplr": {
+   "split": "eval_recent_gold",
+   "base": false
+  },
+  "flipud": {
+   "split": "eval_recent_gold",
+   "base": false
+  },
+  "gcd": {
+   "split": "eval_recent_gold",
+   "base": false
+  },
+  "geomspace": {
+   "split": "eval_recent_gold",
+   "base": false
+  },
+  "hamming": {
+   "split": "eval_recent_gold",
+   "base": false
+  },
+  "hanning": {
+   "split": "eval_recent_gold",
+   "base": false
+  },
+  "histogram": {
+   "split": "eval_recent_gold",
+   "base": false
+  },
+  "hypot": {
+   "split": "eval_recent_gold",
+   "base": false
+  },
+  "i0": {
+   "split": "eval_recent_gold",
+   "base": false
+  },
+  "inner": {
+   "split": "eval_recent_gold",
+   "base": false
+  },
+  "kaiser": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "lcm": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "ldexp": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "logaddexp2": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "logspace": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "nan_to_num": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "ptp": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "sinc": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "trace": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "trapezoid": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "tri": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "tril": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "vander": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "vdot": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "logsumexp": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "rsqrt": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "cdist": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "rgb_to_grayscale": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "logaddexp": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "meshgrid": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "trunc": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "tensordot": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "triu": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "unravel_index": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "count_nonzero": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "cross": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "digitize": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "arcsinh": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "arctanh": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "arccosh": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "erfc": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "pinv": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "lstsq": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "rgb_to_hsv": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "hsv_to_rgb": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "gaussian_blur": {
+   "split": "eval_queue",
+   "base": false
+  },
+  "lorentz_gamma_from_beta": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "relativistic_velocity_addition": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "relativistic_doppler_factor": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "doppler_observed_frequency": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "underdamped_free_response": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "rc_charge_fraction": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "projectile_height": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "projectile_range": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "kinetic_energy": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "pendulum_period_ratio": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "van_der_waals_pressure": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "planck_spectral_shape": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "bose_einstein_occupancy": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "fermi_dirac_occupancy": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "blackbody_exitance": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "snell_refraction_angle": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "fresnel_normal_reflectance": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "thin_lens_image_distance": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "malus_transmitted_intensity": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "kepler_orbital_period": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "schwarzschild_time_dilation": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "torricelli_efflux_speed": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "aerodynamic_drag_force": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "quadratic_drag_fall_speed": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "vibration_transmissibility": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "lc_resonant_frequency": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "waveform_crest_factor": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "sound_pressure_level_db": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "decibel_to_amplitude": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "khz_to_mel": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "mel_to_khz": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "khz_to_bark": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "shannon_capacity_from_snr_db": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "mach_cone_half_angle": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "isentropic_pressure_ratio": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "normal_shock_downstream_mach": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "poiseuille_flow_rate": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "swamee_jain_friction": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "newton_cooling_temperature": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "series_rlc_phase": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "shockley_diode_current": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "thermistor_temperature": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "fabry_perot_transmission": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "log_decrement_from_damping": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "tsiolkovsky_delta_v": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "compton_scattered_energy": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "rydberg_wavenumber": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "hohmann_transfer_delta_v": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "otto_cycle_efficiency": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "total_internal_reflection_angle": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "fiber_numerical_aperture": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "speed_of_sound_air": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "barometric_pressure": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "tetens_vapor_pressure": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "wind_chill_index": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "magnus_dew_point": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "free_space_path_loss_db": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "black_scholes_call": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "continuous_discount_factor": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "monthly_compound_growth": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "annuity_present_value_factor": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "effective_annual_rate_monthly": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "net_present_value": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "macaulay_duration": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "sortino_ratio": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "cagr_five_years": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "fisher_real_rate": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "arrhenius_rate_ratio": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "michaelis_menten_rate": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "hill_occupancy": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "henderson_hasselbalch_ph": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "weak_acid_ph": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "nernst_potential_mv": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "beer_lambert_transmittance": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "antoine_water_vapor_pressure": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "second_order_concentration": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "debye_huckel_activity_coeff": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "einstein_heat_capacity_ratio": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "langevin_function": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "henyey_greenstein_phase": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "competitive_inhibition_rate": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "lognormal_mean": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "lognormal_variance": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "cohens_d": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "probability_to_odds": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "proportion_standard_error": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "wilson_lower_bound": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "logistic_population": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "gompertz_growth": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "exponential_smoothing": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "weibull_survival": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "student_t3_pdf": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "gaussian_kl_to_standard": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "bayes_posterior_probability": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "beta_distribution_variance": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "laplace_cdf_std": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "butterworth_attenuation_db": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "aliased_frequency": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "am_waveform": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "sawtooth_wave": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "triangle_wave": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "ricker_wavelet": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "linear_chirp": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "rapp_amplifier_output": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "a_law_compress": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "pre_emphasis_filter": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "total_harmonic_distortion": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "spectral_flatness": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "polygon_interior_angle": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "regular_polygon_area": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "haversine_central_angle": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "triangle_side_60deg": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "ellipse_perimeter_ramanujan": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "sphere_volume_from_area": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "shoelace_polygon_area": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "catenary_sag": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "circular_segment_area": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "spheroid_surface_area": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "lotka_volterra_prey_rate": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "kleiber_metabolic_rate": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "dubois_body_surface_area": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "bateman_oral_concentration": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "ghk_flux_factor": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "bazett_corrected_qt": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "normalized_difference_vegetation_index": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "herd_immunity_threshold": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "haploid_selection_frequency": {
+   "split": "eval_heldout",
+   "base": false
+  },
+  "radiocarbon_age": {
+   "split": "eval_heldout",
+   "base": false
+  }
+ }
+}

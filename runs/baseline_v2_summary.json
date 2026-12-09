@@ -1,0 +1,317 @@
+{
+ "exposed_ops": [
+  "arctanh",
+  "logaddexp",
+  "logaddexp2",
+  "tri"
+ ],
+ "summary": {
+  "queue_clean (headline)": {
+   "n": 32,
+   "pass@1": 0,
+   "causes": {
+    "cut off (rambling)": 16,
+    "invented API path": 8,
+    "forbidden import": 8
+   }
+  },
+  "queue_all": {
+   "n": 36,
+   "pass@1": 0,
+   "causes": {
+    "cut off (rambling)": 18,
+    "invented API path": 9,
+    "forbidden import": 9
+   }
+  },
+  "recent_gold": {
+   "n": 17,
+   "pass@1": 1,
+   "causes": {
+    "invented API path": 7,
+    "cut off (rambling)": 3,
+    "wrong logic": 2,
+    "passed": 1,
+    "forbidden import": 4
+   }
+  },
+  "all_53": {
+   "n": 53,
+   "pass@1": 1,
+   "causes": {
+    "invented API path": 16,
+    "cut off (rambling)": 21,
+    "wrong logic": 2,
+    "passed": 1,
+    "forbidden import": 13
+   }
+  }
+ },
+ "per_op": {
+  "corrcoef": {
+   "split": "eval_recent_gold",
+   "passed": false,
+   "cause": "invented API path"
+  },
+  "correlate": {
+   "split": "eval_recent_gold",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "divide_no_nan": {
+   "split": "eval_recent_gold",
+   "passed": false,
+   "cause": "invented API path"
+  },
+  "dstack": {
+   "split": "eval_recent_gold",
+   "passed": false,
+   "cause": "invented API path"
+  },
+  "empty_like": {
+   "split": "eval_recent_gold",
+   "passed": false,
+   "cause": "wrong logic"
+  },
+  "exp2": {
+   "split": "eval_recent_gold",
+   "passed": false,
+   "cause": "invented API path"
+  },
+  "fabs": {
+   "split": "eval_recent_gold",
+   "passed": true,
+   "cause": "passed"
+  },
+  "fliplr": {
+   "split": "eval_recent_gold",
+   "passed": false,
+   "cause": "invented API path"
+  },
+  "flipud": {
+   "split": "eval_recent_gold",
+   "passed": false,
+   "cause": "invented API path"
+  },
+  "gcd": {
+   "split": "eval_recent_gold",
+   "passed": false,
+   "cause": "forbidden import"
+  },
+  "geomspace": {
+   "split": "eval_recent_gold",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "hamming": {
+   "split": "eval_recent_gold",
+   "passed": false,
+   "cause": "forbidden import"
+  },
+  "hanning": {
+   "split": "eval_recent_gold",
+   "passed": false,
+   "cause": "wrong logic"
+  },
+  "histogram": {
+   "split": "eval_recent_gold",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "hypot": {
+   "split": "eval_recent_gold",
+   "passed": false,
+   "cause": "forbidden import"
+  },
+  "i0": {
+   "split": "eval_recent_gold",
+   "passed": false,
+   "cause": "forbidden import"
+  },
+  "inner": {
+   "split": "eval_recent_gold",
+   "passed": false,
+   "cause": "invented API path"
+  },
+  "kaiser": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "lcm": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "invented API path"
+  },
+  "ldexp": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "forbidden import"
+  },
+  "logaddexp2": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "logspace": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "forbidden import"
+  },
+  "nan_to_num": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "invented API path"
+  },
+  "ptp": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "forbidden import"
+  },
+  "sinc": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "forbidden import"
+  },
+  "trace": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "trapezoid": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "tri": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "forbidden import"
+  },
+  "tril": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "vander": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "vdot": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "invented API path"
+  },
+  "logsumexp": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "forbidden import"
+  },
+  "rsqrt": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "invented API path"
+  },
+  "cdist": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "invented API path"
+  },
+  "rgb_to_grayscale": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "forbidden import"
+  },
+  "logaddexp": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "invented API path"
+  },
+  "meshgrid": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "trunc": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "invented API path"
+  },
+  "tensordot": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "triu": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "unravel_index": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "invented API path"
+  },
+  "count_nonzero": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "cross": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "digitize": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "arcsinh": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "forbidden import"
+  },
+  "arctanh": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "arccosh": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "erfc": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "forbidden import"
+  },
+  "pinv": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "lstsq": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "rgb_to_hsv": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "invented API path"
+  },
+  "hsv_to_rgb": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  },
+  "gaussian_blur": {
+   "split": "eval_queue",
+   "passed": false,
+   "cause": "cut off (rambling)"
+  }
+ }
+}

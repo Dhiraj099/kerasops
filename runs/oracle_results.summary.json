@@ -1,0 +1,11 @@
+{
+ "n": 17,
+ "pass@1": 1.0,
+ "tests_pass_rate": 1.0,
+ "categories": {
+  "ok": 17
+ },
+ "by_split": {
+  "eval_recent_gold": 1.0
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "n": 11,
+ "pass@1": 0.0,
+ "tests_pass_rate": 0.0,
+ "categories": {
+  "test_failure": 11
+ },
+ "by_split": {
+  "eval_recent_gold": 0.0,
+  "eval_queue": 0.0
+ }
+}

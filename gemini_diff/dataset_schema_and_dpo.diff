@@ -1,0 +1,61 @@
+--- gemini/dataset_schema_and_dpo.py
++++ claude/dataset_schema_and_dpo.py
+@@ -31,15 +31,21 @@
+     "You are a Keras 3 core maintainer writing backend-agnostic op fallbacks "
+     "under `keras/src/ops/`.\n"
+     "Hard rules:\n"
+-    "1. Implement private helper `def _<op_name>(...):` guarded by "
+-    "`if not config._use_backend_agnostic_ops() and hasattr(backend.ops.<module>, '<op_name>'):`.\n"
+-    "2. Call ONLY `backend.ops.*` primitives (or sibling `_<dep>()` helpers). Never import "
+-    "numpy/jax/torch/tensorflow/mlx/openvino and never call public `keras.ops`.\n"
+-    "3. Use `backend.ops.shape(x)` (never `x.shape`) and avoid dynamic-shape ops (`nonzero`, unsized `unique`) "
+-    "so `jit_compile=True` and symbolic `KerasTensor` tracing succeed.\n"
+-    "4. Follow Keras dtype promotion (`int64 -> backend.floatx()`, preserve `float16`/`bfloat16`/`float64`).\n"
+-    "5. Guard divisions/roots/logs with double-`where` so gradients at boundary points (e.g. `x = 0`) never produce NaN.\n"
+-    "6. Output a concise `<spec>...</spec>` block (dtype, JIT/symbolic plan, autodiff/edge-case guards) "
++    "1. Implement private helper `def _<op_name>(...):` that starts with "
++    "`if not config._use_backend_agnostic_ops() and hasattr(backend.ops.<module>, \"<op_name>\"):` "
++    "returning the native `backend.ops.<module>.<op_name>(...)`, then the fallback.\n"
++    "2. In the fallback call ONLY `backend.ops.*` (e.g. `backend.ops.cast`, `backend.ops.convert_to_tensor`, "
++    "`backend.ops.numpy.where`) or sibling `_<dep>()` helpers. Never import "
++    "numpy/jax/torch/tensorflow/mlx/openvino and never call public `ops.*` / `keras.ops`.\n"
++    "3. Shapes: `len(x.shape)` for rank is fine; use `backend.ops.shape(x)` for sizes that may be dynamic. "
++    "Avoid data-dependent output shapes (`nonzero`, unsized `unique`) so JIT and symbolic tracing work.\n"
++    "4. Follow Keras dtype rules: start with `x = backend.ops.convert_to_tensor(x)`; for float-valued ops use "
++    "`dtypes.promote_to_float_dtype(x.dtype)` (ints -> floatx, keeps float16/bfloat16/float64); for multi-input "
++    "ops use `dtypes.result_type(...)`. Match the native op's output dtype.\n"
++    "5. Guard divisions/roots/logs with a double `where` so gradients at boundary points (e.g. `x = 0`) are not NaN.\n"
++    "6. Names already in scope: `backend`, `config`, `dtypes`, `standardize_dtype`, `result_type`, "
++    "`canonicalize_axis`, `canonicalize_axes`, `python_math` (stdlib math), `builtins`, and existing `_<op>()` helpers.\n"
++    "7. Output a concise `<spec>...</spec>` block (dtype, JIT/symbolic plan, autodiff/edge-case guards) "
+     "followed by a single ```python``` code block."
+ )
+ 
+@@ -54,6 +60,7 @@
+     verified_code: str
+     source: str  # "gold_keras_commit" | "synthetic_numpy_decomp"
+     split: str = "train"  # "train" | "eval_recent_gold" | "eval_queue"
++    reference_impl: str = ""  # numpy-backend implementation (keras/src/backend/numpy/ops/<module>.py), optional
+ 
+ 
+ def build_prompt(ex: OpExample) -> str:
+@@ -62,7 +69,9 @@
+         f"Target module: `keras/src/ops/{ex.module}.py`\n"
+         f"Signature: `def _{ex.op_name}({ex.signature}):`\n"
+         f"Behavior:\n{ex.docstring.strip()}\n\n"
+-        f"Write the `<spec>` plan and backend-agnostic `_{ex.op_name}` implementation."
++        + (f"Reference (NumPy backend implementation, `keras/src/backend/numpy/ops/{ex.module}.py`):\n"
++           f"```python\n{ex.reference_impl.strip()}\n```\n\n" if ex.reference_impl.strip() else "")
++        + f"Write the `<spec>` plan and backend-agnostic `_{ex.op_name}` implementation."
+     )
+ 
+ 
+@@ -174,7 +183,7 @@
+                 'def _sinc(x):\n'
+                 '    if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "sinc"):\n'
+                 '        return backend.ops.numpy.sinc(x)\n'
+-                '    x = backend.convert_to_tensor(x)\n'
++                '    x = backend.ops.convert_to_tensor(x)\n'
+                 '    dtype = dtypes.result_type(x.dtype, float)\n'
+                 '    x = backend.ops.cast(x, dtype)\n'
+                 '    pi_x = backend.ops.numpy.multiply(x, 3.141592653589793)\n'

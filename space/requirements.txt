@@ -1,0 +1,11 @@
+gradio>=4.44
+numpy
+jax[cpu]
+pytest
+absl-py
+namex
+optree
+rich
+h5py
+ml-dtypes
+packaging

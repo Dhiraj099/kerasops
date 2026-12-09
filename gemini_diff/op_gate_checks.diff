@@ -1,0 +1,171 @@
+--- gemini/op_gate_checks.py
++++ claude/op_gate_checks.py
+@@ -87,6 +87,29 @@
+     bad_imports: List[str] = []
+     jit_bad: List[str] = []
+ 
++    # Calibrated against the 53 merged Keras helpers (Claude, 2026-12-08):
++    # `len(x.shape)` (rank) and `.shape` inside f-strings/error messages are
++    # used by merged code and allowed by .gemini/styleguide.md; `x.shape[i]` /
++    # `tuple(x.shape)` appear in merged code too (argpartition, cov,
++    # nanquantile), so they are only warnings, not failures.
++    allowed_shape_nodes = set()
++    warned_shape_nodes = set()
++    for node in ast.walk(tree):
++        if isinstance(node, ast.JoinedStr):
++            for sub in ast.walk(node):
++                allowed_shape_nodes.add(id(sub))
++        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
++                and node.func.id == "len" and node.args
++                and isinstance(node.args[0], ast.Attribute) and node.args[0].attr == "shape"):
++            allowed_shape_nodes.add(id(node.args[0]))
++        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
++                and node.func.id == "tuple" and node.args
++                and isinstance(node.args[0], ast.Attribute) and node.args[0].attr == "shape"):
++            warned_shape_nodes.add(id(node.args[0]))
++        if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Attribute) and node.value.attr == "shape":
++            warned_shape_nodes.add(id(node.value))
++    shape_warnings: List[str] = []
++
+     for node in ast.walk(tree):
+         if isinstance(node, ast.Import):
+             for alias in node.names:
+@@ -100,16 +123,27 @@
+                 bad_imports.append(node.module or "")
+             if node.module and node.module.startswith("keras.ops"):
+                 uses_public_keras_ops = True
++            # Claude 2026-12-08: `from keras import ops` / `from keras.src import ops` was not caught
++            if node.module in ("keras", "keras.src") and any(al.name == "ops" for al in node.names):
++                uses_public_keras_ops = True
+         if isinstance(node, ast.Attribute):
+             if node.attr == "shape":
+                 ok_shape = (
+                     (isinstance(node.value, ast.Attribute) and node.value.attr == "ops")
+                     or (isinstance(node.value, ast.Name) and node.value.id in {"ops", "backend"})
+                 )
+-                if not ok_shape:
++                if id(node) in warned_shape_nodes:
++                    shape_warnings.append(
++                        "Warning: static `.shape[...]`/`tuple(.shape)` use; fine for static dims, "
++                        "prefer `backend.ops.shape(x)` if the dim can be dynamic."
++                    )
++                elif not ok_shape and id(node) not in allowed_shape_nodes:
+                     uses_dot_shape = True
+             if node.attr == "ops" and isinstance(node.value, ast.Name) and node.value.id == "keras":
+                 uses_public_keras_ops = True
++            # Claude 2026-12-08: bare `ops.<fn>(...)` (public API) was not caught
++            if isinstance(node.value, ast.Name) and node.value.id == "ops":
++                uses_public_keras_ops = True
+             if node.attr == "_use_backend_agnostic_ops":
+                 has_guard = True
+             if node.attr in DYNAMIC_SHAPE_OPS:
+@@ -140,7 +174,7 @@
+             cat = "contract_violation"
+         return GateResult("gate1_lint", False, cat, errors)
+ 
+-    return GateResult("gate1_lint", True, "ok", ["All Gate-1 contract checks passed."])
++    return GateResult("gate1_lint", True, "ok", ["All Gate-1 contract checks passed."] + sorted(set(shape_warnings)))
+ 
+ 
+ def _make_inputs(rng: np.random.Generator, arity: int, shape: Tuple[int, ...], dtype: Any, mode: str) -> List[np.ndarray]:
+@@ -170,10 +204,19 @@
+     float_output: bool = True,
+     test_special_floats: bool = True,
+     require_guard: bool = True,
++    native_fn: Optional[Callable[..., Any]] = None,
+ ) -> VerificationReport:
+-    """Runs Gates 1-5 on an imported candidate callable under the active Keras 3 backend."""
++    """Runs Gates 1-5 on an imported candidate callable under the active Keras 3 backend.
++
++    native_fn (Claude, 2026-12-08): the backend-native implementation of the same op
++    (e.g. backend.ops.numpy.fmax), when one exists. If given, Gate 4 checks the
++    candidate output dtype equals the native output dtype (Keras dtype rules are
++    op-specific: fmax/fmin/fmod keep ints), and Gate 3 only flags NaN gradients
++    where the native gradient is finite (cbrt/fmod are legitimately undefined at 0).
++    Calibrated on merged helpers: without native_fn, Gates 3/4 reject 5 of 14."""
+     from keras.src import backend
+     from keras.src.backend import config
++    from keras.src.backend.common import standardize_dtype  # fixed: not on keras.src.backend in master
+ 
+     gates: List[GateResult] = []
+     has_spec = False
+@@ -198,7 +241,7 @@
+         np_ins = _make_inputs(rng, arity, shape, dt, mode)
+         try:
+             exp = np.asarray(ref_fn(*np_ins))
+-            act = np.asarray(backend.convert_to_numpy(candidate_fn(*[backend.convert_to_tensor(a) for a in np_ins])))
++            act = np.asarray(backend.ops.convert_to_numpy(candidate_fn(*[backend.ops.convert_to_tensor(a) for a in np_ins])))
+             if exp.shape != act.shape:
+                 g2_err.append(f"[{bname}] Shape mismatch ({mode}): {exp.shape} vs {act.shape}")
+             elif not np.allclose(act, exp, rtol=rtol, atol=atol, equal_nan=True):
+@@ -209,20 +252,25 @@
+ 
+     # Gate 4: Keras Dtype Promotion
+     g4_err: List[str] = []
+-    floatx = backend.floatx()
++    floatx = config.floatx()  # fixed: keras.src.backend has no floatx()
+     dts = ["float16", "float32", "int32", "int64"] + (["bfloat16"] if bname in ("jax", "torch") else [])
+     for dt_name in dts:
+         try:
+             if dt_name == "bfloat16":
+                 raw = rng.uniform(-2.0, 2.0, size=(3, 3)).astype(np.float32)
+-                k_ins = [backend.ops.cast(backend.convert_to_tensor(raw), "bfloat16") for _ in range(arity)]
+-                out_dt = backend.standardize_dtype(candidate_fn(*k_ins).dtype)
+-                if out_dt != "bfloat16":
++                k_ins = [backend.ops.cast(backend.ops.convert_to_tensor(raw), "bfloat16") for _ in range(arity)]
++                out_dt = standardize_dtype(candidate_fn(*k_ins).dtype)
++                exp_bf = standardize_dtype(native_fn(*k_ins).dtype) if native_fn is not None else "bfloat16"
++                if out_dt != exp_bf:
+                     g4_err.append(f"[{bname}] bfloat16 not preserved: {out_dt}")
+             else:
+-                k_ins = [backend.convert_to_tensor(a) for a in _make_inputs(rng, arity, (3, 3), getattr(np, dt_name), "random")]
+-                out_dt = backend.standardize_dtype(candidate_fn(*k_ins).dtype)
+-                if dt_name == "float16" and out_dt != "float16":
++                k_ins = [backend.ops.convert_to_tensor(a) for a in _make_inputs(rng, arity, (3, 3), getattr(np, dt_name), "random")]
++                out_dt = standardize_dtype(candidate_fn(*k_ins).dtype)
++                if native_fn is not None:
++                    nat_dt = standardize_dtype(native_fn(*k_ins).dtype)
++                    if out_dt != nat_dt:
++                        g4_err.append(f"[{bname}] {dt_name} -> {out_dt}, native op gives {nat_dt}")
++                elif dt_name == "float16" and out_dt != "float16":
+                     g4_err.append(f"[{bname}] float16 upcast bug: {out_dt}")
+                 elif dt_name == "int64" and float_output and out_dt != floatx:
+                     g4_err.append(f"[{bname}] int64 -> {out_dt}, expected floatx={floatx}")
+@@ -250,10 +298,17 @@
+             g3_err: List[str] = []
+             try:
+                 grad_fn = jax.grad(lambda *xs: jnp.sum(candidate_fn(*xs)), argnums=tuple(range(arity)))
++                nat_grad_fn = (jax.grad(lambda *xs: jnp.sum(native_fn(*xs)), argnums=tuple(range(arity)))
++                               if native_fn is not None else None)
+                 for label, mode in [("zeros_boundary", "zeros"), ("random", "random")]:
+-                    grads = grad_fn(*[jnp.array(a) for a in _make_inputs(rng, arity, (4,), np.float32, mode)])
+-                    for idx, g in enumerate(grads):
+-                        if np.any(np.isnan(np.asarray(g))):
++                    ins = [jnp.array(a) for a in _make_inputs(rng, arity, (4,), np.float32, mode)]
++                    grads = grad_fn(*ins)
++                    nat_grads = nat_grad_fn(*ins) if nat_grad_fn is not None else [None] * arity
++                    for idx, (g, ng) in enumerate(zip(grads, nat_grads)):
++                        bad = np.isnan(np.asarray(g))
++                        if ng is not None:
++                            bad &= np.isfinite(np.asarray(ng))
++                        if np.any(bad):
+                             g3_err.append(f"[jax] NaN grad at {label} (arg {idx}) — missing double-where guard.")
+             except Exception as exc:
+                 g3_err.append(f"[jax] Autodiff failed: {exc}")
+@@ -269,14 +324,14 @@
+         "```python\ndef _sinc(x):\n"
+         '    if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "sinc"):\n'
+         "        return backend.ops.numpy.sinc(x)\n"
+-        "    x = backend.ops.cast(backend.convert_to_tensor(x), dtypes.result_type(x.dtype, float))\n"
++        "    x = backend.ops.cast(backend.ops.convert_to_tensor(x), dtypes.result_type(x.dtype, float))\n"
+         "    pi_x = backend.ops.numpy.multiply(x, 3.141592653589793)\n"
+         "    is_zero = backend.ops.numpy.equal(x, 0)\n"
+         "    safe = backend.ops.numpy.where(is_zero, 1.0, pi_x)\n"
+         "    return backend.ops.numpy.where(is_zero, backend.ops.numpy.ones_like(x), backend.ops.numpy.divide(backend.ops.numpy.sin(safe), safe))\n```"
+     )
+     bad_api = "```python\nimport keras.ops as ops\ndef _sinc(x):\n    return ops.sin(x)\n```"
+-    bad_shape = '```python\ndef _trace(x):\n    if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "trace"):\n        return backend.ops.numpy.trace(x)\n    return x.shape[0]\n```'
++    bad_shape = '```python\ndef _trace(x):\n    if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "trace"):\n        return backend.ops.numpy.trace(x)\n    return backend.ops.numpy.ones(x.shape)\n```'
+ 
+     c1, s1 = extract_code_and_spec(good)
+     assert run_gate1_lint(c1, "sinc").passed and s1 is not None

@@ -1,0 +1,75 @@
+diff --git a/keras/src/ops/numpy.py b/keras/src/ops/numpy.py
+index d7979ac1d..b4696d1a0 100644
+--- a/keras/src/ops/numpy.py
++++ b/keras/src/ops/numpy.py
+@@ -7958,7 +7958,7 @@ def sin(x):
+ 
+ class Sinc(Operation):
+     def call(self, x):
+-        return backend.ops.numpy.sinc(x)
++        return _sinc(x)
+ 
+     def compute_output_spec(self, x):
+         dtype = dtypes.promote_to_float_dtype(
+@@ -7988,7 +7988,27 @@ def sinc(x):
+     """
+     if any_symbolic_tensors((x,)):
+         return Sinc().symbolic_call(x)
+-    return backend.ops.numpy.sinc(x)
++    return _sinc(x)
++
++
++def _sinc(x):
++    if not config._use_backend_agnostic_ops() and hasattr(
++        backend.ops.numpy, "sinc"
++    ):
++        return backend.ops.numpy.sinc(x)
++    x = backend.ops.convert_to_tensor(x)
++    x = backend.ops.cast(x, dtypes.promote_to_float_dtype(x.dtype))
++    ones = backend.ops.numpy.ones_like(x)
++    is_zero = backend.ops.numpy.equal(x, 0.0)
++    # Double `where`: a safe denominator at `x == 0` keeps the gradient finite.
++    pi_x = backend.ops.numpy.multiply(
++        backend.ops.numpy.where(is_zero, ones, x), python_math.pi
++    )
++    return backend.ops.numpy.where(
++        is_zero,
++        ones,
++        backend.ops.numpy.divide(backend.ops.numpy.sin(pi_x), pi_x),
++    )
+ 
+ 
+ class Sinh(Operation):
+diff --git a/keras/src/ops/numpy_test.py b/keras/src/ops/numpy_test.py
+index dd3bb96ac..7dd0ab129 100644
+--- a/keras/src/ops/numpy_test.py
++++ b/keras/src/ops/numpy_test.py
+@@ -7279,7 +7279,10 @@ class NumpyOneInputOpsCorrectnessTest(testing.TestCase):
+         self.assertAllClose(knp.sin(x), np.sin(x))
+         self.assertAllClose(knp.Sin()(x), np.sin(x))
+ 
+-    def test_sinc(self):
++    @parameterized.named_parameters(named_product(BACKEND_AGNOSTIC_OPS))
++    def test_sinc(self, backend_agnostic_ops):
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
+         x = np.array([[0, 1, -1], [0.5, -0.5, 2]])
+         self.assertAllClose(knp.sinc(x), np.sinc(x))
+         self.assertAllClose(knp.Sinc()(x), np.sinc(x))
+@@ -12721,10 +12724,14 @@ class NumpyDtypeTest(testing.TestCase):
+             expected_dtype,
+         )
+ 
+-    @parameterized.named_parameters(named_product(dtype=ALL_DTYPES))
+-    def test_sinc(self, dtype):
++    @parameterized.named_parameters(
++        named_product(BACKEND_AGNOSTIC_OPS, dtype=ALL_DTYPES)
++    )
++    def test_sinc(self, backend_agnostic_ops, dtype):
+         import jax.numpy as jnp
+ 
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
+         x = knp.ones((1,), dtype=dtype)
+         x_jax = jnp.ones((1,), dtype=dtype)
+         expected_dtype = standardize_dtype(jnp.sinc(x_jax).dtype)

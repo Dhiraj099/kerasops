@@ -1,0 +1,14 @@
+{
+ "n": 4,
+ "pass@1": 0.5,
+ "tests_pass_rate": 0.75,
+ "categories": {
+  "ok": 2,
+  "test_failure": 1,
+  "missing_guard": 1
+ },
+ "by_split": {
+  "eval_queue": 0.5,
+  "eval_recent_gold": 0.5
+ }
+}

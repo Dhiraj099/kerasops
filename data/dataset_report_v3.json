@@ -1,0 +1,27 @@
+{
+ "rows": 1818,
+ "by_source": {
+  "template": 381,
+  "gemini_1": 177,
+  "seed": 30,
+  "gemini_7": 162,
+  "gemini_3": 210,
+  "gemini_6": 156,
+  "gemini_2": 192,
+  "gold_keras_commit": 72,
+  "gemini_4": 141,
+  "gemini_8": 162,
+  "gemini_5": 135
+ },
+ "by_kind": {
+  "decompose_ref": 582,
+  "repair": 582,
+  "decompose": 582,
+  "gold_repair": 36,
+  "gold": 36
+ },
+ "distinct_target_ops": 618,
+ "template_share": 0.21,
+ "leakage_check": "passed (no eval or held-out op targeted or defined)",
+ "dropped_by_caps": 712
+}
