@@ -1,0 +1,42 @@
+{
+ "rows": 300,
+ "prompt_integrity_fail": 119,
+ "completion_format_fail": 1,
+ "checks_1_or_3_fail": 120,
+ "code_changed": 288,
+ "code_changed_verified": 107,
+ "code_changed_rejected": 174,
+ "code_changed_no_reference": 7,
+ "spec_text_changed": 300,
+ "rows_passing_all": 58,
+ "prompt_fail_reasons": {
+  "returns_text": 57,
+  "reference_block": 3,
+  "behavior_spans_missing": 14,
+  "verifier_report": 54,
+  "failing_code": 1,
+  "hard_rules_spans_missing": 2
+ },
+ "format_fail_reasons": {
+  "code_before_spec": 1
+ },
+ "rejected_categories": {
+  "forward_mismatch": 170,
+  "dtype_promotion_error": 3,
+  "autodiff_nan_or_error": 1
+ },
+ "sensitivity_lenient_prompt_check": {
+  "checks_1_or_3_fail": 30,
+  "note": "returns_text passes if >=80% of its words appear; verifier_report passes if its category and numbers appear (rephrased bullets). Computed after the strict result; reported, not the pre-registered instrument."
+ },
+ "repair_prompts_with_added_fix_hint": "2 of 111 (regex count, a lower bound)",
+ "rejected_with_invented_backend_ops_path": 148,
+ "adaption_quality": {
+  "summary_grade_before": "D (5.0)",
+  "summary_grade_after": "A (9.7)",
+  "detailed_grade_before": "B (8.9)",
+  "completion_quality": "7.93 -> 9.48",
+  "prompt_quality": "9.97 -> 9.98",
+  "eval_rows": 100
+ }
+}
