@@ -12,27 +12,49 @@ directory, then to the project root. The completion entry `@reference` makes ans
 from the tasks' merged reference code (recent-gold tasks only); it exists for the
 oracle demo build:
 
-  python explorer/build_explorer.py --model base:... \
+  python explorer/build_explorer.py --tasks data/tasks_eval_v2.jsonl --model base:... \
       --model oracle:runs/oracle_results.jsonl:@reference \
       --banner "Demo: 'oracle' is the merged Keras code, not a model." \
       --out explorer/demo_two_models.html
 
-Tasks from the splits eval_queue, eval_recent_gold and eval_heldout are shown. To include
-the held-out split, pass a tasks file that has it and the held-out result/completion files:
+Tasks from the splits eval_queue, eval_recent_gold (the 53 Keras ops), eval_heldout (held-out v1,
+diagnostic) and eval_heldout_v2 (held-out v2, the selection metric of SELECTION_PROTOCOL_ADDENDUM_2.md)
+are shown. --tasks takes a comma-separated list of task files (default: all three below).
 
-  python explorer/build_explorer.py --tasks data/tasks_r1_all.jsonl \
-      --model "base 4B:runs/results_base_v2.jsonl,runs/results_base_new.jsonl,runs/results_base_heldout.jsonl:runs/completions_base.jsonl,runs/completions_base_new.jsonl,runs/completions_base_heldout.jsonl" \
-      --model "run 1:runs/results_r1_ops.jsonl,runs/results_r1_heldout.jsonl:runs/completions_r1.jsonl"
+The published page (explorer/index.html), six models, Keras-op counts strict:
+
+  python explorer/build_explorer.py \
+      --tasks data/tasks_eval_v2.jsonl,data/tasks_heldout.jsonl,data/tasks_heldout_v2.jsonl \
+      --model "base 4B:runs/results_base_v2.jsonl,runs/results_base_new.jsonl,runs/results_base_heldout.jsonl,runs/results_base4b_hv2.jsonl:runs/completions_base.jsonl,runs/completions_base_new.jsonl,runs/completions_base_heldout.jsonl,runs/completions_base4b_hv2.jsonl" \
+      --model "base 9B:runs/results_base9b_ops_strict.jsonl,runs/results_base9b_heldout.jsonl,runs/results_base9b_hv2.jsonl:runs/completions_base9b.jsonl,runs/completions_base9b_hv2.jsonl" \
+      --model "run 1:runs/results_r1_ops_strict.jsonl,runs/results_r1_heldout.jsonl,runs/results_r1_hv2.jsonl:runs/completions_r1.jsonl,runs/completions_r1_hv2.jsonl" \
+      --model "run 2b (9B):runs/results_r2b_ops_strict.jsonl,runs/results_r2b_heldout.jsonl,runs/results_r2b_hv2.jsonl:runs/completions_r2b.jsonl,runs/completions_r2b_hv2.jsonl" \
+      --model "run 2a:runs/results_r2a_ops_strict.jsonl,runs/results_r2a_heldout.jsonl,runs/results_r2a_hv2.jsonl:runs/completions_r2a.jsonl,runs/completions_r2a_hv2.jsonl" \
+      --model "run 3 (selected):runs/results_r3_ops_strict.jsonl,runs/results_r3_heldout.jsonl,runs/results_r3_hv2.jsonl:runs/completions_r3.jsonl" \
+      --passthrough runs/passthrough_audit.json \
+      --selected "run 3 (selected)" --versus "run 2a" \
+      --banner "Keras-op counts are strict: the TF-free Keras test selection plus the 3 tf.image-referenced correctness tests, re-run with TensorFlow." \
+      --out explorer/index.html
+
+--passthrough reads scripts/passthrough_audit.py's JSON. Its model names are matched to --model names
+case-insensitively, ignoring a trailing "(...)" ("run 3 (selected)" -> "Run 3"). Keras-op answers that
+pass Keras's tests but whose fallback calls the native op (`passing_but_passthrough`) get a "not genuine"
+badge, and the summary shows genuine counts next to strict ones; the build checks its own strict and
+genuine counts against the audit's. --selected/--versus put the selection result (both models' pass@1
+on --selection-split, the paired discordant counts and the exact McNemar p, all computed from the
+results files) and the rule-4 note in the banner.
 
 Failure causes of Keras-op rows come from summarize_results.cause(), so the page agrees
-with runs/results_table_*.md. Held-out rows (graded by scripts/heldout_eval.py: per-backend
+with runs/results_table_*.md. Held-out rows (v1 and v2, graded by scripts/heldout_eval.py: per-backend
 gate category and details, no Keras test counts) use the grader's own category.
 Everything (data, CSS, JS) is inlined: no server, no network.
 After writing, the page is checked: HTML parses, embedded JSON loads, and the script
 passes `node --check` when node is installed (skip with --no-check).
 """
 import argparse
+import ast
 import collections
+import math
 import datetime
 import html.parser
 import json
@@ -62,9 +84,14 @@ FAIL_CAUSES = ["invented API path", "forbidden import", "cut off (rambling)", "u
 HELDOUT_CAUSES = ["forward_mismatch", "autodiff_nan_or_error", "dtype_promotion_error", "jit_compile_error",
                   "exec_error", "missing_guard", "symbolic_or_jit_violation", "contract_violation_api",
                   "contract_violation", "syntax_error", "missing"]
-HELDOUT = "eval_heldout"
-SPLITS = {"eval_queue", "eval_recent_gold", HELDOUT}
-GROUP_ORDER = {"clean": 0, "exposed": 1, "gold": 2, "heldout": 3}
+# Held-out splits (synthetic ops, graded by the 5 gates) -> explorer group.
+HELDOUT_GROUP = {"eval_heldout": "heldout", "eval_heldout_v2": "heldout2"}
+SPLITS = {"eval_queue", "eval_recent_gold", *HELDOUT_GROUP}
+GROUP_ORDER = {"clean": 0, "exposed": 1, "gold": 2, "heldout2": 3, "heldout": 4}
+DEFAULT_TASKS = "data/tasks_eval_v2.jsonl,data/tasks_heldout.jsonl,data/tasks_heldout_v2.jsonl"
+# passthrough_audit.py split labels -> explorer groups they cover (for the build-time cross-check)
+AUDIT_SPLITS = {"Clean queue": {"clean"}, "Exposed queue": {"exposed"}, "All queue": {"clean", "exposed"},
+                "Recent gold": {"gold"}, "All Keras ops": {"clean", "exposed", "gold"}}
 BACKEND_MODULE_RE = re.compile(r"keras\.src\.backend\.\w+\.ops\b|keras_\w+\.src\.ops\b")
 WT_PATH_RE = re.compile(r"/[^\s'\"]*?/keras_wt/")
 HELDOUT_PATH_RE = re.compile(r"/[^\s'\"()]*/(?=keras/(?:src|api)/)")   # /tmp/.../keras/keras/src/x.py -> keras/src/x.py
@@ -158,6 +185,27 @@ def heldout_fields(r):
     }
 
 
+RAW_CODE, RAW_SPEC = "\x01C\x01", "\x01S\x01"
+
+
+def raw_template(text, code, spec):
+    """The raw output mostly repeats the extracted code and <spec> fields; store it with those parts
+    replaced by placeholders (the page puts them back: rawText). None if nothing is shared."""
+    if "\x01" in text:
+        return None
+    tpl = text
+    if code and code in tpl:
+        i = tpl.rfind(code)
+        tpl = tpl[:i] + RAW_CODE + tpl[i + len(code):]
+    if spec and spec in tpl:
+        i = tpl.find(spec)
+        tpl = tpl[:i] + RAW_SPEC + tpl[i + len(spec):]
+    if tpl == text:
+        return None
+    assert tpl.replace(RAW_CODE, code or "", 1).replace(RAW_SPEC, spec or "", 1) == text
+    return tpl
+
+
 def make_record(r, text, sid, heldout=False):
     rec = {"s": sid, "graded": r is not None, "raw": None, "raw_more": 0, "cut": False}
     if text is not None:
@@ -172,6 +220,9 @@ def make_record(r, text, sid, heldout=False):
                 rec["code"] = clip(SPEC_BLOCK_RE.sub("", text).strip())[0]
                 rec["code_note"] = "No fenced code block found; the grader used the whole answer text."
         rec["raw"], rec["raw_more"] = clip(text)
+        tpl = raw_template(text, rec.get("code"), rec.get("spec")) if not rec["raw_more"] else None
+        if tpl is not None:
+            rec["raw"], rec["raw_tpl"] = tpl, True
     if r is None:
         return rec
     if heldout:
@@ -200,6 +251,139 @@ def make_record(r, text, sid, heldout=False):
         "marks": marks_for(all_msgs, why),
     })
     return rec
+
+
+def native_calls(code, op):
+    """[line, dotted name] of calls to the native op outside the `_use_backend_agnostic_ops` guard.
+
+    The same walk as scripts/op_verifier.native_passthrough (which passthrough_audit.py uses), kept
+    here only to know which lines to flag; whether an answer is a passthrough comes from the audit."""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return []
+    out = []
+    for fn in ast.walk(tree):
+        if not (isinstance(fn, ast.FunctionDef) and fn.name == f"_{op}"):
+            continue
+        for stmt in fn.body:
+            nodes = [stmt]
+            if isinstance(stmt, ast.If) and "_use_backend_agnostic_ops" in ast.unparse(stmt.test):
+                nodes = list(stmt.orelse)      # the guarded native dispatch is the allowed use
+            for n in nodes:
+                for c in ast.walk(n):
+                    if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr == op:
+                        name = ast.unparse(c.func)
+                        if name.startswith("backend."):
+                            out.append([c.lineno, name])
+    return out
+
+
+def audit_key(name):
+    """'run 3 (selected)' -> 'run 3', 'Run 2b' -> 'run 2b': how --model names meet the audit's names."""
+    return re.sub(r"\s*\([^()]*\)\s*$", "", name).strip().lower()
+
+
+def apply_audit(models, tasks, path, exposed):
+    """Mark Keras-op answers that pass Keras's tests but call the native op (runs/passthrough_audit.json).
+
+    Sets rec["pt"] (passes, not genuine) and rec["native"] (native calls, any outcome) on sample-0
+    records, adds the calls' line numbers to rec["marks"], and checks this page's strict/genuine
+    counts against the audit's own. Returns the list of problems found (empty when all agree)."""
+    audit = json.loads(Path(path).read_text())
+    by_key = {audit_key(k): k for k in audit}
+    problems = []
+    for m in models:
+        key = by_key.get(audit_key(m["name"]))
+        m["audit"] = key
+        if key is None:
+            problems.append(f"{m['name']}: no entry in {rel(path)} (audit names: {', '.join(audit)})")
+            continue
+        entry = audit[key]
+        passing_pt = set(entry.get("passing_but_passthrough") or [])
+        for tid, hits in (entry.get("all_passthrough") or {}).items():
+            if tid not in tasks:
+                problems.append(f"{m['name']}: audit task {tid} not in the tasks files")
+                continue
+            rec = next((r for r in m["results"].get(tid, []) if str(r["s"]) == "0"), None)
+            if rec is None or not rec["graded"]:
+                problems.append(f"{m['name']}: audit lists {tid}, but this page has no graded answer for it")
+                continue
+            rec["native"] = sorted(set(hits))
+            lines = native_calls(rec.get("code") or "", tasks[tid]["op"])
+            if lines:
+                marks = rec.get("marks") or {}
+                marks["lines"] = [[ln, f"calls the native op {name}"] for ln, name in lines]
+                rec["marks"] = marks
+            else:
+                problems.append(f"{m['name']}: {tid}: no native call found in the extracted code to flag")
+            if tid in passing_pt:
+                if rec.get("passed"):
+                    rec["pt"] = True
+                else:
+                    problems.append(f"{m['name']}: audit says {tid} passes Keras's tests; this page's results say it fails")
+        for tid in passing_pt - set(entry.get("all_passthrough") or {}):
+            problems.append(f"{m['name']}: {tid} in passing_but_passthrough but not in all_passthrough")
+        # this page's strict / genuine counts vs the audit's
+        for label, row in (entry.get("splits") or {}).items():
+            groups = AUDIT_SPLITS.get(re.sub(r"\s*\(\d+\)$", "", label))
+            if groups is None:
+                problems.append(f"audit split {label!r} not known to the explorer; not cross-checked")
+                continue
+            ids = [t["task_id"] for t in tasks.values() if task_group(t, exposed) in groups]
+            strict = genuine = 0
+            for tid in ids:
+                rec = next((r for r in m["results"].get(tid, []) if str(r["s"]) == "0" and r["graded"]), None)
+                if rec and rec.get("passed"):
+                    strict += 1
+                    genuine += not rec.get("pt")
+            mine = {"tasks": len(ids), "keras_tests": strict, "genuine": genuine}
+            if any(mine[k] != row.get(k) for k in mine):
+                problems.append(f"{m['name']} {label}: this page {mine}, audit {row}")
+    return problems
+
+
+def mcnemar_exact(b, c):
+    """Two-sided exact McNemar p (binomial test on the discordant pairs)."""
+    n = b + c
+    if n == 0:
+        return 1.0
+    tail = sum(math.comb(n, k) for k in range(min(b, c) + 1)) / 2 ** n
+    return min(1.0, 2 * tail)
+
+
+def selection_meta(models, tasks, selected, versus, split, protocol, record):
+    """Selected vs runner-up on the selection split, computed from the results (greedy sample 0)."""
+    idx = {m["name"]: m for m in models}
+    for n in (selected, versus):
+        if n not in idx:
+            sys.exit(f"build_explorer: --selected/--versus {n!r} is not a --model name ({', '.join(idx)})")
+    ids = [tid for tid, t in tasks.items() if t["split"] == split]
+    if not ids:
+        sys.exit(f"build_explorer: no tasks in the selection split {split}")
+
+    def passes(m, tid):
+        rec = next((r for r in m["results"].get(tid, []) if str(r["s"]) == "0" and r["graded"]), None)
+        if rec is None:
+            sys.exit(f"build_explorer: {m['name']} has no graded answer for {tid} (selection split)")
+        return bool(rec["passed"])
+
+    a = {tid: passes(idx[selected], tid) for tid in ids}
+    b = {tid: passes(idx[versus], tid) for tid in ids}
+    only_a = sum(a[t] and not b[t] for t in ids)
+    only_b = sum(b[t] and not a[t] for t in ids)
+    return {"selected": selected, "versus": versus, "split": split, "group": HELDOUT_GROUP.get(split),
+            "n": len(ids), "sel_pass": sum(a.values()), "vs_pass": sum(b.values()),
+            "only_sel": only_a, "only_vs": only_b, "p": round(mcnemar_exact(only_a, only_b), 4),
+            "protocol": protocol, "record": record}
+
+
+def task_group(t, exposed=None):
+    if t["split"] in HELDOUT_GROUP:
+        return HELDOUT_GROUP[t["split"]]
+    if t["split"] == "eval_recent_gold":
+        return "gold"
+    return "exposed" if t["op"] in (EXPOSED if exposed is None else exposed) else "clean"
 
 
 def sample_key(rec):
@@ -241,7 +425,7 @@ def load_model(spec, tasks):
     by_task = collections.defaultdict(list)
     for (tid, sid), r in results.items():
         text = raw.get((tid, sid), raw.get((tid, "*")))
-        by_task[tid].append(make_record(r, text, sid, heldout=tasks[tid]["split"] == HELDOUT))
+        by_task[tid].append(make_record(r, text, sid, heldout=tasks[tid]["split"] in HELDOUT_GROUP))
     for (tid, sid), text in raw.items():          # answers that were never graded
         if tid not in tasks or (tid, sid) in results:
             continue
@@ -262,21 +446,26 @@ def load_model(spec, tasks):
             "results": dict(by_task)}
 
 
-def load_tasks(path, exposed):
-    rows = [t for t in read_jsonl(path) if t.get("split") in SPLITS]
-    tasks = {t["task_id"]: t for t in rows}
+def load_tasks(paths, exposed):
+    rows = [t for p in paths for t in read_jsonl(p) if t.get("split") in SPLITS]
+    tasks = {}
+    for t in rows:
+        if t["task_id"] in tasks:
+            sys.exit(f"build_explorer: task_id {t['task_id']} appears twice in the tasks files")
+        tasks[t["task_id"]] = t
     prompts = [t.get("prompt", "") for t in rows]
     head = os.path.commonprefix(prompts) if len(prompts) > 1 else ""
     head = head[: head.rfind("\n") + 1] if "\n" in head else ""
     out = []
     for t in rows:
-        if t["split"] == HELDOUT:
+        group = task_group(t, exposed)
+        if t["split"] in HELDOUT_GROUP:
             # No docstring / reference_impl fields: take both from the prompt. `gold` is the catalog's
             # verified solution (heldout_eval passes it to the gates as the native reference).
             m = HELDOUT_PROMPT_RE.search(t.get("prompt", ""))
             out.append({
                 "id": t["task_id"], "op": t["op"], "module": t.get("module", ""), "split": t["split"],
-                "group": "heldout", "signature": t.get("signature", ""),
+                "group": group, "signature": t.get("signature", ""),
                 "docstring": m.group(1).strip() if m else "",
                 "ref_impl": m.group(2).rstrip() if m else None,
                 "prompt_tail": t.get("prompt", "")[len(head):],
@@ -284,7 +473,6 @@ def load_tasks(path, exposed):
                 "pr": None, "date": None, "domain": t.get("domain"),
             })
             continue
-        group = "gold" if t["split"] == "eval_recent_gold" else ("exposed" if t["op"] in exposed else "clean")
         out.append({
             "id": t["task_id"], "op": t["op"], "module": t.get("module", ""), "split": t["split"],
             "group": group, "signature": t.get("signature", ""), "docstring": t.get("docstring", ""),
@@ -336,7 +524,7 @@ def check(out_path):
     splits = collections.Counter(t["split"] for t in data["tasks"])
     msg = (f"check: HTML parsed; JSON loads ({len(data['tasks'])} tasks: "
            f"{', '.join(f'{n} {s}' for s, n in sorted(splits.items()))}; "
-           f"models: {', '.join(m['name'] for m in data['models'])}); ")
+           f"{len(data['models'])} models: {', '.join(m['name'] for m in data['models'])}); ")
     node = shutil.which("node")
     if node:
         with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
@@ -356,23 +544,49 @@ def check(out_path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", action="append", required=True, help="NAME:RESULT_FILES:COMPLETION_FILES")
-    ap.add_argument("--tasks", default="data/tasks_eval_v2.jsonl")
+    ap.add_argument("--tasks", default=DEFAULT_TASKS, help="comma-separated task files (default: %(default)s)")
     ap.add_argument("--out", default="explorer/index.html")
     ap.add_argument("--title", default="KerasOps results explorer")
     ap.add_argument("--banner", default="", help="optional notice shown under the title")
     ap.add_argument("--exposed", default=",".join(sorted(EXPOSED)),
                     help="queue ops excluded from the headline (default: summarize_results.EXPOSED)")
+    ap.add_argument("--passthrough", default="", help="runs/passthrough_audit.json: flag native-op passthroughs")
+    ap.add_argument("--selected", default="", help="--model name of the selected model (banner)")
+    ap.add_argument("--versus", default="", help="--model name it was selected over")
+    ap.add_argument("--selection-split", default="eval_heldout_v2")
+    ap.add_argument("--protocol", default="SELECTION_PROTOCOL_ADDENDUM_2.md", help="selection protocol (named in the banner)")
+    ap.add_argument("--selection-record", default="SELECTION_RESULT_2.md")
     ap.add_argument("--no-check", action="store_true")
     a = ap.parse_args()
 
     exposed = {x for x in a.exposed.split(",") if x}
-    tasks_path = resolve(a.tasks)
-    tasks, task_list, prompt_head = load_tasks(tasks_path, exposed)
-    print(f"tasks: {len(task_list)} from {rel(tasks_path)}")
+    tasks_paths = [resolve(p) for p in a.tasks.split(",") if p]
+    tasks, task_list, prompt_head = load_tasks(tasks_paths, exposed)
+    by_split = collections.Counter(t["split"] for t in task_list)
+    print(f"tasks: {len(task_list)} ({', '.join(f'{n} {s}' for s, n in sorted(by_split.items()))}) "
+          f"from {', '.join(rel(p) for p in tasks_paths)}")
     models = [load_model(spec, tasks) for spec in a.model]
     names = [m["name"] for m in models]
     if len(set(names)) != len(names):
         sys.exit("build_explorer: model names must be unique")
+    if a.passthrough:
+        audit_path = resolve(a.passthrough)
+        problems = apply_audit(models, tasks, audit_path, exposed)
+        for m in models:
+            n_pt = sum(1 for recs in m["results"].values() for r in recs if r.get("pt"))
+            print(f"  {m['name']}: audit entry {m.get('audit')!r}, {n_pt} passing-but-passthrough")
+        for msg in problems:
+            print(f"  AUDIT MISMATCH: {msg}")
+        print(f"passthrough: {rel(audit_path)}; strict/genuine counts vs the audit: "
+              + ("all agree" if not problems else f"{len(problems)} problem(s), see above"))
+    selection = None
+    if a.selected or a.versus:
+        if not (a.selected and a.versus):
+            sys.exit("build_explorer: --selected and --versus go together")
+        selection = selection_meta(models, tasks, a.selected, a.versus, a.selection_split, a.protocol, a.selection_record)
+        print(f"selection: {selection['selected']} {selection['sel_pass']}/{selection['n']} vs {selection['versus']} "
+              f"{selection['vs_pass']}/{selection['n']} on {a.selection_split}; discordant {selection['only_sel']} vs "
+              f"{selection['only_vs']}, exact McNemar p = {selection['p']:.2f}")
 
     all_recs = [r for m in models for recs in m["results"].values() for r in recs]
     seen_backends = {b[0] for r in all_recs for b in r.get("backends", []) + r.get("gates", [])}
@@ -383,9 +597,11 @@ def main():
         "meta": {
             "title": a.title, "banner": a.banner,
             "built": datetime.date.today().isoformat(),
-            "tasks_file": rel(tasks_path), "exposed": sorted(exposed),
+            "tasks_files": [rel(p) for p in tasks_paths], "exposed": sorted(exposed),
             "backends": backends or BACKEND_ORDER, "causes": FAIL_CAUSES, "heldout_causes": heldout_causes,
             "prompt_head": prompt_head, "raw_limit": RAW_LIMIT,
+            "passthrough": rel(audit_path) if a.passthrough else None,
+            "selection": selection,
         },
         "tasks": task_list,
         "models": models,
@@ -461,7 +677,10 @@ header.top { padding: 22px 0 10px; }
 h1 { font-size: 22px; line-height: 1.25; margin: 0 0 4px; font-weight: 650; letter-spacing: -0.01em; }
 .lede { margin: 0 0 14px; color: var(--ink-2); max-width: 1000px; }
 .lede code { font-size: 0.92em; }
-.banner { margin: 0 0 14px; padding: 8px 12px; border-radius: 8px; background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); font-weight: 600; max-width: 1000px; }
+.banner { margin: 0 0 14px; padding: 8px 12px; border-radius: 8px; background: var(--accent-wash); color: var(--ink); border: 1px solid var(--line-strong); border-left: 4px solid var(--accent); max-width: 1100px; }
+.banner p { margin: 3px 0; }
+.banner .b-sel { font-weight: 650; }
+.banner .b-note { color: var(--ink-2); font-size: 12.5px; }
 .summary { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
 .card h2 { font-size: 13px; font-weight: 650; margin: 0 0 6px; color: var(--ink-2); }
@@ -475,6 +694,11 @@ table { border-collapse: collapse; }
 .big { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .pct { color: var(--ink-2); margin-left: 6px; font-variant-numeric: tabular-nums; }
 .cov { display: block; color: var(--ink-3); font-size: 11.5px; }
+.gen { display: block; color: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gen.diff { color: var(--warn); font-weight: 650; }
+.kpi tr.selrow th { box-shadow: inset 3px 0 0 var(--accent); padding-left: 8px; }
+.kpi tr.selrow td, .kpi tr.selrow th { background: var(--accent-wash); }
+.kpi .grp-sep { border-left: 1px solid var(--line-strong); padding-left: 12px; }
 .kpi-foot { margin: 8px 0 0; font-size: 12px; color: var(--ink-3); max-width: 760px; }
 .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; margin-right: 6px; vertical-align: 0; }
 .causes th, .causes td { padding: 3px 10px 3px 0; text-align: left; border-bottom: 1px solid var(--line); font-size: 13px; }
@@ -523,7 +747,7 @@ kbd { font-size: 11px; border: 1px solid var(--line-strong); border-bottom-width
 .tabs .hint { margin-left: auto; align-self: center; font-size: 12px; color: var(--ink-3); }
 
 /* tasks view */
-.tasks-view { display: grid; grid-template-columns: minmax(250px, 310px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.tasks-view { display: grid; grid-template-columns: minmax(270px, 350px) minmax(0, 1fr); gap: 20px; align-items: start; }
 .list { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 4px 6px 8px; }
 .list:focus { outline: none; }
 .list:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
@@ -540,6 +764,8 @@ kbd { font-size: 11px; border: 1px solid var(--line-strong); border-bottom-width
 .fail { color: var(--bad); background: var(--bad-bg); border-color: var(--bad-line); }
 .na { color: var(--na); background: var(--na-bg); border-color: var(--na-line); }
 .mixed { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-line); }
+.pt { color: var(--warn); background: var(--warn-bg); border-color: var(--warn); border-style: dashed; }
+.opt .pill { min-width: 24px; padding: 1px 3px; text-align: center; }
 @media (max-width: 880px) {
   .tasks-view { grid-template-columns: minmax(0, 1fr); }
   .list { position: static; max-height: 40vh; }
@@ -559,13 +785,14 @@ pre.doc { white-space: pre-wrap; word-break: break-word; font-size: 12.5px; back
 details { margin: 6px 0; }
 details > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink-2); padding: 2px 0; }
 details > summary:hover { color: var(--ink); }
-.answers { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); gap: 16px; margin-top: 14px; }
+.answers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 16px; margin-top: 14px; }
 @media (max-width: 1150px) { .answers { grid-template-columns: minmax(0, 1fr); } }
 .ans, .ref { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
 .ref { margin-top: 16px; }
 .ans-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .ans-h h3, .ref h3 { margin: 0; font-size: 15px; font-weight: 650; }
 .verdict { margin-left: auto; font-weight: 650; font-size: 12.5px; padding: 2px 10px; border-radius: 999px; border: 1px solid; }
+.ptbadge { flex-basis: 100%; font-weight: 650; font-size: 12px; padding: 3px 10px; border-radius: 6px; border: 1px dashed var(--warn); }
 .samples { display: flex; gap: 4px; flex-wrap: wrap; margin: -4px 0 8px; }
 .samples button { font-size: 12px; padding: 1px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); cursor: pointer; }
 .samples button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
@@ -624,10 +851,10 @@ footer p { margin: 3px 0; }
   <header class="top">
     <h1 id="title"></h1>
     <p class="lede">Each task asks a model to write the backend-agnostic <code>_&lt;op&gt;()</code> fallback for one Keras op; an answer passes only if Keras&#8217;s own tests pass on <span id="lede-backends">numpy, jax, mlx and openvino</span> and the Gate-1 style/contract lint passes.</p>
-    <p class="banner" id="banner" hidden></p>
+    <div class="banner" id="banner" role="note" hidden></div>
     <div class="summary">
       <section class="card" aria-labelledby="kpi-h">
-        <h2 id="kpi-h">pass@1 by split</h2>
+        <h2 id="kpi-h">pass@1 by split (greedy)</h2>
         <table class="kpi" id="kpi"></table>
         <p class="kpi-foot" id="kpi-foot"></p>
       </section>
@@ -669,10 +896,12 @@ const DATA = JSON.parse($("#kops-data").textContent);
 const META = DATA.meta, MODELS = DATA.models, TASKS = DATA.tasks;
 const BACKENDS = META.backends;
 const BY_ID = new Map(TASKS.map(t => [t.id, t]));
-const GROUPS = [["clean", "Clean queue"], ["exposed", "Exposed queue"], ["gold", "Recent gold"], ["heldout", "Held-out (synthetic)"]];
+const GROUPS = [["clean", "Clean queue"], ["exposed", "Exposed queue"], ["gold", "Recent gold"],
+  ["heldout2", "Held-out v2 (synthetic; selection metric)"], ["heldout", "Held-out v1 (diagnostic)"]];
 const GROUP_LABEL = Object.fromEntries(GROUPS);
-const isHeldout = t => t.group === "heldout";
+const isHeldout = t => t.group === "heldout" || t.group === "heldout2";
 const HAS_HELDOUT = TASKS.some(isHeldout), HAS_KERAS = TASKS.some(t => !isHeldout(t));
+const HAS_V2 = TASKS.some(t => t.group === "heldout2"), HAS_V1 = TASKS.some(t => t.group === "heldout");
 const SPLITS = [
   {id: "all", label: "All", test: () => true},
   {id: "clean", label: "Clean queue", test: t => t.group === "clean"},
@@ -680,9 +909,14 @@ const SPLITS = [
   {id: "queue", label: "All queue", test: t => t.group === "clean" || t.group === "exposed"},
   {id: "gold", label: "Recent gold", test: t => t.group === "gold"},
   {id: "keras", label: "Keras ops", test: t => !isHeldout(t)},
-  {id: "heldout", label: "Held-out", test: isHeldout},
+  {id: "heldout2", label: "Held-out v2", test: t => t.group === "heldout2"},
+  {id: "heldout", label: HAS_V2 ? "Held-out v1" : "Held-out", test: t => t.group === "heldout"},
 ];
 const SPLIT = Object.fromEntries(SPLITS.map(s => [s.id, s]));
+const HAS_PT = !!META.passthrough;   // passthrough audit loaded: genuine counts are known for Keras ops
+const SEL = META.selection;
+const SEL_MI = SEL ? MODELS.findIndex(m => m.name === SEL.selected) : -1;
+const PT_LABEL = "passes tests, but fallback calls the native op (not genuine)";
 // splits offered in the filter bar: "Keras ops" only when it differs from "All"; empty splits hidden
 const SPLITS_SHOWN = SPLITS.filter(s => s.id === "all" || (s.id === "keras" ? HAS_HELDOUT && HAS_KERAS : TASKS.some(s.test)));
 const CAUSES = META.causes, HCAUSES = META.heldout_causes || [];
@@ -699,8 +933,10 @@ const HELP = {
   "undefined name": "Uses a name that is not in scope in the target module.",
   "contract (Gate 1)": "Keras tests pass, but the Gate-1 style/contract lint fails.",
   "wrong logic": "Runs, but fails Keras's tests (values, shapes, dtypes).",
-  "passed": HAS_HELDOUT ? (HAS_KERAS ? "Keras ops: all selected Keras tests pass on every backend and Gate 1 passes. Held-out: all 5 gates pass on every backend." : "All 5 gates pass on every backend.")
+  "passed": HAS_HELDOUT ? (HAS_KERAS ? "Keras ops: all selected Keras tests pass on every backend and Gate 1 passes (strict; includes answers whose fallback calls the native op). Held-out: all 5 gates pass on every backend." : "All 5 gates pass on every backend.")
     : "All selected Keras tests pass on every backend and Gate 1 passes.",
+  "genuine": "Keras ops: passes Keras's tests and the fallback does its own computation. Held-out: same as passed.",
+  [PT_LABEL]: "Keras's tests force the backend-agnostic path on, but every test backend also has the native op, so a fallback that calls backend.ops.<module>.<op>(...) itself passes them while implementing nothing. It would fail on a backend without the native op, the case the fallback exists for (scripts/passthrough_audit.py).",
   "not graded": "No graded result for this task in this model's files.",
   // held-out: categories from scripts/heldout_eval.py / op_gate_checks.py (first failing gate)
   "forward_mismatch": "Gate 2: outputs differ from the NumPy reference, or the code raises, on random, zero, constant or NaN/Inf inputs.",
@@ -755,20 +991,22 @@ function status(mi, tid) {
   const rs = graded(mi, tid);
   if (!rs.length) return {kind: "na", sym: "\u2013", short: "n/a", long: "not graded"};
   const np = rs.filter(r => r.passed).length;
+  if (np === rs.length && rs.some(r => r.pt)) return {kind: "pt", sym: "\u2713*", short: "native", long: PT_LABEL};
   if (np === rs.length) return {kind: "pass", sym: "\u2713", short: rs.length > 1 ? `${np}/${rs.length}` : "pass", long: "passed"};
   const cause = mostCommon(rs.filter(r => !r.passed).map(r => r.cause));
   if (np === 0) return {kind: "fail", sym: "\u2717", short: shortCause(cause), long: "failed: " + cause, cause};
   return {kind: "mixed", sym: "\u00bd", short: `${np}/${rs.length}`, long: `${np} of ${rs.length} samples passed`, cause};
 }
 
-function score(mi, tasks) {
-  let g = 0, p = 0;
+function score(mi, tasks) {   // p: strict passes; gp: genuine (strict minus native-op passthroughs)
+  let g = 0, p = 0, gp = 0;
   for (const t of tasks) {
     const rs = graded(mi, t.id);
     if (!rs.length) continue;
     g += 1; p += rs.filter(r => r.passed).length / rs.length;
+    gp += rs.filter(r => r.passed && !r.pt).length / rs.length;
   }
-  return {n: tasks.length, graded: g, p};
+  return {n: tasks.length, graded: g, p, gp};
 }
 
 function matchOutcome(mi, tid, v) {
@@ -776,6 +1014,8 @@ function matchOutcome(mi, tid, v) {
   const rs = graded(mi, tid);
   if (v === "na") return rs.length === 0;
   if (v === "pass") return rs.some(r => r.passed);
+  if (v === "genuine") return rs.some(r => r.passed && !r.pt);
+  if (v === "pt") return rs.some(r => r.passed && r.pt);
   if (v === "fail") return rs.some(r => !r.passed);
   if (v.startsWith("cause:")) return rs.some(r => !r.passed && r.cause === v.slice(6));
   return true;
@@ -830,56 +1070,107 @@ function codeBlock(src, marks, label) {
     });
   }
   const rules = markRules(marks);
-  let flagged = 0;
-  if (rules.length) for (const l of lines) {
+  const byLine = new Map(((marks && marks.lines) || []).map(([n, why]) => [n, why]));   // 1-based line numbers
+  let flagged = 0, flaggedNative = 0;
+  if (rules.length || byLine.size) lines.forEach((l, i) => {
     const txt = l.textContent;
-    const hit = rules.find(([re]) => re.test(txt));
-    if (hit) { l.classList.add("bad"); l.append(h("span", {class: "ann"}, "\u2190 " + hit[1])); flagged++; }
-  }
+    const why = byLine.get(i + 1) || (rules.find(([re]) => re.test(txt)) || [])[1];
+    if (!why) return;
+    l.classList.add("bad"); l.append(h("span", {class: "ann"}, "\u2190 " + why));
+    if (byLine.has(i + 1)) flaggedNative++; else flagged++;
+  });
   code.append(...lines);
   const pre = h("pre", {class: "code", tabindex: "0", "aria-label": label || "code"}, code);
-  return flagged ? [h("p", {class: "sub"}, `${flagged} line${flagged > 1 ? "s" : ""} flagged from the grader's error messages.`), pre] : pre;
+  const notes = [];
+  if (flagged) notes.push(`${flagged} line${flagged > 1 ? "s" : ""} flagged from the grader's error messages.`);
+  if (flaggedNative) notes.push(`${flaggedNative} line${flaggedNative > 1 ? "s call" : " calls"} the native op outside the dispatch guard (passthrough audit).`);
+  return notes.length ? [h("p", {class: "sub"}, notes.join(" ")), pre] : pre;
 }
 
 /* ---------- header ---------- */
+const baseName = n => n.replace(/\s*\([^()]*\)\s*$/, "");   // "run 3 (selected)" -> "run 3"
+const fmtSG = (s, withN) => (HAS_PT ? `${fmtNum(s.p)} / ${fmtNum(s.gp)}` : fmtNum(s.p)) + (withN ? ` of ${s.n}` : "");
+const andList = xs => xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1];
+
+function renderBanner() {
+  const b = $("#banner"), lines = [];
+  if (SEL && SEL_MI >= 0) {
+    const sel = baseName(SEL.selected), vs = baseName(SEL.versus);
+    const splitLabel = SEL.group && SPLIT[SEL.group] ? SPLIT[SEL.group].label.toLowerCase() : SEL.split;
+    lines.push(h("p", {class: "b-sel"}, `Selected model: ${sel}, per ${SEL.protocol}`, SEL.record ? ` (record: ${SEL.record})` : "",
+      `. Chosen on ${splitLabel} greedy pass@1: ${sel} ${SEL.sel_pass}/${SEL.n} vs ${vs} ${SEL.vs_pass}/${SEL.n}; ` +
+      `${sel} alone passes ${SEL.only_sel} tasks, ${vs} alone ${SEL.only_vs} (exact McNemar p = ${SEL.p.toFixed(2)}` +
+      (SEL.p >= 0.05 ? ", not significant; the pre-registered rule takes the higher count)." : ").")));
+    if (HAS_KERAS) {
+      const keras = TASKS.filter(SPLIT.keras.test), clean = TASKS.filter(SPLIT.clean.test);
+      const kS = mi => score(mi, keras), cS = mi => score(mi, clean);
+      const unit = HAS_PT ? "strict / genuine" : "strict";
+      lines.push(h("p", null, `Keras ops, ${unit}: ${sel} ${fmtSG(kS(SEL_MI), true)} (clean queue ${fmtSG(cS(SEL_MI), true)}).` +
+        (HAS_PT ? " Strict = passes Keras’s tests; genuine also requires that the fallback does its own computation instead of calling the native op." : "")));
+      const above = MODELS.map((m, mi) => mi).filter(mi => mi !== SEL_MI && kS(mi).p > kS(SEL_MI).p);
+      if (above.length) lines.push(h("p", null, h("strong", null, "Rule 4 (reported, not acted on): "),
+        `${sel} scores below ${andList(above.map(mi => baseName(MODELS[mi].name)))} on the Keras ops ` +
+        `(all ${keras.length}, ${unit}: ${fmtSG(kS(SEL_MI))} vs ${andList(above.map(mi => fmtSG(kS(mi))))}; ` +
+        `clean queue: ${fmtSG(cS(SEL_MI))} vs ${andList(above.map(mi => fmtSG(cS(mi))))}). ` +
+        `Selection used ${splitLabel} only, as pre-registered; the Keras-op splits are never used for selection.`));
+    }
+  }
+  if (META.banner) lines.push(h("p", {class: lines.length ? "b-note" : null}, META.banner));
+  b.replaceChildren(...lines);
+  b.hidden = !lines.length;
+}
+
 function renderHeader() {
   document.title = META.title;
   $("#title").textContent = META.title;
-  if (META.banner) { const b = $("#banner"); b.textContent = META.banner; b.hidden = false; }
+  renderBanner();
   const beText = BACKENDS.length > 1 ? BACKENDS.slice(0, -1).join(", ") + " and " + BACKENDS[BACKENDS.length - 1] : BACKENDS[0];
   if (BACKENDS.length) $("#lede-backends").textContent = beText;
+  const protocol = SEL ? SEL.protocol : "SELECTION_PROTOCOL.md";
   if (HAS_HELDOUT) $(".lede").replaceChildren(...kids(
     HAS_KERAS ? ["Keras-op tasks ask a model to write the backend-agnostic ", h("code", null, "_<op>()"),
-      ` fallback for one real Keras op; an answer passes only if Keras\u2019s own tests pass on ${beText} and the Gate-1 style/contract lint passes. `] : null,
-    `Held-out tasks ask for the same kind of helper for a synthetic op (an applied-science formula never used in training); an answer passes only if all 5 gates pass on ${beText} against a verified reference. Held-out pass@1 is the pre-registered model-selection metric.`));
+      ` fallback for one real Keras op; an answer passes only if Keras’s own tests pass on ${beText} and the Gate-1 style/contract lint passes. `] : null,
+    `Held-out tasks ask for the same kind of helper for a synthetic op (an applied-science formula never used in training); an answer passes only if all 5 gates pass on ${beText} against a verified reference. `,
+    HAS_V2 ? `Held-out v2 pass@1 is the pre-registered model-selection metric (${protocol}); held-out v1 is diagnostic only (its error analysis shaped the last run’s training data).`
+      : "Held-out pass@1 is the pre-registered model-selection metric."));
+  const genSub = HAS_PT ? "strict; genuine below" : "";
   const cols = [
-    {id: "clean", label: "Clean queue", sub: "headline", hl: true},
-    {id: "queue", label: "All queue", sub: "incl. exposed"},
-    {id: "gold", label: "Recent gold", sub: goldDates.length ? `merged ${goldDates[0]} to ${goldDates[goldDates.length - 1]}` : ""},
-    HAS_HELDOUT ? {id: "keras", label: "All Keras ops", sub: ""} : {id: "all", label: "All ops", sub: ""},
-    {id: "heldout", label: "Held-out", sub: "synthetic; model selection", hl: true},
+    {id: "clean", label: "Clean queue", sub: "headline" + (genSub ? "; " + genSub : ""), hl: true, keras: true},
+    {id: "exposed", label: "Exposed queue", sub: "not in headline", keras: true},
+    {id: "queue", label: "All queue", sub: "incl. exposed", keras: true},
+    {id: "gold", label: "Recent gold", sub: goldDates.length ? `merged ${goldDates[0]} to ${goldDates[goldDates.length - 1]}` : "", keras: true},
+    HAS_HELDOUT ? {id: "keras", label: "All Keras ops", sub: genSub, keras: true} : {id: "all", label: "All ops", sub: genSub, keras: true},
+    {id: "heldout2", label: "Held-out v2", sub: "synthetic; selection metric", hl: true, sep: true},
+    {id: "heldout", label: HAS_V2 ? "Held-out v1" : "Held-out", sub: HAS_V2 ? "synthetic; diagnostic" : "synthetic; model selection", hl: !HAS_V2, sep: !HAS_V2},
   ].filter(c => c.id === "all" || TASKS.some(SPLIT[c.id].test));
   const tbl = $("#kpi");
   tbl.replaceChildren(
     h("thead", null, h("tr", null, h("th", {scope: "col"}, "Model"),
-      cols.map(c => h("th", {scope: "col"}, `${c.label} (${TASKS.filter(SPLIT[c.id].test).length})`, c.sub ? h("small", null, c.sub) : null)))),
-    h("tbody", null, MODELS.map((m, mi) => h("tr", null,
+      cols.map(c => h("th", {scope: "col", class: c.sep ? "grp-sep" : null}, `${c.label} (${TASKS.filter(SPLIT[c.id].test).length})`, c.sub ? h("small", null, c.sub) : null)))),
+    h("tbody", null, MODELS.map((m, mi) => h("tr", {class: mi === SEL_MI ? "selrow" : null},
       h("th", {scope: "row"}, swatch(mi), m.name),
       cols.map(c => {
+        const cls = [c.hl ? "hl" : "", c.sep ? "grp-sep" : ""].join(" ").trim() || null;
         const s = score(mi, TASKS.filter(SPLIT[c.id].test));
-        if (!s.graded) return h("td", {class: c.hl ? "hl" : null}, h("span", {class: "big muted"}, "\u2014"), h("span", {class: "cov"}, "not graded"));
-        return h("td", {class: c.hl ? "hl" : null},
-          h("span", {class: "big"}, `${fmtNum(s.p)}/${s.graded}`), h("span", {class: "pct"}, pct(s.p, s.graded)),
+        if (!s.graded) return h("td", {class: cls}, h("span", {class: "big muted"}, "—"), h("span", {class: "cov"}, "not graded"));
+        const showGen = HAS_PT && c.keras;
+        return h("td", {class: cls},
+          h("span", {class: "big", title: showGen ? "strict: passes Keras's tests" : null}, `${fmtNum(s.p)}/${s.graded}`), h("span", {class: "pct"}, pct(s.p, s.graded)),
+          showGen ? h("span", {class: "gen" + (s.gp !== s.p ? " diff" : ""), title: "genuine: passes Keras's tests and the fallback does its own computation"},
+            `genuine ${fmtNum(s.gp)}/${s.graded} · ${pct(s.gp, s.graded)}`) : null,
           s.graded < s.n ? h("span", {class: "cov"}, `only ${s.graded} of ${s.n} graded`) : null);
       })))));
   const ex = META.exposed.length ? ` The ${META.exposed.length} exposed queue ops (${META.exposed.join(", ")}) have the same core formula in the training data: graded and shown, but not in the headline.` : "";
+  const ptFoot = HAS_PT ? ` Keras-op counts are strict (passes Keras’s tests); genuine (below each) also requires that the fallback does its own computation: answers whose fallback calls the native op are marked “✓* native” (${META.passthrough}).` : "";
   $("#kpi-foot").textContent = !HAS_HELDOUT
     ? "pass@1 = share of tasks whose answer passes all tests on every backend plus Gate 1 (mean over samples when a task has several). " +
-      "Clean queue = ops with no helper in Keras yet, so no correct answer exists anywhere." + ex
-    : "pass@1 = share of tasks whose answer passes (Keras ops: all Keras tests on every backend plus Gate 1; held-out: all 5 gates on every backend), mean over samples when a task has several. " +
+      "Clean queue = ops with no helper in Keras yet, so no correct answer exists anywhere." + ex + ptFoot
+    : "pass@1 = share of tasks whose answer passes (Keras ops: all Keras tests on every backend plus Gate 1; held-out: all 5 gates on every backend), mean over samples when a task has several." +
+      ptFoot + " " +
       (HAS_KERAS ? "Clean queue = ops with no helper in Keras yet, so no correct answer exists anywhere." + ex + " " : "") +
       "Held-out = synthetic ops from a verified catalog never used in training, graded by the 5 gates (contract lint, forward parity, autodiff, dtype promotion, JAX jit); " +
-      "the run with the best held-out pass@1 is selected (SELECTION_PROTOCOL.md). The Keras-op splits are never used for selection.";
+      (HAS_V2 ? `the run with the best held-out v2 pass@1 is selected (${protocol}); held-out v1 is reported as a diagnostic. ` : "the run with the best held-out pass@1 is selected (SELECTION_PROTOCOL.md). ") +
+      "The Keras-op splits are never used for selection.";
 
   const fl = $("#flips");
   fl.replaceChildren();
@@ -889,33 +1180,37 @@ function renderHeader() {
     const passA = t => graded(a, t.id).some(r => r.passed), passB = t => graded(b, t.id).some(r => r.passed);
     const gained = both.filter(t => passB(t) && !passA(t)), lost = both.filter(t => passA(t) && !passB(t));
     const opBtns = list => list.map(t => h("button", {class: "linkish", onclick: () => openTask(t.id)}, t.op));
-    const fams = [["Keras ops", t => !isHeldout(t)], ["held-out", isHeldout]].filter(([, f]) => TASKS.some(f));
+    const fams = [["Keras ops", t => !isHeldout(t)], [HAS_V2 ? "held-out v2" : "held-out", t => t.group === "heldout2"],
+      [HAS_V2 ? "held-out v1" : "held-out", t => t.group === "heldout"]].filter(([, f]) => TASKS.some(f));
     const line = (label, list) => {
       const head = h("p", null, h("strong", null, `${label}: ${list.length}`));
-      if (fams.length < 2) { if (list.length) head.append(" \u2014 ", ...opBtns(list)); return head; }
+      if (fams.length < 2) { if (list.length) head.append(" — ", ...opBtns(list)); return head; }
       return [head, fams.map(([fam, f]) => {   // one line per family; long lists collapsed
         const l = list.filter(f);
         if (!l.length) return null;
         return h("div", {class: "fam"}, l.length > 20
           ? h("details", null, h("summary", null, `${fam}: ${l.length}`), opBtns(l))
-          : [`${fam}: ${l.length} \u2014 `, opBtns(l)]);
+          : [`${fam}: ${l.length} — `, opBtns(l)]);
       })];
     };
     fl.append(...kids(line(`Solved by ${MODELS[b].name}, not by ${MODELS[a].name}`, gained),
       line(`Solved by ${MODELS[a].name}, not by ${MODELS[b].name}`, lost),
-      h("p", {class: "muted small"}, `Compared on the ${both.length} tasks graded for both.`)));
+      h("p", {class: "muted small"}, `Compared on the ${both.length} tasks graded for both (strict: Keras-op passes include native-op passthroughs).`)));
   }
 }
 
 function renderCauses() {
   const tasks = baseTasks();
-  const rows = ["passed", ...CAUSES, ...HCAUSES, "not graded"];
+  const rows = ["passed", PT_LABEL, ...CAUSES, ...HCAUSES, "not graded"];
   const counts = MODELS.map((m, mi) => {
     const c = Object.fromEntries(rows.map(r => [r, 0]));
     for (const t of tasks) {
       const rs = graded(mi, t.id);
       if (!rs.length) { c["not graded"]++; continue; }
-      for (const r of rs) c[r.passed ? "passed" : r.cause] = (c[r.passed ? "passed" : r.cause] || 0) + 1 / rs.length;
+      for (const r of rs) {
+        c[r.passed ? "passed" : r.cause] = (c[r.passed ? "passed" : r.cause] || 0) + 1 / rs.length;
+        if (r.passed && r.pt) c[PT_LABEL] += 1 / rs.length;   // a sub-count of "passed"
+      }
     }
     return c;
   });
@@ -923,16 +1218,18 @@ function renderCauses() {
   const kShown = CAUSES.filter(has), hShown = HCAUSES.filter(has);
   const subH = label => h("tr", {class: "sub-h"}, h("th", {scope: "colgroup", colspan: MODELS.length + 1}, label));
   const both = kShown.length && hShown.length;   // label the two kinds of cause only when both appear
-  const shown = ["passed", both ? subH("Keras ops: cause") : null, ...kShown,
+  const shown = ["passed", ...(has(PT_LABEL) ? [PT_LABEL] : []), both ? subH("Keras ops: cause") : null, ...kShown,
     both ? subH("Held-out: grader category") : null, ...hShown, ...(has("not graded") ? ["not graded"] : [])].filter(Boolean);
   const isH = new Set(HCAUSES);
-  const value = r => r === "passed" ? "pass" : r === "not graded" ? "na" : "cause:" + r;
+  const value = r => r === "passed" ? "pass" : r === PT_LABEL ? "pt" : r === "not graded" ? "na" : "cause:" + r;
+  const rowLabel = r => isH.has(r) ? h("code", null, r) : r === PT_LABEL ? ["\u21b3 of which: ", h("span", {class: "pill pt"}, "\u2713* native"), " fallback calls the native op (not genuine)"]
+    : r === "passed" && HAS_PT ? "passed (strict)" : r;
   const scope = SPLIT[state.split].label + (state.module ? ` \u00b7 ${state.module}` : "");
   $("#causes-h").textContent = `Outcomes \u00b7 ${scope === "All" ? "all" : scope} (${tasks.length} tasks)`;
   $("#causes").replaceChildren(
     h("thead", null, h("tr", null, h("th", {scope: "col"}, "Outcome"), MODELS.map((m, mi) => h("th", {scope: "col"}, swatch(mi), m.name)))),
     h("tbody", null, shown.map(r => r instanceof Node ? r : h("tr", null,
-      h("th", {scope: "row", title: HELP[r] || ""}, isH.has(r) ? h("code", null, r) : r),
+      h("th", {scope: "row", title: HELP[r] || ""}, rowLabel(r)),
       MODELS.map((m, mi) => {
         const n = counts[mi][r] || 0, v = value(r), on = state.outcome[mi] === v;
         return h("td", null, h("button", {class: "cnt-btn", disabled: n === 0 && !on, "aria-pressed": on ? "true" : "false",
@@ -959,7 +1256,9 @@ function renderFilters() {
     const anyNa = TASKS.some(t => !graded(mi, t.id).length);
     const sel = h("select", {id: "f-model-" + mi, onchange: e => setOutcome(mi, e.target.value)},
       h("option", {value: ""}, "any result"),
-      h("option", {value: "pass"}, "passed"),
+      h("option", {value: "pass"}, HAS_PT ? "passed (strict)" : "passed"),
+      HAS_PT ? h("option", {value: "genuine"}, "passed, genuine") : null,
+      HAS_PT ? h("option", {value: "pt"}, "passes tests, calls native op (not genuine)") : null,
       h("option", {value: "fail"}, "failed (any cause)"),
       HAS_KERAS ? h("optgroup", {label: HAS_HELDOUT ? "failure cause (Keras ops)" : "failure cause"},
         (presentCauses.length ? presentCauses : CAUSES).map(c => h("option", {value: "cause:" + c}, c))) : null,
@@ -1031,13 +1330,18 @@ list.addEventListener("keydown", e => {
   select(ids[i]);
 });
 
+function scrollListTo(el) {   // keep the option visible inside the list without scrolling the page itself
+  const lr = list.getBoundingClientRect(), er = el.getBoundingClientRect();
+  if (er.top < lr.top) list.scrollTop -= lr.top - er.top;
+  else if (er.bottom > lr.bottom) list.scrollTop += er.bottom - lr.bottom;
+}
 function select(id) {
   state.sel = id;
   for (const el of list.querySelectorAll('[role="option"]')) {
     const on = el.getAttribute("data-id") === id;
     el.classList.toggle("sel", on);
     el.setAttribute("aria-selected", on ? "true" : "false");
-    if (on) { list.setAttribute("aria-activedescendant", el.id); el.scrollIntoView({block: "nearest"}); }
+    if (on) { list.setAttribute("aria-activedescendant", el.id); scrollListTo(el); }
   }
   renderDetail();
   setHash();
@@ -1065,8 +1369,11 @@ function renderDetail() {
   const notes = [];
   if (t.group === "exposed") notes.push(h("p", {class: "note warn"}, "Exposed op: some training function implements the same core formula. Graded and shown, but excluded from the clean-queue headline."));
   if (t.group === "clean") notes.push(h("p", {class: "note info"}, "Queue op: Keras has no backend-agnostic helper for it yet, so there is no reference answer."));
-  if (isHeldout(t)) notes.push(h("p", {class: "note info"}, "Held-out synthetic op: an applied-science formula from a verified catalog that was never used in training. Graded by the 5 gates on every backend; this split is the pre-registered model-selection metric."));
-  const ans = h("div", {class: "answers", style: `--n: ${MODELS.length}`}, MODELS.map((m, mi) => renderAnswer(mi, t)));
+  if (t.group === "heldout2") notes.push(h("p", {class: "note info"}, `Held-out v2 synthetic op: an applied-science formula from a verified catalog that was never used in training, committed before the last run's training data existed. Graded by the 5 gates on every backend; this split is the model-selection metric${SEL ? " (" + SEL.protocol + ")" : ""}.`));
+  if (t.group === "heldout") notes.push(h("p", {class: "note info"}, HAS_V2
+    ? "Held-out v1 synthetic op: an applied-science formula from a verified catalog that was never used in training. Graded by the 5 gates on every backend. Diagnostic only: its error analysis shaped the last run's training data, so held-out v2 replaced it for selection."
+    : "Held-out synthetic op: an applied-science formula from a verified catalog that was never used in training. Graded by the 5 gates on every backend; this split is the pre-registered model-selection metric."));
+  const ans = h("div", {class: "answers"}, MODELS.map((m, mi) => renderAnswer(mi, t)));
   const refTitle = isHeldout(t) ? "Verified reference solution" : "Merged Keras reference";
   const ref = t.gold ? h("section", {class: "ref", "aria-label": refTitle},
     h("h3", null, refTitle),
@@ -1085,6 +1392,7 @@ function renderDetail() {
 
 function verdict(r) {
   if (!r.graded) return h("span", {class: "verdict na"}, "Not graded");
+  if (r.passed && r.pt) return h("span", {class: "verdict pt", title: HELP[PT_LABEL]}, "\u2713* Passes tests, not genuine");
   if (r.passed) return h("span", {class: "verdict pass", title: HELP.passed}, "\u2713 Passed");
   return h("span", {class: "verdict fail", title: HELP[r.cause] || ""}, `\u2717 Failed \u00b7 ${r.cause}`);
 }
@@ -1099,11 +1407,16 @@ function renderAnswer(mi, t) {
   const si = Math.min(state.sample[key] || 0, rs.length - 1);
   const r = rs[si];
   head.append(verdict(r));
+  if (r.graded && r.passed && r.pt) head.append(h("span", {class: "ptbadge pt", role: "note"}, "\u26a0 " + PT_LABEL));
   if (rs.length > 1) col.append(h("div", {class: "samples", role: "group", "aria-label": "Samples"}, rs.map((x, i) =>
     h("button", {type: "button", "aria-pressed": i === si ? "true" : "false", onclick: () => { state.sample[key] = i; renderDetail(); }},
       `sample ${x.s} ${x.graded ? (x.passed ? "\u2713" : "\u2717") : "\u2013"}`))));
   if (r.graded) {
     if (r.cause && !r.passed && HELP[r.cause]) col.append(h("p", {class: "sub", style: "margin:-4px 0 8px"}, HELP[r.cause]));
+    if (r.native && r.native.length) col.append(h("p", {class: r.pt ? "note warn" : "note info"},
+      r.pt ? [h("strong", null, "Not genuine. "), "The fallback calls the native op (", h("code", null, r.native.join(", ")),
+        ") outside the dispatch guard, so it passes Keras\u2019s tests while implementing nothing; it would fail on a backend without the native op. Counted in strict, not in genuine."]
+           : ["The fallback also calls the native op (", h("code", null, r.native.join(", ")), ") outside the dispatch guard (passthrough audit); the answer fails anyway."]));
     if (r.gates) col.append(...kids(h("h4", null, "Gates per backend"), gateStrip(r)));
     else col.append(...kids(h("h4", null, "Keras tests per backend"), backendStrip(r), gate1(r)));
     if (r.fails && r.fails.length) col.append(failures(r));
@@ -1168,20 +1481,26 @@ function failures(r) {
 
 function truncMark(n) { return n ? h("p", null, h("span", {class: "trunc"}, `[truncated: ${n.toLocaleString()} more characters not embedded]`)) : null; }
 
+function rawText(r) {   // undo build_explorer.raw_template()
+  if (!r.raw_tpl || r.raw == null) return r.raw;
+  return r.raw.replace("\x01C\x01", () => r.code || "").replace("\x01S\x01", () => r.spec || "");
+}
+
 function answerText(r) {
   const out = [];
-  if (r.raw == null) { out.push(h("h4", null, "Answer"), h("p", {class: "muted small"}, "No completion text in the files given.")); return out; }
+  const raw = rawText(r);
+  if (raw == null) { out.push(h("h4", null, "Answer"), h("p", {class: "muted small"}, "No completion text in the files given.")); return out; }
   if (r.cut) {
     out.push(h("h4", null, "Cut-off output"),
       h("p", {class: "note warn"}, "No closing code fence: the answer hit the token limit before finishing. Raw output below" + (r.raw_more ? `, first ${META.raw_limit.toLocaleString()} characters.` : ".")),
-      h("pre", {class: "plain", tabindex: "0", "aria-label": "Cut-off raw output"}, r.raw), truncMark(r.raw_more));
+      h("pre", {class: "plain", tabindex: "0", "aria-label": "Cut-off raw output"}, raw), truncMark(r.raw_more));
     return out;
   }
   out.push(h("h4", null, "Extracted code"));
   if (r.code_note) out.push(h("p", {class: "note warn"}, r.code_note));
   out.push(codeBlock(r.code || "", r.marks, "Extracted code"));
   if (r.spec) out.push(h("details", null, h("summary", null, "Model's <spec> plan"), h("pre", {class: "plain"}, r.spec)));
-  out.push(h("details", null, h("summary", null, "Raw output"), h("pre", {class: "plain"}, r.raw), truncMark(r.raw_more)));
+  out.push(h("details", null, h("summary", null, "Raw output"), h("pre", {class: "plain"}, raw), truncMark(r.raw_more)));
   return out;
 }
 
@@ -1192,7 +1511,9 @@ function renderMatrix() {
   const legend = h("div", {class: "mx-legend"},
     h("span", null, "Each row: op, then one cell per model:"),
     MODELS.map((m, mi) => h("span", null, swatch(mi), m.name)),
-    h("span", {class: "pill pass"}, "\u2713 passed"), h("span", {class: "pill fail"}, "\u2717 failed (cause)"), h("span", {class: "pill na"}, "\u2013 not graded"),
+    h("span", {class: "pill pass"}, "\u2713 passed"),
+    HAS_PT ? h("span", {class: "pill pt", title: HELP[PT_LABEL]}, "\u2713* native = " + PT_LABEL) : null,
+    h("span", {class: "pill fail"}, "\u2717 failed (cause)"), h("span", {class: "pill na"}, "\u2013 not graded"),
     HAS_KERAS ? h("span", null, (HAS_HELDOUT ? "Keras-op causes: " : "Causes: ") + Object.entries(SHORT).map(([k, v]) => `${v} = ${k}`).join(", ")) : null,
     HAS_HELDOUT ? h("span", null, "Held-out categories: " + HCAUSES.filter(c => MODELS.some((m, mi) => TASKS.some(t => graded(mi, t.id).some(r => !r.passed && r.cause === c))))
       .map(c => `${shortCause(c)} = ${c}`).join(", ")) : null);
@@ -1251,7 +1572,7 @@ function update() {
   if (state.view === "matrix") renderMatrix();
   $("#count").textContent = `Showing ${visible.length} of ${TASKS.length} tasks`;
   const sel = list.querySelector(".opt.sel");
-  if (sel) sel.scrollIntoView({block: "nearest"});
+  if (sel) scrollListTo(sel);
   setHash();
 }
 
@@ -1263,8 +1584,10 @@ document.addEventListener("keydown", e => {
 function renderFooter() {
   const f = $("#footer");
   f.replaceChildren(...kids(
-    h("p", null, `Built ${META.built} from ${META.tasks_file} (${TASKS.length} tasks). ` + (!HAS_HELDOUT ? "Failure causes use the same rules as scripts/summarize_results.py."
-      : (HAS_KERAS ? "Failure causes of Keras-op tasks use the same rules as scripts/summarize_results.py; held-out" : "Held-out") + " tasks show the grader's own category (scripts/heldout_eval.py).")),
+    h("p", null, `Built ${META.built} from ${(META.tasks_files || [META.tasks_file]).join(", ")} (${TASKS.length} tasks). ` + (!HAS_HELDOUT ? "Failure causes use the same rules as scripts/summarize_results.py."
+      : (HAS_KERAS ? "Failure causes of Keras-op tasks use the same rules as scripts/summarize_results.py; held-out" : "Held-out") + " tasks (v1 and v2) show the grader's own category (scripts/heldout_eval.py).")),
+    HAS_PT ? h("p", null, `Native-op passthroughs (passes Keras\u2019s tests, but the fallback calls the native op): ${META.passthrough} (scripts/passthrough_audit.py); the build checks this page's strict and genuine counts against it.`) : null,
+    SEL ? h("p", null, `Selection: ${SEL.protocol}; record ${SEL.record}. Banner numbers are computed from the results files embedded here (greedy sample 0).`) : null,
     MODELS.map((m, mi) => h("p", null, swatch(mi), h("strong", null, m.name), ": results ", m.sources.results.join(", ") || "none",
       "; answers ", m.sources.completions.join(", ") || "none")),
     h("p", null, `Raw outputs longer than ${META.raw_limit.toLocaleString()} characters are truncated in this page, with a marker. Self-contained: no network requests.`)));

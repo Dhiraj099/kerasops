@@ -1,0 +1,74 @@
+diff --git a/keras/src/ops/numpy.py b/keras/src/ops/numpy.py
+index d7979ac1d..05f0c04e1 100644
+--- a/keras/src/ops/numpy.py
++++ b/keras/src/ops/numpy.py
+@@ -728,7 +728,7 @@ def arccos(x):
+ 
+ class Arccosh(Operation):
+     def call(self, x):
+-        return backend.ops.numpy.arccosh(x)
++        return _arccosh(x)
+ 
+     def compute_output_spec(self, x):
+         dtype = dtypes.promote_to_float_dtype(
+@@ -754,7 +754,26 @@ def arccosh(x):
+     """
+     if any_symbolic_tensors((x,)):
+         return Arccosh().symbolic_call(x)
+-    return backend.ops.numpy.arccosh(x)
++    return _arccosh(x)
++
++
++def _arccosh(x):
++    if not config._use_backend_agnostic_ops() and hasattr(
++        backend.ops.numpy, "arccosh"
++    ):
++        return backend.ops.numpy.arccosh(x)
++    x = backend.ops.convert_to_tensor(x)
++    dtype = dtypes.promote_to_float_dtype(x.dtype)
++    x = backend.ops.cast(x, dtype)
++    one = backend.ops.cast(1.0, dtype)
++    return backend.ops.numpy.log(
++        backend.ops.numpy.add(
++            x,
++            backend.ops.numpy.sqrt(
++                backend.ops.numpy.subtract(backend.ops.numpy.square(x), one)
++            ),
++        )
++    )
+ 
+ 
+ class Arcsin(Operation):
+diff --git a/keras/src/ops/numpy_test.py b/keras/src/ops/numpy_test.py
+index dd3bb96ac..ae22a4f98 100644
+--- a/keras/src/ops/numpy_test.py
++++ b/keras/src/ops/numpy_test.py
+@@ -5708,7 +5708,10 @@ class NumpyOneInputOpsCorrectnessTest(testing.TestCase):
+ 
+         self.assertAllClose(knp.Arccos()(x), np.arccos(x))
+ 
+-    def test_arccosh(self):
++    @parameterized.named_parameters(named_product(BACKEND_AGNOSTIC_OPS))
++    def test_arccosh(self, backend_agnostic_ops):
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
+         x = np.array([[1, 0.5, -0.7], [0.9, 0.2, -1]])
+         self.assertAllClose(knp.arccosh(x), np.arccosh(x))
+ 
+@@ -9857,10 +9860,14 @@ class NumpyDtypeTest(testing.TestCase):
+             expected_dtype,
+         )
+ 
+-    @parameterized.named_parameters(named_product(dtype=ALL_DTYPES))
+-    def test_arccosh(self, dtype):
++    @parameterized.named_parameters(
++        named_product(BACKEND_AGNOSTIC_OPS, dtype=ALL_DTYPES)
++    )
++    def test_arccosh(self, backend_agnostic_ops, dtype):
+         import jax.numpy as jnp
+ 
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
+         x = knp.ones((1,), dtype=dtype)
+         x_jax = jnp.ones((1,), dtype=dtype)
+         expected_dtype = standardize_dtype(jnp.arccosh(x_jax).dtype)

@@ -1,5 +1,5 @@
 diff --git a/keras/src/ops/numpy.py b/keras/src/ops/numpy.py
-index d7979ac1d..0ffc11b63 100644
+index d7979ac1d..5c6223b66 100644
 --- a/keras/src/ops/numpy.py
 +++ b/keras/src/ops/numpy.py
 @@ -7958,7 +7958,7 @@ def sin(x):
@@ -11,7 +11,7 @@ index d7979ac1d..0ffc11b63 100644
  
      def compute_output_spec(self, x):
          dtype = dtypes.promote_to_float_dtype(
-@@ -7988,7 +7988,28 @@ def sinc(x):
+@@ -7988,7 +7988,29 @@ def sinc(x):
      """
      if any_symbolic_tensors((x,)):
          return Sinc().symbolic_call(x)
@@ -28,12 +28,13 @@ index d7979ac1d..0ffc11b63 100644
 +    dtype = dtypes.promote_to_float_dtype(x.dtype)
 +    x = backend.ops.cast(x, dtype)
 +    zero = backend.ops.cast(0.0, dtype)
-+    pi = backend.ops.cast(python_math.pi, dtype)
 +    is_zero = backend.ops.numpy.equal(x, zero)
 +    safe_x = backend.ops.numpy.where(is_zero, backend.ops.numpy.ones_like(x), x)
 +    out = backend.ops.numpy.divide(
-+        backend.ops.numpy.sin(backend.ops.numpy.multiply(pi, safe_x)),
-+        backend.ops.numpy.multiply(pi, safe_x),
++        backend.ops.numpy.sin(
++            backend.ops.numpy.multiply(safe_x, python_math.pi)
++        ),
++        backend.ops.numpy.multiply(safe_x, python_math.pi),
 +    )
 +    return backend.ops.numpy.where(
 +        is_zero, backend.ops.numpy.ones_like(out), out

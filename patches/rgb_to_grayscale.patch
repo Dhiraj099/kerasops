@@ -1,0 +1,152 @@
+diff --git a/.github/workflows/config/tf_free_ignored_tests.txt b/.github/workflows/config/tf_free_ignored_tests.txt
+index 6bb22127c..4aafb7d1a 100644
+--- a/.github/workflows/config/tf_free_ignored_tests.txt
++++ b/.github/workflows/config/tf_free_ignored_tests.txt
+@@ -200,7 +200,8 @@ keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_resize_nearest_false_
+ keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_resize_nearest_true_crop
+ keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_resize_nearest_true_none
+ keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_resize_nearest_true_pad
+-keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_rgb_to_grayscale
++keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_rgb_to_grayscale_backend_agnostic
++keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_rgb_to_grayscale_backend_specific
+ keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_rgb_to_hsv
+ keras/src/ops/image_test.py::ImageOpsStaticShapeTest::test_map_coordinates_float32
+ keras/src/ops/image_test.py::ImageOpsStaticShapeTest::test_map_coordinates_manual_cast
+diff --git a/keras/src/ops/image.py b/keras/src/ops/image.py
+index 1d4d9de50..b2f6bbf30 100644
+--- a/keras/src/ops/image.py
++++ b/keras/src/ops/image.py
+@@ -1,8 +1,10 @@
+ from keras.src import backend
+ from keras.src import ops
+ from keras.src.api_export import keras_export
++from keras.src.backend import config
+ from keras.src.backend.common import KerasTensor
+ from keras.src.backend.common import any_symbolic_tensors
++from keras.src.backend.common import dtypes
+ from keras.src.backend.common import is_float_dtype
+ from keras.src.backend.common import is_int_dtype
+ from keras.src.backend.common import standardize_data_format
+@@ -19,9 +21,7 @@ class RGBToGrayscale(Operation):
+         self.data_format = standardize_data_format(data_format)
+ 
+     def call(self, images):
+-        return backend.ops.image.rgb_to_grayscale(
+-            images, data_format=self.data_format
+-        )
++        return _rgb_to_grayscale(images, data_format=self.data_format)
+ 
+     def compute_output_spec(self, images):
+         images_shape = list(images.shape)
+@@ -85,7 +85,40 @@ def rgb_to_grayscale(images, data_format=None):
+     """
+     if any_symbolic_tensors((images,)):
+         return RGBToGrayscale(data_format=data_format).symbolic_call(images)
+-    return backend.ops.image.rgb_to_grayscale(images, data_format=data_format)
++    return _rgb_to_grayscale(images, data_format=data_format)
++
++
++def _rgb_to_grayscale(images, data_format=None):
++    if not config._use_backend_agnostic_ops() and hasattr(
++        backend.ops.image, "rgb_to_grayscale"
++    ):
++        return backend.ops.image.rgb_to_grayscale(
++            images, data_format=data_format
++        )
++    images = backend.ops.convert_to_tensor(images)
++    dtype = dtypes.promote_to_float_dtype(images.dtype)
++    images = backend.ops.cast(images, dtype)
++    data_format = standardize_data_format(data_format)
++    channels_axis = -1 if data_format == "channels_last" else -3
++    if len(images.shape) not in (3, 4):
++        raise ValueError(
++            "Invalid images rank: expected rank 3 (single image) "
++            "or rank 4 (batch of images). Received input with shape: "
++            f"images.shape={images.shape}"
++        )
++    if images.shape[channels_axis] not in (1, 3):
++        raise ValueError(
++            "Invalid channel size: expected 3 (RGB) or 1 (Grayscale). "
++            f"Received input with shape: images.shape={images.shape}"
++        )
++    if images.shape[channels_axis] == 1:
++        return images.copy()
++    rgb_weights = backend.ops.cast([0.2989, 0.5870, 0.1140], dtype)
++    grayscales = backend.ops.numpy.tensordot(
++        images, rgb_weights, axes=(channels_axis, -1)
++    )
++    grayscales = backend.ops.numpy.expand_dims(grayscales, axis=channels_axis)
++    return grayscales
+ 
+ 
+ class RGBToHSV(Operation):
+diff --git a/keras/src/ops/image_test.py b/keras/src/ops/image_test.py
+index 8fda33b9e..d612b5e02 100644
+--- a/keras/src/ops/image_test.py
++++ b/keras/src/ops/image_test.py
+@@ -19,6 +19,11 @@ from keras.src.ops import numpy as knp
+ from keras.src.testing.test_utils import named_product
+ from keras.src.utils.module_utils import tensorflow as tf
+ 
++BACKEND_AGNOSTIC_OPS = [
++    {"testcase_name": "backend_specific", "backend_agnostic_ops": False},
++    {"testcase_name": "backend_agnostic", "backend_agnostic_ops": True},
++]
++
+ 
+ def _bf16_exact(shape):
+     """Random float32 values exactly representable in bfloat16.
+@@ -1623,7 +1628,10 @@ class ImageOpsCorrectnessTest(testing.TestCase):
+         super().tearDown()
+         config.set_image_data_format(self.data_format)
+ 
+-    def test_rgb_to_grayscale(self):
++    @parameterized.named_parameters(named_product(BACKEND_AGNOSTIC_OPS))
++    def test_rgb_to_grayscale(self, backend_agnostic_ops):
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
+         # Test channels_last
+         x = np.random.random((50, 50, 3)).astype("float32") * 255
+         out = kimage.rgb_to_grayscale(x)
+@@ -3467,8 +3475,12 @@ class ImageOpsDtypeTest(testing.TestCase):
+             kimage.Resize((5, 5)).symbolic_call(images), expected_dtype
+         )
+ 
+-    @parameterized.named_parameters(named_product(dtype=FLOAT_DTYPES))
+-    def test_rgb_to_grayscale(self, dtype):
++    @parameterized.named_parameters(
++        named_product(BACKEND_AGNOSTIC_OPS, dtype=FLOAT_DTYPES)
++    )
++    def test_rgb_to_grayscale(self, backend_agnostic_ops, dtype):
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
+         images = knp.ones((10, 10, 3), dtype=dtype)
+         expected_dtype = dtype
+ 
+@@ -3524,8 +3536,12 @@ class ImageOpsBehaviorTests(testing.TestCase):
+         super().tearDown()
+         config.set_image_data_format(self.data_format)
+ 
+-    @parameterized.named_parameters(named_product(rank=[2, 5]))
+-    def test_rgb_to_grayscale_invalid_rank(self, rank):
++    @parameterized.named_parameters(
++        named_product(BACKEND_AGNOSTIC_OPS, rank=[2, 5])
++    )
++    def test_rgb_to_grayscale_invalid_rank(self, backend_agnostic_ops, rank):
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
+         shape = [3] * rank
+         invalid_image = np.random.uniform(size=shape)
+         with self.assertRaisesRegex(
+@@ -3563,7 +3579,10 @@ class ImageOpsBehaviorTests(testing.TestCase):
+         ):
+             kimage.rgb_to_hsv(invalid_image)
+ 
+-    def test_rgb_to_grayscale_invalid_channels(self):
++    @parameterized.named_parameters(named_product(BACKEND_AGNOSTIC_OPS))
++    def test_rgb_to_grayscale_invalid_channels(self, backend_agnostic_ops):
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
+         error_msg = (
+             r"Invalid channel size: expected 3 \(RGB\) or 1 \(Grayscale\)\."
+         )

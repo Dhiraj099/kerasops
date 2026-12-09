@@ -252,7 +252,8 @@
   ],
   "constant_added": false,
   "imports_added": [],
-  "exclusion_entries_renamed": []
+  "exclusion_entries_renamed": [],
+  "tf_free_list_updated": []
  },
  "lines": {
   "keras/src/ops/numpy.py": {
@@ -271,6 +272,5 @@
  "applies_cleanly": true,
  "verdict": "verified",
  "verdict_reasons": [],
- "patch": "patches/arccosh.patch",
- "provenance": "run 2a (40f3b0b4), the selected model; greedy pass@1 answer"
+ "patch": "patches/arccosh.patch"
 }

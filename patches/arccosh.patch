@@ -1,5 +1,5 @@
 diff --git a/keras/src/ops/numpy.py b/keras/src/ops/numpy.py
-index d7979ac1d..05f0c04e1 100644
+index d7979ac1d..380155bf6 100644
 --- a/keras/src/ops/numpy.py
 +++ b/keras/src/ops/numpy.py
 @@ -728,7 +728,7 @@ def arccos(x):
@@ -28,7 +28,7 @@ index d7979ac1d..05f0c04e1 100644
 +    dtype = dtypes.promote_to_float_dtype(x.dtype)
 +    x = backend.ops.cast(x, dtype)
 +    one = backend.ops.cast(1.0, dtype)
-+    return backend.ops.numpy.log(
++    return backend.ops.numpy.log2(
 +        backend.ops.numpy.add(
 +            x,
 +            backend.ops.numpy.sqrt(

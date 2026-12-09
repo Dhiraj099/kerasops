@@ -593,5 +593,5 @@
  "applies_cleanly": true,
  "verdict": "verified",
  "verdict_reasons": [],
- "patch": "/home/claude/kops/patches/squareplus.patch"
+ "patch": "patches/squareplus.patch"
 }

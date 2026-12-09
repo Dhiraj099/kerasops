@@ -314,7 +314,7 @@
  "applies_cleanly": true,
  "verdict": "verified",
  "verdict_reasons": [],
- "patch": "patches/hsv_to_rgb.patch",
+ "patch": "patches/run2a/hsv_to_rgb.patch",
  "provenance": "run 2a (40f3b0b4), the selected model; greedy pass@1 answer",
  "tf_reference_check": {
   "verdict": "verified",

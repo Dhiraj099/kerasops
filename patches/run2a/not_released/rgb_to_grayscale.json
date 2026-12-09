@@ -489,7 +489,7 @@
   "forced_agnostic/mlx: 2 failed",
   "forced_agnostic/openvino: 2 failed"
  ],
- "patch": "/home/claude/kops/patches_r2a_tf/rgb_to_grayscale.patch",
+ "patch": "patches/run2a/not_released/rgb_to_grayscale.patch",
  "provenance": "run 2a (40f3b0b4)",
  "why_not_released": "passes Keras's TF-free test set, but fails ImageOpsCorrectnessTest::test_rgb_to_grayscale (tf.image reference) on all 4 backends: it drops the channel axis, (50, 50) instead of (50, 50, 1)"
 }

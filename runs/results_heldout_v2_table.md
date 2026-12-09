@@ -7,7 +7,7 @@
 | Run 2a (4B, v3) | 88/103 = 85.4% | +77.7 pp | 93/128 |
 | Base 9B | 0/103 = 0.0% |  | 0/128 |
 | Run 2b (9B, v3) | 86/103 = 83.5% | +83.5 pp | 89/128 |
-| Run 3 (4B, v4) | pending | | pending |
+| Run 3 (4B, v4), selected | 91/103 = 88.3% | +80.6 pp | 91/128 |
 
 ## Paired comparisons (same tasks)
 
@@ -19,5 +19,6 @@
 | v2 | r2a vs r1 | 6 | 12 | 0.24 |
 | v2 | r2a vs r2b | 12 | 10 | 0.83 |
 | v2 | r1 vs r2b | 14 | 6 | 0.12 |
+| v2 | r3 vs r2a (selection, `SELECTION_RESULT_2.md`) | 10 | 7 | 0.63 |
 
 No pair differs significantly on either set, and the order of runs 1 and 2a flips between v1 and v2.

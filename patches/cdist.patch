@@ -1,5 +1,5 @@
 diff --git a/keras/src/ops/math.py b/keras/src/ops/math.py
-index 6598744b2..e4e6098c6 100644
+index 6598744b2..d3ecf6e93 100644
 --- a/keras/src/ops/math.py
 +++ b/keras/src/ops/math.py
 @@ -7,6 +7,7 @@ from keras.src.api_export import keras_export
@@ -10,7 +10,7 @@ index 6598744b2..e4e6098c6 100644
  from keras.src.backend.common.dtypes import canonicalize_dtype
  from keras.src.backend.common.dtypes import promote_to_float_dtype
  from keras.src.backend.common.dtypes import result_type
-@@ -439,7 +440,25 @@ def cdist(x, y):
+@@ -439,7 +440,27 @@ def cdist(x, y):
      """
      if any_symbolic_tensors((x, y)):
          return CDist().symbolic_call(x, y)
@@ -33,7 +33,9 @@ index 6598744b2..e4e6098c6 100644
 +    if x.shape[-1] != y.shape[-1]:
 +        raise ValueError("Last dimension of inputs to `cdist` must match")
 +    diff = backend.ops.numpy.subtract(x[..., :, None, :], y[..., None, :, :])
-+    return backend.ops.numpy.sqrt(backend.ops.numpy.sum(diff * diff, axis=-1))
++    return backend.ops.numpy.sqrt(
++        backend.ops.numpy.sum(backend.ops.numpy.square(diff), axis=-1)
++    )
  
  
  class ExtractSequences(Operation):

@@ -1,0 +1,287 @@
+{
+ "op": "cross",
+ "module": "numpy",
+ "task_id": "queue:cross",
+ "split": "eval_queue",
+ "sample_id": 0,
+ "commit": "5c5480d819bbc0d9c300b1593c6e22b9f9b3337e",
+ "grader": {
+  "passed": true,
+  "category": "ok"
+ },
+ "notes": [
+  "parameterizing renames tests listed in backend exclusion lists; update those lists together with this patch"
+ ],
+ "pytest_plugins": [],
+ "gate1": {
+  "passed": true,
+  "category": "ok",
+  "details": [
+   "All Gate-1 contract checks passed."
+  ]
+ },
+ "lint": {
+  "ruff": "ruff 0.17.3",
+  "pristine": {
+   "keras/src/ops/numpy.py": {
+    "check_ok": true,
+    "format_ok": true,
+    "output": ""
+   },
+   "keras/src/ops/numpy_test.py": {
+    "check_ok": true,
+    "format_ok": true,
+    "output": ""
+   }
+  },
+  "patched": {
+   "keras/src/ops/numpy.py": {
+    "check_ok": true,
+    "format_ok": true,
+    "output": ""
+   },
+   "keras/src/ops/numpy_test.py": {
+    "check_ok": true,
+    "format_ok": true,
+    "output": ""
+   }
+  }
+ },
+ "results": {
+  "patched": {
+   "default_flag": {
+    "numpy": {
+     "passed": 114,
+     "failed": 0,
+     "skipped": 0,
+     "total": 114,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 2
+      },
+      "backend_agnostic": {
+       "passed": 56
+      },
+      "backend_specific": {
+       "passed": 56
+      }
+     },
+     "failures": [],
+     "k_matches_excluded": 0
+    },
+    "jax": {
+     "passed": 114,
+     "failed": 0,
+     "skipped": 0,
+     "total": 114,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 2
+      },
+      "backend_agnostic": {
+       "passed": 56
+      },
+      "backend_specific": {
+       "passed": 56
+      }
+     },
+     "failures": [],
+     "k_matches_excluded": 0
+    },
+    "mlx": {
+     "passed": 114,
+     "failed": 0,
+     "skipped": 0,
+     "total": 114,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 2
+      },
+      "backend_agnostic": {
+       "passed": 56
+      },
+      "backend_specific": {
+       "passed": 56
+      }
+     },
+     "failures": [],
+     "k_matches_excluded": 0
+    },
+    "openvino": {
+     "passed": 114,
+     "failed": 0,
+     "skipped": 0,
+     "total": 114,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 2
+      },
+      "backend_agnostic": {
+       "passed": 56
+      },
+      "backend_specific": {
+       "passed": 56
+      }
+     },
+     "failures": [],
+     "k_matches_excluded": 0
+    }
+   },
+   "forced_agnostic": {
+    "numpy": {
+     "passed": 114,
+     "failed": 0,
+     "skipped": 0,
+     "total": 114,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 2
+      },
+      "backend_agnostic": {
+       "passed": 56
+      },
+      "backend_specific": {
+       "passed": 56
+      }
+     },
+     "failures": [],
+     "k_matches_excluded": 0
+    },
+    "jax": {
+     "passed": 114,
+     "failed": 0,
+     "skipped": 0,
+     "total": 114,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 2
+      },
+      "backend_agnostic": {
+       "passed": 56
+      },
+      "backend_specific": {
+       "passed": 56
+      }
+     },
+     "failures": [],
+     "k_matches_excluded": 0
+    },
+    "mlx": {
+     "passed": 114,
+     "failed": 0,
+     "skipped": 0,
+     "total": 114,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 2
+      },
+      "backend_agnostic": {
+       "passed": 56
+      },
+      "backend_specific": {
+       "passed": 56
+      }
+     },
+     "failures": [],
+     "k_matches_excluded": 0
+    },
+    "openvino": {
+     "passed": 114,
+     "failed": 0,
+     "skipped": 0,
+     "total": 114,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 2
+      },
+      "backend_agnostic": {
+       "passed": 56
+      },
+      "backend_specific": {
+       "passed": 56
+      }
+     },
+     "failures": [],
+     "k_matches_excluded": 0
+    }
+   }
+  }
+ },
+ "repro": {},
+ "helper": {
+  "kind": "new_helper",
+  "notes": [],
+  "op_classes": [
+   "Cross"
+  ],
+  "rerouted": {
+   "cross": 1,
+   "Cross": 1
+  },
+  "placement": "after public function `cross`",
+  "imports_added": [],
+  "undefined_names": [],
+  "other_native_references": []
+ },
+ "tests": {
+  "parameterized": [
+   {
+    "test": "NumpyTwoInputOpsCorrectnessTest::test_cross",
+    "how": "decorator_added"
+   },
+   {
+    "test": "NumpyDtypeTest::test_cross",
+    "how": "named_product_extended"
+   }
+  ],
+  "unchanged": [
+   {
+    "test": "NumpyTwoInputOpsDynamicShapeTest::test_cross",
+    "reason": "symbolic shape test (flag has no effect)"
+   },
+   {
+    "test": "NumpyTwoInputOpsStaticShapeTest::test_cross",
+    "reason": "symbolic shape test (flag has no effect)"
+   }
+  ],
+  "constant_added": false,
+  "imports_added": [],
+  "exclusion_entries_renamed": [
+   "/tmp/agentA/keras-paddle/excluded_tests.txt: keras/src/ops/numpy_test.py::NumpyDtypeTest::test_cross_('uint16', 'bool')",
+   "/tmp/agentA/keras-paddle/excluded_tests.txt: keras/src/ops/numpy_test.py::NumpyDtypeTest::test_cross_('uint16', 'uint32')",
+   "/tmp/agentA/keras-paddle/excluded_tests.txt: keras/src/ops/numpy_test.py::NumpyDtypeTest::test_cross_('uint32', 'bool')",
+   "/tmp/agentA/keras-paddle/excluded_tests.txt: keras/src/ops/numpy_test.py::NumpyDtypeTest::test_cross_('uint32', 'int16')",
+   "/tmp/agentA/keras-paddle/excluded_tests.txt: keras/src/ops/numpy_test.py::NumpyDtypeTest::test_cross_('uint32', 'int32')",
+   "/tmp/agentA/keras-paddle/excluded_tests.txt: keras/src/ops/numpy_test.py::NumpyDtypeTest::test_cross_('uint32', 'int8')",
+   "/tmp/agentA/keras-paddle/excluded_tests.txt: keras/src/ops/numpy_test.py::NumpyDtypeTest::test_cross_('uint8', 'uint16')",
+   "/tmp/agentA/keras-paddle/excluded_tests.txt: keras/src/ops/numpy_test.py::NumpyDtypeTest::test_cross_('uint8', 'uint32')"
+  ]
+ },
+ "lines": {
+  "keras/src/ops/numpy.py": {
+   "added": 46,
+   "removed": 4
+  },
+  "keras/src/ops/numpy_test.py": {
+   "added": 11,
+   "removed": 3
+  },
+  "total": {
+   "added": 57,
+   "removed": 7
+  }
+ },
+ "applies_cleanly": true,
+ "verdict": "verified",
+ "verdict_reasons": [],
+ "patch": "patches/run2a/not_released/cross.patch",
+ "provenance": "run 2a (40f3b0b4), the selected model; greedy pass@1 answer"
+}

@@ -1,7 +1,7 @@
 {
- "op": "cross",
- "module": "numpy",
- "task_id": "queue:cross",
+ "op": "rgb_to_grayscale",
+ "module": "image",
+ "task_id": "queue:rgb_to_grayscale",
  "split": "eval_queue",
  "sample_id": 0,
  "commit": "5c5480d819bbc0d9c300b1593c6e22b9f9b3337e",
@@ -10,37 +10,38 @@
   "category": "ok"
  },
  "notes": [
-  "parameterizing renames tests listed in backend exclusion lists; update those lists together with this patch"
+  "renamed tests updated in .github/workflows/config/tf_free_ignored_tests.txt (they need TensorFlow as the reference and stay skipped in TF-free CI)"
  ],
  "pytest_plugins": [],
  "gate1": {
   "passed": true,
   "category": "ok",
   "details": [
-   "All Gate-1 contract checks passed."
+   "All Gate-1 contract checks passed.",
+   "Warning: static `.shape[...]`/`tuple(.shape)` use; fine for static dims, prefer `backend.ops.shape(x)` if the dim can be dynamic."
   ]
  },
  "lint": {
   "ruff": "ruff 0.17.3",
   "pristine": {
-   "keras/src/ops/numpy.py": {
+   "keras/src/ops/image.py": {
     "check_ok": true,
     "format_ok": true,
     "output": ""
    },
-   "keras/src/ops/numpy_test.py": {
+   "keras/src/ops/image_test.py": {
     "check_ok": true,
     "format_ok": true,
     "output": ""
    }
   },
   "patched": {
-   "keras/src/ops/numpy.py": {
+   "keras/src/ops/image.py": {
     "check_ok": true,
     "format_ok": true,
     "output": ""
    },
-   "keras/src/ops/numpy_test.py": {
+   "keras/src/ops/image_test.py": {
     "check_ok": true,
     "format_ok": true,
     "output": ""
@@ -51,80 +52,80 @@
   "patched": {
    "default_flag": {
     "numpy": {
-     "passed": 114,
+     "passed": 16,
      "failed": 0,
      "skipped": 0,
-     "total": 114,
+     "total": 16,
      "run_error": null,
      "by_variant": {
       "unparameterized": {
        "passed": 2
       },
       "backend_agnostic": {
-       "passed": 56
+       "passed": 7
       },
       "backend_specific": {
-       "passed": 56
+       "passed": 7
       }
      },
      "failures": [],
      "k_matches_excluded": 0
     },
     "jax": {
-     "passed": 114,
+     "passed": 16,
      "failed": 0,
      "skipped": 0,
-     "total": 114,
+     "total": 16,
      "run_error": null,
      "by_variant": {
       "unparameterized": {
        "passed": 2
       },
       "backend_agnostic": {
-       "passed": 56
+       "passed": 7
       },
       "backend_specific": {
-       "passed": 56
+       "passed": 7
       }
      },
      "failures": [],
      "k_matches_excluded": 0
     },
     "mlx": {
-     "passed": 114,
+     "passed": 16,
      "failed": 0,
      "skipped": 0,
-     "total": 114,
+     "total": 16,
      "run_error": null,
      "by_variant": {
       "unparameterized": {
        "passed": 2
       },
       "backend_agnostic": {
-       "passed": 56
+       "passed": 7
       },
       "backend_specific": {
-       "passed": 56
+       "passed": 7
       }
      },
      "failures": [],
      "k_matches_excluded": 0
     },
     "openvino": {
-     "passed": 114,
+     "passed": 16,
      "failed": 0,
      "skipped": 0,
-     "total": 114,
+     "total": 16,
      "run_error": null,
      "by_variant": {
       "unparameterized": {
        "passed": 2
       },
       "backend_agnostic": {
-       "passed": 56
+       "passed": 7
       },
       "backend_specific": {
-       "passed": 56
+       "passed": 7
       }
      },
      "failures": [],
@@ -133,80 +134,80 @@
    },
    "forced_agnostic": {
     "numpy": {
-     "passed": 114,
+     "passed": 16,
      "failed": 0,
      "skipped": 0,
-     "total": 114,
+     "total": 16,
      "run_error": null,
      "by_variant": {
       "unparameterized": {
        "passed": 2
       },
       "backend_agnostic": {
-       "passed": 56
+       "passed": 7
       },
       "backend_specific": {
-       "passed": 56
+       "passed": 7
       }
      },
      "failures": [],
      "k_matches_excluded": 0
     },
     "jax": {
-     "passed": 114,
+     "passed": 16,
      "failed": 0,
      "skipped": 0,
-     "total": 114,
+     "total": 16,
      "run_error": null,
      "by_variant": {
       "unparameterized": {
        "passed": 2
       },
       "backend_agnostic": {
-       "passed": 56
+       "passed": 7
       },
       "backend_specific": {
-       "passed": 56
+       "passed": 7
       }
      },
      "failures": [],
      "k_matches_excluded": 0
     },
     "mlx": {
-     "passed": 114,
+     "passed": 16,
      "failed": 0,
      "skipped": 0,
-     "total": 114,
+     "total": 16,
      "run_error": null,
      "by_variant": {
       "unparameterized": {
        "passed": 2
       },
       "backend_agnostic": {
-       "passed": 56
+       "passed": 7
       },
       "backend_specific": {
-       "passed": 56
+       "passed": 7
       }
      },
      "failures": [],
      "k_matches_excluded": 0
     },
     "openvino": {
-     "passed": 114,
+     "passed": 16,
      "failed": 0,
      "skipped": 0,
-     "total": 114,
+     "total": 16,
      "run_error": null,
      "by_variant": {
       "unparameterized": {
        "passed": 2
       },
       "backend_agnostic": {
-       "passed": 56
+       "passed": 7
       },
       "backend_specific": {
-       "passed": 56
+       "passed": 7
       }
      },
      "failures": [],
@@ -220,68 +221,78 @@
   "kind": "new_helper",
   "notes": [],
   "op_classes": [
-   "Cross"
+   "RGBToGrayscale"
   ],
   "rerouted": {
-   "cross": 1,
-   "Cross": 1
+   "rgb_to_grayscale": 1,
+   "RGBToGrayscale": 1
   },
-  "placement": "after public function `cross`",
-  "imports_added": [],
+  "placement": "after public function `rgb_to_grayscale`",
+  "imports_added": [
+   "from keras.src.backend import config",
+   "from keras.src.backend.common import dtypes"
+  ],
   "undefined_names": [],
   "other_native_references": []
  },
  "tests": {
   "parameterized": [
    {
-    "test": "NumpyTwoInputOpsCorrectnessTest::test_cross",
+    "test": "ImageOpsCorrectnessTest::test_rgb_to_grayscale",
     "how": "decorator_added"
    },
    {
-    "test": "NumpyDtypeTest::test_cross",
+    "test": "ImageOpsDtypeTest::test_rgb_to_grayscale",
     "how": "named_product_extended"
+   },
+   {
+    "test": "ImageOpsBehaviorTests::test_rgb_to_grayscale_invalid_rank",
+    "how": "named_product_extended"
+   },
+   {
+    "test": "ImageOpsBehaviorTests::test_rgb_to_grayscale_invalid_channels",
+    "how": "decorator_added"
    }
   ],
   "unchanged": [
    {
-    "test": "NumpyTwoInputOpsDynamicShapeTest::test_cross",
+    "test": "ImageOpsDynamicShapeTest::test_rgb_to_grayscale",
     "reason": "symbolic shape test (flag has no effect)"
    },
    {
-    "test": "NumpyTwoInputOpsStaticShapeTest::test_cross",
+    "test": "ImageOpsStaticShapeTest::test_rgb_to_grayscale",
     "reason": "symbolic shape test (flag has no effect)"
    }
   ],
-  "constant_added": false,
+  "constant_added": true,
   "imports_added": [],
   "exclusion_entries_renamed": [
-   "/tmp/agentA/keras-paddle/excluded_tests.txt: keras/src/ops/numpy_test.py::NumpyDtypeTest::test_cross_('uint16', 'bool')",
-   "/tmp/agentA/keras-paddle/excluded_tests.txt: keras/src/ops/numpy_test.py::NumpyDtypeTest::test_cross_('uint16', 'uint32')",
-   "/tmp/agentA/keras-paddle/excluded_tests.txt: keras/src/ops/numpy_test.py::NumpyDtypeTest::test_cross_('uint32', 'bool')",
-   "/tmp/agentA/keras-paddle/excluded_tests.txt: keras/src/ops/numpy_test.py::NumpyDtypeTest::test_cross_('uint32', 'int16')",
-   "/tmp/agentA/keras-paddle/excluded_tests.txt: keras/src/ops/numpy_test.py::NumpyDtypeTest::test_cross_('uint32', 'int32')",
-   "/tmp/agentA/keras-paddle/excluded_tests.txt: keras/src/ops/numpy_test.py::NumpyDtypeTest::test_cross_('uint32', 'int8')",
-   "/tmp/agentA/keras-paddle/excluded_tests.txt: keras/src/ops/numpy_test.py::NumpyDtypeTest::test_cross_('uint8', 'uint16')",
-   "/tmp/agentA/keras-paddle/excluded_tests.txt: keras/src/ops/numpy_test.py::NumpyDtypeTest::test_cross_('uint8', 'uint32')"
+   "/home/claude/kops/patch_wt/.github/workflows/config/tf_free_ignored_tests.txt: keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_rgb_to_grayscale"
+  ],
+  "tf_free_list_updated": [
+   "keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_rgb_to_grayscale"
   ]
  },
  "lines": {
-  "keras/src/ops/numpy.py": {
-   "added": 46,
+  ".github/workflows/config/tf_free_ignored_tests.txt": {
+   "added": 2,
+   "removed": 1
+  },
+  "keras/src/ops/image.py": {
+   "added": 37,
    "removed": 4
   },
-  "keras/src/ops/numpy_test.py": {
-   "added": 11,
-   "removed": 3
+  "keras/src/ops/image_test.py": {
+   "added": 25,
+   "removed": 6
   },
   "total": {
-   "added": 57,
-   "removed": 7
+   "added": 64,
+   "removed": 11
   }
  },
  "applies_cleanly": true,
  "verdict": "verified",
  "verdict_reasons": [],
- "patch": "patches/cross.patch",
- "provenance": "run 2a (40f3b0b4), the selected model; greedy pass@1 answer"
+ "patch": "patches/rgb_to_grayscale.patch"
 }

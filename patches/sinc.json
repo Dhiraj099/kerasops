@@ -257,7 +257,7 @@
  },
  "lines": {
   "keras/src/ops/numpy.py": {
-   "added": 23,
+   "added": 24,
    "removed": 2
   },
   "keras/src/ops/numpy_test.py": {
@@ -265,13 +265,12 @@
    "removed": 3
   },
   "total": {
-   "added": 33,
+   "added": 34,
    "removed": 5
   }
  },
  "applies_cleanly": true,
  "verdict": "verified",
  "verdict_reasons": [],
- "patch": "patches/sinc.patch",
- "provenance": "run 2a (40f3b0b4), the selected model; greedy pass@1 answer; one unused variable removed by Claude (ruff F841), logic unchanged"
+ "patch": "patches/sinc.patch"
 }
