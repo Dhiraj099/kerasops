@@ -53,7 +53,7 @@ def stage_dataset(tmp):
         if p.exists():
             (out / f).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, out / f)
-    for d in ["explorer", "patches"]:
+    for d in ["explorer", "patches", "visualize"]:
         if (ROOT / d).exists():
             shutil.copytree(ROOT / d, out / d, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"), dirs_exist_ok=True)
     for f in ["SELECTION_PROTOCOL.md", "SELECTION_PROTOCOL_ADDENDUM_2.md", "SELECTION_RESULT.md", "RUN_COMPARISON.md", "RESULTS_TABLE_TEMPLATE.md",
