@@ -1,0 +1,76 @@
+# Notes for the final card pass (internal; not uploaded)
+
+Gemini's v1.15 review, checked by Claude against the files. Corrections are marked **[corrected]**.
+
+## A. The rule-4 paragraph (MODEL_CARD, KAGGLE_MODEL_DESCRIPTION, HACKCULTURE_SUBMISSION)
+> Under our pre-registered selection rule (`SELECTION_PROTOCOL_ADDENDUM_2.md` §3), Run 3 was selected over Run 2a
+> on held-out v2 (`91/103` vs. `88/103`, exact McNemar `p = 0.63`; `SELECTION_RESULT_2.md`) before any Run 3
+> Keras-op result was graded.
+>
+> On the 53 real Keras ops, Run 3 scores below Runs 2a and 2b:
+> - strict `10/53` vs. `12/53` and `12/53`;
+> - genuine `8/53` vs. `9/53` and `11/53`;
+> - clean queue `5/32` (genuine `5/32`) vs. `6/32` (`5/32`) and `7/32` (`7/32`).
+>
+> No pair of trained runs differs significantly on either held-out set (`p = 0.12–0.87`). So we follow
+> Protocol Rule 4: this gap is reported and not acted on, and Run 3 stays the released model, to avoid
+> selecting on the test set.
+
+Run 2b is named once, in the rule-4 bullet under each results table:
+> Among all trained runs, Run 2b (`Qwen/Qwen3.5-9B`, v3) has the highest real Keras-op score (`7/32` clean queue,
+> `12/53` strict / `11/53` genuine; `+21.9 pp` / `+22.6 pp` vs. Base 9B). Run 3 remains the pre-registered
+> release model under Addendum 2.
+
+## C. Submission "brief description" (≤ 200 words; `[V8]` = verified@8 result)
+> **The problem.** Keras 3's backend-agnostic fallback mode (`KERAS_USE_BACKEND_AGNOSTIC_OPS=1`) lowers the cost
+> of adding new ML hardware backends. But untuned `Qwen/Qwen3.5-4B` scores **0/32** on Keras's clean op queue and
+> **1/53** across all 53 Keras ops. It fails on private Keras internals, not on maths.
+>
+> **The result.** Our pre-registered selected model is **Run 3** (`Qwen3.5-4B` LoRA, trained on 2,298
+> 4-backend-verified rows). It improves:
+> - held-out v2 from **8/103 → 91/103 (88.3%)**;
+> - the clean queue from **0/32 → 5/32 (15.6%, strict and genuine)**;
+> - all 53 Keras ops from **1/53 → 10/53 strict (8/53 genuine)**, yielding 5 zero-edit Keras patches.
+>
+> Our test-blind `verified@8` system reaches `[V8]`.
+>
+> **Findings from our verifier:**
+> - untuned models fail on Keras internals;
+> - an integer-truncation bug in merged `squareplus` (fixed, 24/24);
+> - OpenVINO `max`/`min` ignore `NaN`;
+> - a native-passthrough blind spot in test-based grading.
+>
+> **How we used Adaption:**
+> - **AutoScientist:** 4 controlled SFT runs.
+> - **Visualize:** 6 checked charts of how the data grew from v2 to v4 **[corrected: not "guiding v2→v4"]**.
+> - **Adaptive Data:** a pre-registered 300-row pilot. The grade went D→A and 107 rewrites were verified
+>   (38%), so it stopped at our gate.
+>
+> Open weights, datasets, patches and the verifier Space are on Hugging Face and Kaggle.
+
+## D. Pre-emptions for a skeptical judge
+1. **"Run 3 is worse on Keras ops."** Selection was pre-registered on held-out v2 and recorded before Run 3's
+   Keras grading. No pair of trained runs differs significantly (`p = 0.12–0.87`). Rule 4: reported, not acted on.
+2. **"Adaptive Data was not used to train."** We ran a pre-registered pilot with a 4-backend execution gate,
+   released the 107 verified rewrites (judge grade D→A), and obeyed the pre-committed stop gate (38% code
+   verified; 40% strict check failures).
+3. **"5/32 is small."** **[corrected: "every pass is a patch" was wrong.]** Each of the 5 queue ops Run 3 passes
+   genuinely ships as a zero-edit, ruff-clean patch that passes 100% of its unit tests on 4 backends (with the
+   TF-referenced tests). Mean NumPy test pass rate rises from 8.0% to 57.0%, with 13 near-misses at ≥90%;
+   verified@8: `[V8]`.
+4. **"You amended the protocol twice."** **[corrected wording]** Each protocol file was committed before what
+   it governs:
+   - `SELECTION_PROTOCOL.md` before any trained-model evaluation;
+   - Addendum 2 before any v4 row;
+   - `SELECTION_RESULT_2.md` before Run 3's Keras grading;
+   - Addendum 3 before any pilot row was inspected. The 3-credit pilot had already been launched; its rows were
+     read only after the commit.
+
+   The strict stop gate was obeyed even though a later lenient check gave 10%.
+5. **Rule 2: authorship.** **[corrected: do not claim the verifier architecture as Dhiraj's alone]**
+   - **Contributions:** the wording must be confirmed by Dhiraj. Draft:
+     - **Dhiraj:** project idea and direction as a Keras contributor, every decision, running all Adaption and
+       Kaggle jobs, final review.
+     - **Claude (AI assistant):** code, the grading harness, the verifier and the analysis.
+     - **Gemini (AI assistant):** synthetic task catalogs, document drafts and reviews.
+   - Per-patch provenance is in `patches/INDEX.md`.

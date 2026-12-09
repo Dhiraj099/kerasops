@@ -30,7 +30,7 @@ DATASET_FILES = [
     "runs/verifier_retro_summary.json", "runs/verifier_calibration_summary.json", "runs/verifier_selfcheck.json",
     "runs/tf_reference_check_ids.txt",
     "data/adaptive_pilot_831aaf21.jsonl", "data/adaptive_pilot_verified.jsonl",
-    "runs/adaptive_pilot_check.jsonl", "runs/adaptive_pilot_check.summary.json",
+    "runs/adaptive_pilot_check.jsonl", "runs/adaptive_pilot_check.summary.json", "runs/adaptive_pilot_evaluation_831aaf21.json",
 ]
 CODE_DIRS = ["scripts", "release"]
 NOTEBOOKS = ["kaggle_generate.ipynb", "kaggle_generate_r1.ipynb", "kaggle_generate_r2a.ipynb", "kaggle_generate_r2b.ipynb",

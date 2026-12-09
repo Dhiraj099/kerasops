@@ -37,6 +37,24 @@
   "detailed_grade_before": "B (8.9)",
   "completion_quality": "7.93 -> 9.48",
   "prompt_quality": "9.97 -> 9.98",
-  "eval_rows": 100
+  "eval_rows": 100,
+  "detailed_grade_after": "A (9.7)",
+  "source": "runs/adaptive_pilot_evaluation_831aaf21.json"
+ },
+ "verified_by_kind": {
+  "repair": "68 of 104",
+  "decompose": "23 of 87",
+  "decompose_ref": "16 of 90"
+ },
+ "verified_and_strict_prompt_pass": 54,
+ "rejected_breakdown": {
+  "invented_backend_ops_path": 148,
+  "other_forward_mismatch": 22,
+  "dtype_promotion_error": 3,
+  "autodiff_nan_or_error": 1
+ },
+ "checks_1_or_3_breakdown": {
+  "prompt_integrity": 119,
+  "completion_format": 1
  }
 }

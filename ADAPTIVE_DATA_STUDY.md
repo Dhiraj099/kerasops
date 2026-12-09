@@ -3,14 +3,14 @@
 **Question.** What does Adaption's Adaptive Data do to training rows whose code has already been verified on
 four Keras backends? Can its output go into SFT as it is?
 
-**Short answer.** Adaptive Data made the data read much better to an LLM judge:
-- Adaption's summary grade went D (5.0) → A (9.7); the detailed breakdown gives B (8.9) → A.
-- Completion quality went 7.93 → 9.48.
+**Short answer.** Adaptive Data substantially improved the written quality of the completions, as Adaption's
+evaluator scores it:
+- summary grade D (5.0) → A (9.7), detailed grade B (8.9) → A (9.7);
+- completion quality 7.93 → 9.48; prompt quality was already high (9.97 → 9.98).
 
-But most of the rewritten code no longer runs correctly:
-- 107 of 281 checkable rewrites (38%) pass our 4-backend verifier.
-- 148 of the 174 failures call `backend.ops.*` functions that do not exist (e.g. `backend.ops.multiply`
-  instead of `backend.ops.numpy.multiply`).
+It also produced **107 new, 4-backend-verified code variants** (38% of 281 checkable rewrites). The other 174
+rewrites failed execution verification, 148 of them because they use private paths that do not exist, such as
+`backend.ops.multiply` instead of `backend.ops.numpy.multiply`.
 
 A general-purpose judge cannot know which private Keras paths exist. Only executing the code on each backend
 can. So for framework-internals code, an execution gate must sit between any LLM rewrite and SFT. That is why
@@ -26,6 +26,10 @@ the released model (run 3) trains on raw, verified rows.
     code block defining `_<op_name>`. Keep the code's behaviour exactly; it has been verified on four backends.
     Use only backend.ops.* calls, keep the `config._use_backend_agnostic_ops()` guard, never import
     numpy/jax/torch/tf."
+  - *Fairness note:* this blueprint said `backend.ops.*` rather than naming Keras's private submodules
+    (`backend.ops.numpy.*`, `backend.ops.math.*`, `backend.ops.nn.*`, `backend.ops.linalg.*`,
+    `backend.ops.image.*`). A tighter blueprint would likely raise the verification yield. An execution gate
+    would still be needed for numerical, dtype and gradient parity across backends.
 - **Checks** (`scripts/verify_adapted.py`): every adapted row against the original row it came from.
   - **Prompt integrity:** exact signature, module path, rule and behaviour spans, `Returns:` text, the
     reference block, the failing code and the verifier report.
@@ -42,29 +46,29 @@ the released model (run 3) trains on raw, verified rows.
 | — with a catalog reference | 281 |
 | — pass 4-backend verification | **107 (38%)** |
 | — rejected: invented `backend.ops.*` path | 148 |
-| — rejected: other wrong values, dtype or gradient | 26 |
+| — rejected: other wrong values (22), dtype (3) or gradient (1) | 26 |
 | — real Keras gold rows changed (no reference; would fall back) | 7 |
 | `<spec>` text rewritten | 300 |
-| Prompt integrity, strict check fails | 120 (40%) |
-| Prompt integrity, lenient sensitivity check fails (computed afterwards) | 30 (10%) |
+| Checks 1 or 3, strict (119 prompt integrity + 1 completion format) | 120 fail (40%) |
+| Checks 1 or 3, lenient sensitivity check (computed afterwards) | 30 fail (10%) |
 | Repair prompts given a hint that gives away the fix | ≥ 2 of 111 |
 | Rows passing every check | 58 |
 
-**Verification by row kind.** The rewrite survives far more often when the prompt already contains code to
+**Verification by row kind** (from `runs/adaptive_pilot_check.summary.json`). The rewrite survives far more often when the prompt already contains code to
 fix, and rarely when it has to be written from the description:
 - repair: 68 of 104 checkable rewrites verified;
 - decompose: 23 of 87;
 - decompose_ref: 16 of 90.
 
 **Adaption's quality evaluation (100-row sample):**
-- summary grade D (5.0) → A (9.7); detailed breakdown B (8.9) → A;
+- summary grade D (5.0) → A (9.7); detailed grade B (8.9) → A (9.7) (`runs/adaptive_pilot_evaluation_831aaf21.json`);
 - prompt quality 9.97 → 9.98;
 - completion quality 7.93 → 9.48.
 
 ## Decision
 - **The pre-registered gate stopped the ablation training run.**
   - Code verification was 38%, below 70%.
-  - Prompt-integrity failure was 40%, above 30%.
+  - Strict checks 1 or 3 failed on 120/300 rows (40%: 119 prompt integrity, 1 completion format), above 30%.
 - **The lenient 10% figure is reported but not used:** it was computed after the strict result.
 - **Run 3 stays the released model, unchanged.**
 
