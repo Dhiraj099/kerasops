@@ -1,0 +1,42 @@
+{
+ "run": "2a",
+ "run_id": "40f3b0b4-8f63-4a84-95b4-469abb7f5c2d",
+ "dataset_id": "3cd492d2-b784-4f43-a423-6b4f11ff90fe",
+ "dataset": "data/adaption_sft_v3.csv (1,818 rows)",
+ "model": "Qwen/Qwen3.5-4B",
+ "best_win_rate": 0.6791,
+ "created_at_utc": "2026-12-09T03:13:11Z",
+ "completed_at_utc": "2026-12-09T04:26:57Z",
+ "best_hyperparams": {
+  "training_type": "lora",
+  "n_epochs": 3,
+  "learning_rate": 0.0001,
+  "batch_size": 8,
+  "lora_r": 32,
+  "lora_alpha": 64,
+  "lora_dropout": 0.05,
+  "lora_trainable_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "lr_scheduler_type": "cosine",
+  "min_lr_ratio": 0.1,
+  "scheduler_num_cycles": 0.5,
+  "warmup_ratio": 0.06,
+  "max_grad_norm": 1.0,
+  "weight_decay": 0.01,
+  "train_on_inputs": false
+ },
+ "adapter_archive": "adapter_r2a.tar.bin (160.5 MB as reported by the SDK)",
+ "training_method": "instruction",
+ "status": "succeeded",
+ "iterations_completed": 3,
+ "max_iterations": 3,
+ "target_win_rate": 0.7,
+ "source": "adaption_run.py status / wait output, 2026-12-09 17:06 IST"
+}

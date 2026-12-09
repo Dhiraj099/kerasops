@@ -34,8 +34,8 @@ Pinned to keras@5c5480d (2026-12-07), keras-mlx@ccf75b0, keras-openvino@89acd6a.
 | Run | Model | Data | Run ID | State file | Adaption result |
 |---|---|---|---|---|---|
 | 1 | Qwen/Qwen3.5-4B | v2 (1,494) | da0f12cb-b9f5-4d6d-9d61-7b368e87760a | adaption_state.json | succeeded 2026-12-09 09:14 IST, 3/3 rounds, best win rate 0.6241 (target 0.7) |
-| 2a | Qwen/Qwen3.5-4B | v3 (1,818) | 40f3b0b4-8f63-4a84-95b4-469abb7f5c2d | state_v3_4b.json | training |
-| 2b | Qwen/Qwen3.5-9B | v3 (1,818) | 21dffc53-2890-4327-96ef-cdb83908e360 | state_v3_9b.json | training |
+| 2a | Qwen/Qwen3.5-4B | v3 (1,818) | 40f3b0b4-8f63-4a84-95b4-469abb7f5c2d | state_v3_4b.json | succeeded 2026-12-09 09:57 IST, 3/3 rounds, best win rate 0.6791 (LoRA r32, 3 epochs, lr 1e-4) |
+| 2b | Qwen/Qwen3.5-9B | v3 (1,818) | 21dffc53-2890-4327-96ef-cdb83908e360 | state_v3_9b.json | succeeded 2026-12-09 10:05 IST, 3/3 rounds, best win rate 0.6383 (LoRA r16, 6 epochs, lr 1e-4) |
 
 ## Results so far: base vs run 1 (graded 2026-12-09)
 Full table: `runs/results_table_r1.md` (JSON alongside). Grading: Keras's own tests on numpy, jax, mlx and openvino for the 53 Keras ops; 5 gates x 4 backends for the 128 held-out tasks. A task passes only if it passes everywhere.
