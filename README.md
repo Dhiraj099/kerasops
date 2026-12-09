@@ -55,7 +55,7 @@ Full table: `runs/results_table_r1.md` (JSON alongside). Grading: Keras's own te
   - cut off: 21 -> 0
   - wrong logic: 2 -> 40 (r1 now writes complete, runnable code whose remaining errors are semantic)
 - **Held-out error analysis:** `runs/r1_heldout_error_analysis.md`.
-- **Repeat 4B base run:** a Kaggle run intended as the 9B baseline actually used the 4B model (MODEL left at 4B). Its files are `runs/*base4b_repeat*`. It reproduces the 4B baseline (held-out 0/128, same failure categories; 99/181 outputs byte-identical). The notebooks now assert that TAG and MODEL agree. A real 9B base run is pending.
+- **Repeat 4B base run:** a Kaggle run intended as the 9B baseline actually used the 4B model (MODEL left at 4B). Its files are `runs/*base4b_repeat*` and `runs/results_table_base_repeat.md`. It reproduces the 4B baseline exactly: Keras ops 1/53, held-out 0/128, same failure categories (99/181 outputs byte-identical). The notebooks now assert that TAG and MODEL agree. A real 9B base run is pending.
 - **Grader speed-up:** `keras_test_grader.py grade --fail-fast` stops testing an op after its first failing backend (pass/fail unchanged; used for r1 ops after the first 16). `--resume` continues an interrupted grading run.
 - **Selection:** pending run 2a and run 2b (pre-registered: held-out pass@1, then win rate as tie-breaker).
 
