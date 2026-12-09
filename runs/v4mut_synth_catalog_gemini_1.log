@@ -1,0 +1,825 @@
+[
+ {
+  "task": "xlog1py",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "kl_div_elem",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "single_where": "rejected on 1/4 backends: autodiff_nan_or_error",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "pseudo_huber_elem",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "single_where": "rejected on 0/4 backends (NOT caught -> dropped)",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "boxcox_half",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "boxcox1p_half",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "boxcox_general",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "powm1_elem",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "gudermannian",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "inv_gudermannian",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "gauss_logpdf_std",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 4/4 backends: dtype_promotion_error"
+  }
+ },
+ {
+  "task": "laplace_logpdf_std",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 4/4 backends: dtype_promotion_error"
+  }
+ },
+ {
+  "task": "cauchy_logpdf_std",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "logistic_logpdf_std",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "rayleigh_logpdf_unit",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "lognormal_logpdf_std",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "log_expit_stable",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "log1mexp_pos",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "rescale_constant": "rejected on 0/4 backends (NOT caught -> dropped)",
+   "related_op_swap": "rejected on 0/4 backends (NOT caught -> dropped)",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "log1pexp_stable",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "inv_softplus_pos",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "sech_elem",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "csch_pos",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "coth_pos",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "cos_minus_one",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "atan_over_x",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "tanh_over_x",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "log1p_over_x",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "asinh_over_x",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "one_minus_cos_over_x2",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "smooth_abs_eps",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "signed_log1p",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "signed_expm1",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "soft_clamp_unit",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "log_one_minus_sigmoid",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "kl_bernoulli",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "single_where": "rejected on 1/4 backends: autodiff_nan_or_error",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "hellinger_sq_elem",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 0/4 backends (NOT caught -> dropped)",
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "symmetric_rel_diff",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 0/4 backends (NOT caught -> dropped)",
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "itakura_saito_elem",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "harmonic_pair",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "geometric_pair",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "logarithmic_mean_pair",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "heronian_mean_pair",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "contraharmonic_pair",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "logsubexp_ordered",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 0/4 backends (NOT caught -> dropped)",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "soft_max_pair",
+  "verified_all_backends": false,
+  "failures": {
+   "openvino": [
+    "forward_mismatch",
+    [
+     "[openvino] Value mismatch (edge_special, (9,)): max_diff=0.000e+00"
+    ]
+   ]
+  }
+ },
+ {
+  "task": "soft_min_pair",
+  "verified_all_backends": false,
+  "failures": {
+   "openvino": [
+    "forward_mismatch",
+    [
+     "[openvino] Value mismatch (edge_special, (9,)): max_diff=0.000e+00"
+    ]
+   ]
+  }
+ },
+ {
+  "task": "weibull_logpdf_k2",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "gumbel_logpdf_std",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "gumbel_cdf_std",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "cauchy_cdf_std",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "geometric_mean_axis",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "harmonic_mean_axis",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "power_mean_p3",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "mean_abs_dev",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 0/4 backends (NOT caught -> dropped)",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "keepdims_flip": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "coeff_of_variation",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 0/4 backends (NOT caught -> dropped)",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "keepdims_flip": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "zscore_axis",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "keepdims_flip": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "skewness_axis",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "keepdims_flip": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "excess_kurtosis_axis",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 0/4 backends (NOT caught -> dropped)",
+   "rescale_constant": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "keepdims_flip": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "cosine_sim_axis",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "prob_entropy_axis",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "keepdims_flip": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "gini_impurity_axis",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "keepdims_flip": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "perplexity_axis",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "swap_operands": "rejected on 4/4 backends: forward_mismatch",
+   "related_op_swap": "rejected on 4/4 backends: forward_mismatch",
+   "keepdims_flip": "rejected on 4/4 backends: forward_mismatch",
+   "wrong_namespace": "rejected on 4/4 backends: forward_mismatch",
+   "invalid_kwarg": "rejected on 4/4 backends: forward_mismatch",
+   "undefined_name": "rejected on 4/4 backends: forward_mismatch",
+   "hardcode_float32": "rejected on 4/4 backends: dtype_promotion_error",
+   "no_float_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ }
+]
+verified tasks: 59/61 | rows: 437 {'decompose': 59, 'decompose_ref': 59, 'repair': 319}

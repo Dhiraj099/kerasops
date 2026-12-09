@@ -142,6 +142,17 @@ def mutations(t):
     return muts
 
 
+def all_mutations(t, mutation_set):
+    """'base' = the v1-v3 mutations; 'v4' = only the v4 families (mutations_v4.py); 'all' = both."""
+    out = []
+    if mutation_set in ("base", "all"):
+        out += mutations(t)
+    if mutation_set in ("v4", "all"):
+        import mutations_v4
+        out += mutations_v4.mutations(t)
+    return out
+
+
 def run_backend(backend_name, jobs, python):
     env = dict(os.environ, KERAS_BACKEND=backend_name, JAX_PLATFORMS="cpu")
     proc = subprocess.run([python, "-c", f"HERE={str(HERE)!r}\n" + WORKER], input=json.dumps(jobs),
@@ -158,6 +169,7 @@ def main():
     p.add_argument("--backends", default="numpy,jax,mlx,openvino")
     p.add_argument("--out", required=True)
     p.add_argument("--python", default=os.environ.get("KOPS_PYTHON", sys.executable))
+    p.add_argument("--mutation-set", default="base", choices=["base", "v4", "all"])
     a = p.parse_args()
     tasks = importlib.import_module(a.catalog).TASKS
     skipped = [t["name"] for t in tasks if t["name"] in NEAR_DUPLICATE_EXCLUDE]
@@ -170,7 +182,7 @@ def main():
     for t in tasks:
         good_src = f"<spec>\n{t['spec']}\n</spec>\n```python\n{t['code']}\n```"
         jobs.append(dict(t, attempt="verified", source=good_src))
-        for mname, mcode in mutations(t):
+        for mname, mcode in all_mutations(t, a.mutation_set):
             jobs.append(dict(t, attempt=mname, code=mcode, source=f"```python\n{mcode}\n```"))
     results = {}
     for b in a.backends.split(","):
@@ -193,7 +205,7 @@ def main():
                            "synthetic_numpy_decomp", "train", reference_impl=reference_function(t))
         ref_prompt = build_prompt(ref_ex)
         rows.append({"kind": "decompose_ref", "op_name": t["name"], "prompt": ref_prompt, "completion": completion})
-        for mname, mcode in mutations(t):
+        for mname, mcode in all_mutations(t, a.mutation_set):
             per_b = results[(t["name"], mname)]
             failing = [r for r in per_b.values() if not r["passed"]]
             report[-1].setdefault("mutations", {})[mname] = (

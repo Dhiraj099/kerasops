@@ -1,0 +1,44 @@
+{
+ "rows": 2298,
+ "v3_rows": 1818,
+ "new_rows": 480,
+ "new_by_kind": {
+  "decompose": 61,
+  "decompose_ref": 61,
+  "repair": 358
+ },
+ "new_repairs_by_family": {
+  "boundary": 32,
+  "forward": 140,
+  "dtype": 50,
+  "api": 50,
+  "hygiene": 25
+ },
+ "new_repairs_by_mutation": {
+  "single_where": 32,
+  "related_op_swap": 36,
+  "rescale_constant": 34,
+  "swap_operands": 32,
+  "keepdims_flip": 38,
+  "hardcode_float32": 24,
+  "no_float_promotion": 26,
+  "invalid_kwarg": 24,
+  "wrong_namespace": 26,
+  "undefined_name": 25
+ },
+ "new_repairs_by_failure_category": {
+  "autodiff_nan_or_error": 32,
+  "forward_mismatch": 214,
+  "dtype_promotion_error": 51
+ },
+ "gemini9_tasks": 61,
+ "repair_share": 0.425,
+ "candidates_available": {
+  "forward": 862,
+  "api": 925,
+  "hygiene": 546,
+  "dtype": 512,
+  "boundary": 32
+ },
+ "checks": "passed (no eval / held-out v1 / held-out v2 op targeted or defined; v3 rows unchanged)"
+}

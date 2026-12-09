@@ -1,0 +1,613 @@
+[
+ {
+  "task": "gamma_curve_p35",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "concave_damped_p25",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "sublinear_gain_p60",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "root_compress_p45",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "scaled_frac_linear_p70",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "unit_concave_warp_p30",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "dual_frac_blend_p80",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "frac_power_ratio_p55",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "sqrt_scaled_32x",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "sqrt_scaled_linear_mix",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "sqrt_damped_exp",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "sqrt_product_scaled",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "sqrt_log1p_scaled",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "sqrt_tanh_envelope",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "sqrt_weighted_sum_pos",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "sqrt_unit_taper",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "cube_abs_over_sum_sq",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "max_sq_over_sum_abs",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "mean_ratio_nonneg",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "gap_l1_over_sum_sq",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "peak_over_mean_abs",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "form_factor_rms_abs",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "centered_mad_over_var",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "sqrt_excess_diff_guard",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "log_ratio_gap_guard",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "prod_minus_one_inv",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "sqrt_prod_minus_one",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "weighted_sum_ratio_guard",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "diff_sq_over_sum_sq_guard",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "ohms_power_milliwatts",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "capacitor_energy_mj",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "inductor_energy_j",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "rc_cutoff_freq_khz",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "rl_time_constant_ms",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "copper_wire_resistance_mohm",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "thermal_conduction_kw",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "steel_thermal_expansion_mm",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "spring_potential_mj",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "flywheel_ke_kj",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "centripetal_accel_g",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "braking_distance_m",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "hydrostatic_gauge_bar",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "buoyant_force_kn",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "pump_hydraulic_power_kw",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "wind_turbine_power_kw",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "pv_array_output_kw",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "photon_energy_ev_um",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "magnetic_flux_uwb",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "wire_lorentz_force_mn",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "ideal_gas_pressure_bar",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "water_sensible_heat_kj",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "mpg_to_l_per_100km",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "cable_voltage_drop_mv",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "sound_travel_time_ms",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "fiber_delay_us",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "battery_energy_wh",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "shaft_torque_nm",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "beam_bending_stress_mpa",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "axial_strain_microstrain",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "data_transfer_time_min",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ },
+ {
+  "task": "led_series_resistor_kohm",
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
+  }
+ }
+]
+verified tasks: 61/61 | rows: 244 {'decompose': 61, 'decompose_ref': 61, 'repair': 122}
