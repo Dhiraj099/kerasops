@@ -20,6 +20,9 @@ size_categories:
 
 A curated, 4-backend-verified SFT dataset (**v2: 1,494 rows / 510 ops**; **v3: 1,818 rows / 618 ops**) and dual evaluation suite (**53 Keras ops** + **128 held-out applied-science synthetic tasks**) for training and evaluating models that write backend-agnostic private op helpers (`def _<op_name>(...):`) for [Keras 3](https://github.com/keras-team/keras/issues/24167).
 
+- **Dataset repository:** [`Bond789/kerasops-backend-agnostic-ops`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)
+- **Selected final model repository:** `[TBD — Bond789/kerasops-qwen3.5-4b-lora or Bond789/kerasops-qwen3.5-9b-lora once Runs 2a and 2b are graded]`
+
 Every synthetic training task and held-out task passed 5 automated verification gates across **4 real Keras 3 backends** (`numpy`, `jax`, `mlx`, `openvino`) on `keras@5c5480d`.
 
 ## Dataset Versions (v2 → v3)
@@ -27,12 +30,12 @@ Every synthetic training task and held-out task passed 5 automated verification 
 | Version | Total Rows | Distinct Target Ops | Template Share | Notes |
 | --- | ---: | ---: | ---: | --- |
 | **v2** (`adaption_sft_v2.csv`) | **1,494** | **510** | 25.5% (`26%`) | Used for Run 1 (`Qwen3.5-4B`, `da0f12cb…`); `984` from-scratch + `510` repair (`34%` repair share); `604` dropped by caps |
-| **v3** (`adaption_sft_v3.csv`) | **1,818** | **618** | **21%** | Used for Run 2a (`Qwen3.5-4B`, `40f3b0b4…`) and Run 2b (`Qwen3.5-9B`, `21dffc53…`); v2 + Run-2 NumPy-API batch (`synth_catalog_gemini_7.py` / `_8.py`: **108/108 verified**, **12 near-duplicates excluded**) |
+| **v3** (`adaption_sft_v3.csv`) | **1,818** | **618** | **21%** | Used for Run 2a (`Qwen3.5-4B`, `40f3b0b4…`) and Run 2b (`Qwen3.5-9B`, `21dffc53…`); `1,200` from-scratch + `618` repair (`34%`); adds Run-2 NumPy-API batch (`synth_catalog_gemini_7/8.py`: **108/108 verified**, **12 near-duplicates excluded**) |
 
-- **Automated leakage check:** Passed (`no eval op targeted or defined`).
-- **Visualize export (`data/visualize_v2.csv`):** Family/feature audit on v2 revealed the thinnest families were array creation (`84` rows) and integer arithmetic (`75` rows), which directly motivated the Run-2 NumPy-API keyword-argument batch (`axis=None`, `keepdims=False`, `dtype=None`, `k=0`, `ddof=0`, `data_format`) in v3.
+- **Automated leakage check:** Passed across eval v1, eval v2, and held-out names (`no eval op targeted or defined`).
+- **Visualize export (`data/visualize_v2.csv`):** Family/feature audit on v2 identified the thinnest families as array creation (`84` rows) and integer arithmetic (`75` rows), motivating the Run-2 batch in v3.
 
-### v2 Source Breakdown (`1,494` rows) + v3 Addition (`+324` rows)
+### Source Breakdown (`1,494` v2 → `1,818` v3)
 
 | Source | Rows | Notes |
 | --- | ---: | --- |
@@ -45,34 +48,24 @@ Every synthetic training task and held-out task passed 5 automated verification 
 | `gemini_7`–`gemini_8` (Run-2 Batch) | +324 | NumPy-API keyword-argument utilities (`axis`, `keepdims`, `dtype`, `k`, `ddof`, `data_format`); **108/108 verified**, **12 near-dups excluded** |
 | **v3 Total** | **1,818** | **618 unique target ops (21% template share)** |
 
-### Schema (`data/adaption_sft_v2.csv` / `v3`)
-Prepared for Adaption AutoScientist raw chat mode (`data_format="chat"`, `column_mapping={"prompt": "original_prompt", "completion": "original_completion"}`):
-- `original_prompt`: System rules, Keras 3 backend-agnostic op specification, signature, and (for repair rows) buggy draft + verifier failure trace.
-- `original_completion`: Concise `<spec>...</spec>` block followed by a single `def _<op_name>(...):` Python code block.
+## Pre-Registered Model-Selection Rule & Run 1 Benchmark Results
 
-## Pre-Registered Model-Selection Rule & Evaluation Suites (181 Tasks)
+> **Model selection ([`SELECTION_PROTOCOL.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/SELECTION_PROTOCOL.md)):** The final released model is chosen by **held-out synthetic `pass@1` (128 tasks)**, with **Adaption AutoScientist win rate** as tie-breaker. **Final model selection is pending Runs 2a and 2b.** All runs are reported on all splits; the **32-op clean-queue headline is never used for selection** (avoids selecting on the test set). `SELECTION_PROTOCOL.md` was committed to [`Bond789/kerasops-backend-agnostic-ops`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops) around 09:08 IST on 2026-12-09 (while private, to be made public at submission), before Run 1 finished and before any trained-model answer existed.
 
-> **Model selection:** The final released model is chosen by **held-out synthetic `pass@1` (128 tasks)**, with **Adaption AutoScientist win rate** as tie-breaker. All runs (`Run 1`, `Run 2a`, `Run 2b`) are reported on all splits; the **32-op clean-queue headline is never used for selection** (to avoid selecting on the test set).
+A Keras op passes only if **every** collected Keras test passes on all 4 backends (`numpy`, `jax`, `mlx`, `openvino`) plus Gate 1:
+- **Held-out synthetic (`data/tasks_heldout.jsonl`, 128 tasks, selection metric; max code-token overlap `0.46`):** Base 4B **0/128 (0.0%)** → **Run 1: 87/128 (68.0%)** (Runs 2a/2b & Base 9B: `[TBD]`).
+- **Clean queue (`eval_queue_clean`, 32 ops, headline; `logsumexp`, `tril`, `triu` kept with partial-overlap disclosure):** Base 4B **0/32 (0.0%)** → **Run 1: 4/32 (12.5%)** (`cdist`, `rgb_to_grayscale`, `rsqrt`, `sinc`).
+- **All queue (`eval_queue`, 36 ops, incl. 4 exposed: `logaddexp`, `logaddexp2`, `arctanh`, `tri`):** Base 4B **0/36 (0.0%)** → **Run 1: 4/36 (11.1%)** (`0/4` exposed).
+- **Recent gold (`eval_recent_gold`, 17 ops, separate due to `hamming`/`hanning` overlap with `blackman`):** Base 4B **1/17 (5.9%)** → **Run 1: 3/17 (17.6%)** (`divide_no_nan`, `empty_like`, `fabs`).
+- **All 53 Keras ops:** Base 4B **1/53 (1.9%)** → **Run 1: 7/53 (13.2%)**.
+- **Descriptive, not pre-registered:** Mean per-op NumPy Keras test pass rate across the 53 ops rose from **8.0%** to **56.7%**, with **14 near-misses** passing at least 90% of their NumPy tests (e.g., `hypot` 112/114, `ldexp` 68/69).
+- **Repeat 4B base run note:** A Kaggle baseline run first labeled 9B actually ran `Qwen/Qwen3.5-4B` (`MODEL` left at 4B; `runs/*base4b_repeat*`) and reproduced the 4B baseline exactly (`0/128` held-out, same failure categories, `99/181` outputs byte-identical). There are **no 9B base numbers yet**.
 
-### 1. Keras Test-Suite Eval (`data/tasks_eval_v2.jsonl` — 53 Tasks)
-- **`eval_queue_clean` (32 ops — Headline Metric, Base 4B = 0/32):** Clean open queue ops not yet merged at `keras@5c5480d` (`logsumexp`, `tril`, and `triu` kept with partial-overlap disclosure).
-- **`eval_queue_exposed` (4 ops — Excluded from Headline, Base 4B = 0/4):** `numpy.logaddexp`, `numpy.logaddexp2`, `numpy.arctanh`, and `numpy.tri`.
-- **`eval_queue` (36 ops — All Queue Ops, Base 4B = 0/36):** `32` clean + `4` exposed.
-- **`eval_recent_gold` (17 ops — Reported Separately, Base 4B = 1/17):** Ops merged `2026-11-04` to `2026-12-07` (`hamming`/`hanning` share 59–67% code tokens with training op `blackman`).
+## Limitations
 
-### 2. Held-Out Applied-Science Synthetic Eval (`data/tasks_heldout.jsonl` — 128 Tasks, Selection Split)
-- **Domain:** 128 applied-science formula tasks (physics, chemistry, finance, statistics, signal processing, geometry, biology), never trained on; max code-token overlap with any training function is **0.46**.
-- **Grader (`scripts/heldout_eval.py`):** 5 gates × 4 backends vs. each task's verified reference; Gate 3 flags any non-finite gradient where the verified reference's gradient is finite.
-- **Base `Qwen3.5-4B` baseline:** **0 / 128 (0.0%)** — `89` crash on invented API paths, `30` fail on forbidden imports, `9` break the contract; **0** compute a wrong value.
-
-## Near-Duplicate & Exposure Audit
-
-- **Excluded before builds:** 15 tasks in v2 (`NEAR_DUPLICATE_EXCLUDE`) + 12 additional near-duplicates excluded when adding the Run-2 batch to v3.
-- **v1.4/v1.5 exposure audit (training data fixed; 4 eval ops marked exposed):**
-  - Stable log-add-exp identity (`8` training functions) → `logaddexp`, `logaddexp2` exposed (`logsumexp` partial overlap, disclosed).
-  - Logit form (`2` training functions) → `arctanh` exposed.
-  - `eye` / `band` 2D mask construction → `tri` exposed (`tril`, `triu` partial overlaps, disclosed).
-  - `asinh_over_x` and `inv_gudermannian` call `arcsinh`/`arctanh` directly (API mentions only, no implementation leakage).
+- **Mixed-dtype promotion is under-tested in held-out:** Gate 4 gives every input the same dtype, so reading dtype only from the first argument is not tested (`24` of `32` such multi-input Run-1 answers passed).
+- **Mixed boundary points are not tested in held-out:** Outside `domain="any"`, Gate 2 tests all-zeros as the only boundary point, leaving asymmetric boundaries such as `a=0, b>0` untested.
+- **Semantic errors dominate on real Keras ops:** Once Run 1 eliminates forbidden imports (`13 → 0`) and rambling cut-offs (`21 → 0`), `40` of `46` remaining Keras op failures are semantic (`wrong logic`).
 
 ## Verified Patches & Verifier Findings (`patches/`)
 
@@ -80,36 +73,3 @@ Prepared for Adaption AutoScientist raw chat mode (`data_format="chat"`, `column
 - **`rsqrt` (`patches/rsqrt.patch`, Claude stand-in):** 22/22 tests passing on all 4 backends, ruff clean.
 - **`squareplus` fix (`patches/squareplus.patch`):** 24/24 tests on all 4 backends vs. 5/13 forced-agnostic baseline on `keras@5c5480d` (`repro_squareplus.py` exits `1 → 0`; torch-only `nn_test.py` tests stubbed via `torchless_nn_test_plugin`).
 - **OpenVINO `max`/`min` finding:** Native `keras.ops.max`/`min` on `keras-openvino@89acd6a` ignore `NaN`.
-
-## Reproduce
-
-```bash
-# Train on Adaption (v2: 1,494 rows; v3: 1,818 rows)
-python scripts/adaption_run.py prepare --csv data/adaption_sft_v2.csv --expect-rows 1494
-python scripts/adaption_run.py launch --voucher AdaptYourWorld
-python scripts/adaption_run.py wait
-
-# Generate on all 181 eval tasks (or run kaggle_generate.ipynb)
-python scripts/fix_adaption_qwen_adapter.py \
-  --input-dir <downloaded_adaption_adapter_dir> \
-  --output-dir /kaggle/working/fixed_adapter \
-  --target-prefix base_model.model.model.
-python scripts/generate.py \
-  --tasks data/tasks_r1_all.jsonl \
-  --out runs/completions_r1.jsonl \
-  --batch-size 4 \
-  --adapter /kaggle/working/fixed_adapter
-
-# Grade Keras 53-op suite and 128-task held-out suite across 4 backends
-python scripts/keras_test_grader.py grade \
-  --repo <path_to_keras_src_at_5c5480d> \
-  --ids data/collected_ids.txt \
-  --tasks data/tasks_eval_v2.jsonl \
-  --completions runs/completions_r1.jsonl \
-  --backends numpy,jax,mlx,openvino \
-  --out runs/results_r1.jsonl
-python scripts/heldout_eval.py grade \
-  --tasks data/tasks_heldout.jsonl \
-  --completions runs/completions_r1.jsonl \
-  --out runs/results_r1_heldout.jsonl
-```

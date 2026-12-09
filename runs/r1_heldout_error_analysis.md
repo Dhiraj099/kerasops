@@ -67,14 +67,15 @@ The positive domain maps zeros to 1, so f = d_o = 1. Then `safe_d - f = 0`, the 
 The base Qwen3.5-4B scores 0/128, and none of its answers reaches a semantic check. All 89 of its forward_mismatch failures are runtime errors:
 - 65 use the wrong namespace, e.g. `backend.ops.where` instead of `backend.ops.numpy.where`.
 - 15 pass a tensor to `dtypes.promote_to_float_dtype(x)` ("unhashable ndarray").
+- 9 other runtime errors.
 
-Its 30 exec_errors are mostly made-up imports (`from keras.src import config`/`dtypes`) plus unparseable fenced output. There are also 8 missing_guard and 1 symbolic/JIT lint failure. r1 has essentially fixed this API and contract layer: it has no lint failures, and only 11 of its 41 failures are runtime or syntax errors (groups B and C). The other 30 are semantic: wrong values, gradients, dtypes or shapes.
+Its 30 exec_errors are mostly made-up imports (`from keras.src import config`/`dtypes`) plus unparseable fenced output. There are also 8 missing_guard and 1 symbolic/JIT lint failure. r1 has essentially fixed this API and contract layer: it has no lint failures on the held-out set (1 Gate-1 contract failure remains on the 53 Keras ops), and only 11 of its 41 failures are runtime or syntax errors (groups B and C). The other 30 are semantic: wrong values, gradients, dtypes or shapes.
 
 **Repeat 4B base run (first mislabeled as 9B).** A second Kaggle base run, meant to be 9B, actually used Qwen3.5-4B: every row of its completions says `model: Qwen/Qwen3.5-4B`, `adapter: None`, because the notebook's MODEL setting was left at 4B. Its files are now `runs/*base4b_repeat*`. Of its 181 outputs, 99 are byte-identical to the first 4B base run; the rest differ through batching and GPU nondeterminism. It scores the same 0/128 on held-out tasks with the same categories (89/30/8/1). It therefore serves as a reproducibility check of the 4B baseline, not as a 9B baseline. A real 9B base run is still to come. The notebooks now refuse a TAG/MODEL mismatch.
 
 ## 5. Suggestions for the next training-data iteration
 
-1. **Add forward-fidelity repair rows (group A+C, 16 failures, the largest group).** In `sft_full_v3.jsonl`, 545 of the 618 repair rows (88%) are `contract_violation_api`, 63 are autodiff, only 10 are `forward_mismatch`, and 0 are dtype; v2 has the same mix. Generate forward_mismatch repairs by mutating verified code semantically:
+1. **Add forward-fidelity repair rows (group A+C, 16 failures, the largest group).** In `sft_full_v3.jsonl`, 545 of the 618 repair rows (88%) are `contract_violation_api`, 63 are autodiff, only 10 are `forward_mismatch`, and 0 are dtype; v2 has a similar mix (510 repair rows vs. 618 in v3). Generate forward_mismatch repairs by mutating verified code semantically:
    - swap the nesting of two operations (log(square) ↔ square(log));
    - invert a quotient or flip the sign of one term;
    - scale a constant by 10^±k;

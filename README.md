@@ -1,4 +1,4 @@
-# KerasOps: package v1.7 (Claude, 9 Dec 2026): v3 dataset for run 2; review fixes
+# KerasOps: package v1.11 (Claude, 9 Dec 2026): run 1 graded; runs 2a/2b trained; Gemini review folded in
 
 A small model that writes Keras backend-agnostic `_<op>()` fallbacks, graded by Keras's own tests.
 Pinned to keras@5c5480d (2026-12-07), keras-mlx@ccf75b0, keras-openvino@89acd6a.
@@ -44,6 +44,8 @@ Full table: `runs/results_table_r1.md` (JSON alongside). Grading: Keras's own te
 |---|---:|---:|---:|
 | Held-out synthetic (selection metric) | 128 | 0/128 | **87/128 = 68.0%** |
 | Clean queue (headline, never used for selection) | 32 | 0/32 | 4/32 = 12.5% |
+| Exposed queue (disclosed, excluded from headline) | 4 | 0/4 | 0/4 = 0.0% |
+| All queue | 36 | 0/36 | 4/36 = 11.1% |
 | Recent-gold Keras ops | 17 | 1/17 | 3/17 = 17.6% |
 | All 53 Keras ops | 53 | 1/53 | 7/53 = 13.2% |
 
@@ -53,10 +55,11 @@ Full table: `runs/results_table_r1.md` (JSON alongside). Grading: Keras's own te
   - invented API paths: 16 -> 5
   - forbidden imports: 13 -> 0
   - cut off: 21 -> 0
-  - wrong logic: 2 -> 40 (r1 now writes complete, runnable code whose remaining errors are semantic)
+  - contract (Gate 1): 0 -> 1
+  - wrong logic: 2 -> 40 (r1 now writes complete, runnable code whose remaining errors are semantic; with passed 1 -> 7 the counts sum to 53)
 - **Held-out error analysis:** `runs/r1_heldout_error_analysis.md`.
 - **Repeat 4B base run:** a Kaggle run intended as the 9B baseline actually used the 4B model (MODEL left at 4B). Its files are `runs/*base4b_repeat*` and `runs/results_table_base_repeat.md`. It reproduces the 4B baseline exactly: Keras ops 1/53, held-out 0/128, same failure categories (99/181 outputs byte-identical). The notebooks now assert that TAG and MODEL agree. A real 9B base run is pending.
-- **Grader speed-up:** `keras_test_grader.py grade --fail-fast` stops testing an op after its first failing backend (pass/fail unchanged; used for r1 ops after the first 16). `--resume` continues an interrupted grading run.
+- **Grader speed-up:** `keras_test_grader.py grade --fail-fast` stops testing an op after its first failing backend (used for r1 ops after the first 16). Backends run in the order numpy, jax, mlx, openvino, so overall pass/fail and the descriptive numpy pass rate are unaffected; per-backend counts are missing only for the backends after the first failing one. `--resume` continues an interrupted grading run.
 - **Selection:** pending run 2a and run 2b (pre-registered: held-out pass@1, then win rate as tie-breaker).
 
 Base held-out baseline graded: 0/128 (89 crashes on invented API paths, 30 forbidden imports, 9 contract). Full base table: `runs/results_table_base.md`.
