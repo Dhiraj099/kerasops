@@ -1,0 +1,1482 @@
+{
+ "table": {
+  "eval_queue_clean (headline)": {
+   "base": {
+    "tasks": 32,
+    "pass@1": 0.0,
+    "k": 1,
+    "pass@k": 0.0,
+    "solved_tasks": 0
+   },
+   "r1": {
+    "tasks": 32,
+    "pass@1": 0.125,
+    "k": 1,
+    "pass@k": 0.125,
+    "solved_tasks": 4
+   },
+   "r2b": {
+    "tasks": 32,
+    "pass@1": 0.21875,
+    "k": 1,
+    "pass@k": 0.21875,
+    "solved_tasks": 7
+   },
+   "r2a": {
+    "tasks": 32,
+    "pass@1": 0.21875,
+    "k": 1,
+    "pass@k": 0.21875,
+    "solved_tasks": 7
+   }
+  },
+  "eval_queue_exposed": {
+   "base": {
+    "tasks": 4,
+    "pass@1": 0.0,
+    "k": 1,
+    "pass@k": 0.0,
+    "solved_tasks": 0
+   },
+   "r1": {
+    "tasks": 4,
+    "pass@1": 0.0,
+    "k": 1,
+    "pass@k": 0.0,
+    "solved_tasks": 0
+   },
+   "r2b": {
+    "tasks": 4,
+    "pass@1": 0.25,
+    "k": 1,
+    "pass@k": 0.25,
+    "solved_tasks": 1
+   },
+   "r2a": {
+    "tasks": 4,
+    "pass@1": 0.0,
+    "k": 1,
+    "pass@k": 0.0,
+    "solved_tasks": 0
+   }
+  },
+  "eval_queue (all)": {
+   "base": {
+    "tasks": 36,
+    "pass@1": 0.0,
+    "k": 1,
+    "pass@k": 0.0,
+    "solved_tasks": 0
+   },
+   "r1": {
+    "tasks": 36,
+    "pass@1": 0.1111111111111111,
+    "k": 1,
+    "pass@k": 0.1111111111111111,
+    "solved_tasks": 4
+   },
+   "r2b": {
+    "tasks": 36,
+    "pass@1": 0.2222222222222222,
+    "k": 1,
+    "pass@k": 0.2222222222222222,
+    "solved_tasks": 8
+   },
+   "r2a": {
+    "tasks": 36,
+    "pass@1": 0.19444444444444445,
+    "k": 1,
+    "pass@k": 0.19444444444444445,
+    "solved_tasks": 7
+   }
+  },
+  "eval_recent_gold": {
+   "base": {
+    "tasks": 17,
+    "pass@1": 0.058823529411764705,
+    "k": 1,
+    "pass@k": 0.058823529411764705,
+    "solved_tasks": 1
+   },
+   "r1": {
+    "tasks": 17,
+    "pass@1": 0.17647058823529413,
+    "k": 1,
+    "pass@k": 0.17647058823529413,
+    "solved_tasks": 3
+   },
+   "r2b": {
+    "tasks": 17,
+    "pass@1": 0.23529411764705882,
+    "k": 1,
+    "pass@k": 0.23529411764705882,
+    "solved_tasks": 4
+   },
+   "r2a": {
+    "tasks": 17,
+    "pass@1": 0.35294117647058826,
+    "k": 1,
+    "pass@k": 0.35294117647058826,
+    "solved_tasks": 6
+   }
+  },
+  "all Keras ops (53)": {
+   "base": {
+    "tasks": 53,
+    "pass@1": 0.018867924528301886,
+    "k": 1,
+    "pass@k": 0.018867924528301886,
+    "solved_tasks": 1
+   },
+   "r1": {
+    "tasks": 53,
+    "pass@1": 0.1320754716981132,
+    "k": 1,
+    "pass@k": 0.1320754716981132,
+    "solved_tasks": 7
+   },
+   "r2b": {
+    "tasks": 53,
+    "pass@1": 0.22641509433962265,
+    "k": 1,
+    "pass@k": 0.22641509433962265,
+    "solved_tasks": 12
+   },
+   "r2a": {
+    "tasks": 53,
+    "pass@1": 0.24528301886792453,
+    "k": 1,
+    "pass@k": 0.24528301886792453,
+    "solved_tasks": 13
+   }
+  },
+  "eval_heldout (synthetic)": {
+   "base": {
+    "tasks": 128,
+    "pass@1": 0.0,
+    "k": 1,
+    "pass@k": 0.0,
+    "solved_tasks": 0
+   },
+   "r1": {
+    "tasks": 128,
+    "pass@1": 0.6796875,
+    "k": 1,
+    "pass@k": 0.6796875,
+    "solved_tasks": 87
+   },
+   "r2b": {
+    "tasks": 128,
+    "pass@1": 0.6953125,
+    "k": 1,
+    "pass@k": 0.6953125,
+    "solved_tasks": 89
+   },
+   "r2a": {
+    "tasks": 128,
+    "pass@1": 0.7265625,
+    "k": 1,
+    "pass@k": 0.7265625,
+    "solved_tasks": 93
+   }
+  }
+ },
+ "causes": {
+  "base": {
+   "invented API path": 16,
+   "cut off (rambling)": 21,
+   "wrong logic": 2,
+   "passed": 1,
+   "forbidden import": 13
+  },
+  "r1": {
+   "wrong logic": 40,
+   "invented API path": 5,
+   "passed": 7,
+   "contract (Gate 1)": 1
+  },
+  "r2b": {
+   "invented API path": 7,
+   "passed": 12,
+   "wrong logic": 29,
+   "undefined name": 4,
+   "cut off (rambling)": 1
+  },
+  "r2a": {
+   "wrong logic": 32,
+   "invented API path": 5,
+   "passed": 13,
+   "undefined name": 2,
+   "cut off (rambling)": 1
+  }
+ },
+ "per_op": {
+  "corrcoef": {
+   "split": "eval_recent_gold",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "correlate": {
+   "split": "eval_recent_gold",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "divide_no_nan": {
+   "split": "eval_recent_gold",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "dstack": {
+   "split": "eval_recent_gold",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "empty_like": {
+   "split": "eval_recent_gold",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "exp2": {
+   "split": "eval_recent_gold",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "fabs": {
+   "split": "eval_recent_gold",
+   "base": true,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "fliplr": {
+   "split": "eval_recent_gold",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": true
+  },
+  "flipud": {
+   "split": "eval_recent_gold",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": true
+  },
+  "gcd": {
+   "split": "eval_recent_gold",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": true
+  },
+  "geomspace": {
+   "split": "eval_recent_gold",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "hamming": {
+   "split": "eval_recent_gold",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "hanning": {
+   "split": "eval_recent_gold",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "histogram": {
+   "split": "eval_recent_gold",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "hypot": {
+   "split": "eval_recent_gold",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "i0": {
+   "split": "eval_recent_gold",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "inner": {
+   "split": "eval_recent_gold",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "kaiser": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "lcm": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": false
+  },
+  "ldexp": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "logaddexp2": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "logspace": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "nan_to_num": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "ptp": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "sinc": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "trace": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "trapezoid": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "tri": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "tril": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "vander": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "vdot": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": false
+  },
+  "logsumexp": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "rsqrt": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "cdist": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": true
+  },
+  "rgb_to_grayscale": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": true
+  },
+  "logaddexp": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "meshgrid": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "trunc": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "tensordot": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "triu": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "unravel_index": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "count_nonzero": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "cross": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": true
+  },
+  "digitize": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "arcsinh": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": false
+  },
+  "arctanh": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": false
+  },
+  "arccosh": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": true
+  },
+  "erfc": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": false
+  },
+  "pinv": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "lstsq": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "rgb_to_hsv": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "hsv_to_rgb": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": true
+  },
+  "gaussian_blur": {
+   "split": "eval_queue",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "lorentz_gamma_from_beta": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "relativistic_velocity_addition": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "relativistic_doppler_factor": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "doppler_observed_frequency": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "underdamped_free_response": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": true
+  },
+  "rc_charge_fraction": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": true
+  },
+  "projectile_height": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": false
+  },
+  "projectile_range": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": true
+  },
+  "kinetic_energy": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "pendulum_period_ratio": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": true
+  },
+  "van_der_waals_pressure": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "planck_spectral_shape": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "bose_einstein_occupancy": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "fermi_dirac_occupancy": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": false
+  },
+  "blackbody_exitance": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": true
+  },
+  "snell_refraction_angle": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "fresnel_normal_reflectance": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "thin_lens_image_distance": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": false
+  },
+  "malus_transmitted_intensity": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "kepler_orbital_period": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": false
+  },
+  "schwarzschild_time_dilation": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "torricelli_efflux_speed": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "aerodynamic_drag_force": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "quadratic_drag_fall_speed": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "vibration_transmissibility": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "lc_resonant_frequency": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": true
+  },
+  "waveform_crest_factor": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "sound_pressure_level_db": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": true
+  },
+  "decibel_to_amplitude": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "khz_to_mel": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": true
+  },
+  "mel_to_khz": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": true
+  },
+  "khz_to_bark": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": false
+  },
+  "shannon_capacity_from_snr_db": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "mach_cone_half_angle": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "isentropic_pressure_ratio": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": false
+  },
+  "normal_shock_downstream_mach": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "poiseuille_flow_rate": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": true
+  },
+  "swamee_jain_friction": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": true
+  },
+  "newton_cooling_temperature": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "series_rlc_phase": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "shockley_diode_current": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "thermistor_temperature": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "fabry_perot_transmission": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "log_decrement_from_damping": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": false
+  },
+  "tsiolkovsky_delta_v": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "compton_scattered_energy": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "rydberg_wavenumber": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "hohmann_transfer_delta_v": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": false
+  },
+  "otto_cycle_efficiency": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "total_internal_reflection_angle": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "fiber_numerical_aperture": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": true
+  },
+  "speed_of_sound_air": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "barometric_pressure": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "tetens_vapor_pressure": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "wind_chill_index": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "magnus_dew_point": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": false
+  },
+  "free_space_path_loss_db": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "black_scholes_call": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "continuous_discount_factor": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "monthly_compound_growth": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "annuity_present_value_factor": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": false
+  },
+  "effective_annual_rate_monthly": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "net_present_value": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": false
+  },
+  "macaulay_duration": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": false
+  },
+  "sortino_ratio": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "cagr_five_years": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "fisher_real_rate": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "arrhenius_rate_ratio": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "michaelis_menten_rate": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "hill_occupancy": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "henderson_hasselbalch_ph": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "weak_acid_ph": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "nernst_potential_mv": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": true
+  },
+  "beer_lambert_transmittance": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "antoine_water_vapor_pressure": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "second_order_concentration": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "debye_huckel_activity_coeff": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "einstein_heat_capacity_ratio": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "langevin_function": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "henyey_greenstein_phase": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": false
+  },
+  "competitive_inhibition_rate": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "lognormal_mean": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "lognormal_variance": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": false
+  },
+  "cohens_d": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "probability_to_odds": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "proportion_standard_error": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": true
+  },
+  "wilson_lower_bound": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "logistic_population": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "gompertz_growth": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "exponential_smoothing": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "weibull_survival": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "student_t3_pdf": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": true
+  },
+  "gaussian_kl_to_standard": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": false
+  },
+  "bayes_posterior_probability": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "beta_distribution_variance": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "laplace_cdf_std": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": true
+  },
+  "butterworth_attenuation_db": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "aliased_frequency": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "am_waveform": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "sawtooth_wave": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": true
+  },
+  "triangle_wave": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": true
+  },
+  "ricker_wavelet": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "linear_chirp": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "rapp_amplifier_output": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": false
+  },
+  "a_law_compress": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "pre_emphasis_filter": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": true
+  },
+  "total_harmonic_distortion": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "spectral_flatness": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": false
+  },
+  "polygon_interior_angle": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": true
+  },
+  "regular_polygon_area": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "haversine_central_angle": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "triangle_side_60deg": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "ellipse_perimeter_ramanujan": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "sphere_volume_from_area": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": true,
+   "r2a": true
+  },
+  "shoelace_polygon_area": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "catenary_sag": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "circular_segment_area": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "spheroid_surface_area": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "lotka_volterra_prey_rate": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "kleiber_metabolic_rate": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "dubois_body_surface_area": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": false,
+   "r2b": false,
+   "r2a": false
+  },
+  "bateman_oral_concentration": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": true
+  },
+  "ghk_flux_factor": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": true
+  },
+  "bazett_corrected_qt": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "normalized_difference_vegetation_index": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "herd_immunity_threshold": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "haploid_selection_frequency": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": true,
+   "r2a": true
+  },
+  "radiocarbon_age": {
+   "split": "eval_heldout",
+   "base": false,
+   "r1": true,
+   "r2b": false,
+   "r2a": true
+  }
+ }
+}
