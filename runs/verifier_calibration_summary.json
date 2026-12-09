@@ -1,0 +1,30 @@
+{
+ "gold_helpers_accepted": "17/17",
+ "gold_mutants_rejected": "54/55",
+ "mutants_by_kind": {
+  "hardcode_float32": "rejected 2/2",
+  "invalid_kwarg": "rejected 5/5",
+  "no_float_promotion": "rejected 2/3",
+  "related_op_swap": "rejected 6/6",
+  "rescale_constant": "rejected 5/5",
+  "swap_operands": "rejected 4/4",
+  "undefined_name": "rejected 13/13",
+  "wrong_namespace": "rejected 17/17"
+ },
+ "surviving_mutants": [
+  [
+   "exp2",
+   "no_float_promotion"
+  ]
+ ],
+ "surviving_mutant_note": "exp2 no_float_promotion: exp() of an integer tensor already returns floatx, so the mutant computes the same values and dtypes (an equivalent program).",
+ "selfcheck_native_as_candidate": {
+  "lstsq": {
+   "numpy": true,
+   "jax": true,
+   "mlx": true,
+   "openvino": false
+  }
+ },
+ "selfcheck_note": "Only lstsq on openvino fails, because openvino has no native lstsq (NotImplementedError); a candidate there is compared with the NumPy backend's lstsq."
+}

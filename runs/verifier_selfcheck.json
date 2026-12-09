@@ -1,0 +1,1601 @@
+{
+ "corrcoef": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 2
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 2
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 2
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 2
+   }
+  }
+ },
+ "correlate": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  }
+ },
+ "divide_no_nan": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  }
+ },
+ "dstack": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  }
+ },
+ "empty_like": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  }
+ },
+ "exp2": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  }
+ },
+ "fabs": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  }
+ },
+ "fliplr": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 2
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 2
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 2
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 2
+   }
+  }
+ },
+ "flipud": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  }
+ },
+ "gcd": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "geomspace": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 6
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 6
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 6
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5,
+    "ref_numpy_ref_lenient": 1,
+    "raised_like_native": 1
+   }
+  }
+ },
+ "hamming": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "hanning": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "histogram": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  }
+ },
+ "hypot": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  }
+ },
+ "i0": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "inner": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "kaiser": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "lcm": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "ldexp": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  }
+ },
+ "logaddexp2": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "logspace": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 6
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 6
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 6
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 6
+   }
+  }
+ },
+ "nan_to_num": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "ptp": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  }
+ },
+ "sinc": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "trace": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  }
+ },
+ "trapezoid": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  }
+ },
+ "tri": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  }
+ },
+ "tril": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "vander": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  }
+ },
+ "vdot": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 2
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 2
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 2
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 2
+   }
+  }
+ },
+ "logsumexp": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  }
+ },
+ "rsqrt": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "cdist": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  }
+ },
+ "rgb_to_grayscale": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  }
+ },
+ "logaddexp": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "meshgrid": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4,
+    "ref_numpy_ref_lenient": 1,
+    "raised_like_native": 1
+   }
+  }
+ },
+ "trunc": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "tensordot": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "triu": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "unravel_index": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  }
+ },
+ "count_nonzero": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  }
+ },
+ "cross": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 7
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 7
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 7
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 7
+   }
+  }
+ },
+ "digitize": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "arcsinh": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "arctanh": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "arccosh": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "erfc": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 3
+   }
+  }
+ },
+ "pinv": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5,
+    "no_reference": 1
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 5
+   }
+  }
+ },
+ "lstsq": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4,
+    "no_reference": 1
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": false,
+   "details": [
+    "[openvino] over_vec: raised NotImplementedError: `lstsq` is not supported with openvino backend",
+    "[openvino] over_mat: raised NotImplementedError: `lstsq` is not supported with openvino backend"
+   ],
+   "notes": {
+    "ref_numpy_ref": 4
+   }
+  }
+ },
+ "rgb_to_hsv": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "hsv_to_rgb": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ },
+ "gaussian_blur": {
+  "numpy": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "jax": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "mlx": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  },
+  "openvino": {
+   "passed": true,
+   "details": [],
+   "notes": {
+    "ref_native": 4
+   }
+  }
+ }
+}
