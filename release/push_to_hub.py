@@ -24,6 +24,11 @@ DATASET_FILES = [
     "data/dataset_report_v2.json",
     "data/adaption_sft_v3.csv", "data/sft_full_v3.jsonl", "data/dataset_report_v3.json", "data/tasks_r1_all.jsonl",
     "data/visualize_v2.csv", "data/visualize_v4.csv", "data/tasks_heldout_v2.jsonl",
+    "data/adaption_sft_v4.csv", "data/sft_full_v4.jsonl", "data/dataset_report_v4.json", "data/dataset_notes_v4.md",
+    "data/heldout_v2_exclusions.json", "data/tasks_r3_all.jsonl",
+    "runs/passthrough_audit.md", "runs/passthrough_audit.json", "runs/results_heldout_v2_table.md",
+    "runs/verifier_retro_summary.json", "runs/verifier_calibration_summary.json", "runs/verifier_selfcheck.json",
+    "runs/tf_reference_check_ids.txt",
 ]
 CODE_DIRS = ["scripts", "release"]
 NOTEBOOKS = ["kaggle_generate.ipynb", "kaggle_generate_r1.ipynb", "kaggle_generate_r2a.ipynb", "kaggle_generate_r2b.ipynb",
@@ -47,6 +52,7 @@ def stage_dataset(tmp):
     run_files = sorted(set(glob.glob(str(ROOT / "runs/completions_*.jsonl")) + glob.glob(str(ROOT / "runs/results_*.jsonl"))
                            + glob.glob(str(ROOT / "runs/results_table*")) + glob.glob(str(ROOT / "runs/baseline_*.json"))
                            + glob.glob(str(ROOT / "runs/run*_adaption_result.json")) + glob.glob(str(ROOT / "runs/*error_analysis.md"))
+                           + glob.glob(str(ROOT / "runs/tf_reference_check_*.jsonl")) + glob.glob(str(ROOT / "runs/verifier_*.jsonl"))
                            + [str(ROOT / "runs/oracle_results.jsonl")]))
     for f in [str(Path(x).relative_to(ROOT)) for x in run_files if "selftest" not in x and "sanity" not in x and "rsqrt_check" not in x and "gold3" not in x]:
         p = ROOT / f
@@ -56,8 +62,9 @@ def stage_dataset(tmp):
     for d in ["explorer", "patches", "visualize"]:
         if (ROOT / d).exists():
             shutil.copytree(ROOT / d, out / d, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"), dirs_exist_ok=True)
-    for f in ["SELECTION_PROTOCOL.md", "SELECTION_PROTOCOL_ADDENDUM_2.md", "SELECTION_RESULT.md", "RUN_COMPARISON.md", "RESULTS_TABLE_TEMPLATE.md",
-              "VERIFIED8_IMPLEMENTATION.md",
+    for f in ["SELECTION_PROTOCOL.md", "SELECTION_PROTOCOL_ADDENDUM_2.md", "SELECTION_RESULT.md", "SELECTION_RESULT_2.md",
+              "RUN_COMPARISON.md", "RESULTS_TABLE_TEMPLATE.md", "HACKCULTURE_SUBMISSION.md",
+              "VERIFIED8_IMPLEMENTATION.md", "VERIFIER_KNOWN_LIMITATIONS.md",
               "MODEL_CARD.md", "KAGGLE_MODEL_DESCRIPTION.md", "LICENSE"]:
         if (ROOT / f).exists():
             shutil.copy2(ROOT / f, out / f)
