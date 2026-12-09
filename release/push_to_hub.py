@@ -48,6 +48,9 @@ def stage_dataset(tmp):
         if p.exists():
             (out / f).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, out / f)
+    for f in ["SELECTION_PROTOCOL.md", "RESULTS_TABLE_TEMPLATE.md", "MODEL_CARD.md", "LICENSE"]:
+        if (ROOT / f).exists():
+            shutil.copy2(ROOT / f, out / f)
     shutil.copy2(ROOT / "DATASET_CARD.md", out / "README.md")
     return out
 
