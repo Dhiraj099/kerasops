@@ -17,8 +17,17 @@ oracle demo build:
       --banner "Demo: 'oracle' is the merged Keras code, not a model." \
       --out explorer/demo_two_models.html
 
-Failure causes come from summarize_results.cause(), so the page agrees with
-runs/results_table_*.md. Everything (data, CSS, JS) is inlined: no server, no network.
+Tasks from the splits eval_queue, eval_recent_gold and eval_heldout are shown. To include
+the held-out split, pass a tasks file that has it and the held-out result/completion files:
+
+  python explorer/build_explorer.py --tasks data/tasks_r1_all.jsonl \
+      --model "base 4B:runs/results_base_v2.jsonl,runs/results_base_new.jsonl,runs/results_base_heldout.jsonl:runs/completions_base.jsonl,runs/completions_base_new.jsonl,runs/completions_base_heldout.jsonl" \
+      --model "run 1:runs/results_r1_ops.jsonl,runs/results_r1_heldout.jsonl:runs/completions_r1.jsonl"
+
+Failure causes of Keras-op rows come from summarize_results.cause(), so the page agrees
+with runs/results_table_*.md. Held-out rows (graded by scripts/heldout_eval.py: per-backend
+gate category and details, no Keras test counts) use the grader's own category.
+Everything (data, CSS, JS) is inlined: no server, no network.
 After writing, the page is checked: HTML parses, embedded JSON loads, and the script
 passes `node --check` when node is installed (skip with --no-check).
 """
@@ -48,9 +57,20 @@ MAX_FAILS = 6             # distinct failure messages kept per answer
 BACKEND_ORDER = ["numpy", "jax", "mlx", "openvino"]
 FAIL_CAUSES = ["invented API path", "forbidden import", "cut off (rambling)", "undefined name",
                "contract (Gate 1)", "wrong logic"]
-SPLITS = {"eval_queue", "eval_recent_gold"}
+# Held-out rows: the grader's category (scripts/heldout_eval.py, op_gate_checks.py), in this order;
+# categories not listed here are appended as they appear.
+HELDOUT_CAUSES = ["forward_mismatch", "autodiff_nan_or_error", "dtype_promotion_error", "jit_compile_error",
+                  "exec_error", "missing_guard", "symbolic_or_jit_violation", "contract_violation_api",
+                  "contract_violation", "syntax_error", "missing"]
+HELDOUT = "eval_heldout"
+SPLITS = {"eval_queue", "eval_recent_gold", HELDOUT}
+GROUP_ORDER = {"clean": 0, "exposed": 1, "gold": 2, "heldout": 3}
 BACKEND_MODULE_RE = re.compile(r"keras\.src\.backend\.\w+\.ops\b|keras_\w+\.src\.ops\b")
 WT_PATH_RE = re.compile(r"/[^\s'\"]*?/keras_wt/")
+HELDOUT_PATH_RE = re.compile(r"/[^\s'\"()]*/(?=keras/(?:src|api)/)")   # /tmp/.../keras/keras/src/x.py -> keras/src/x.py
+BACKEND_TAG_RE = re.compile(r"^\[\w+\]\s*")                             # "[numpy] Runtime error ..." -> "Runtime error ..."
+# Held-out prompts (heldout_eval.build -> build_prompt): description, then the NumPy reference block.
+HELDOUT_PROMPT_RE = re.compile(r"\nBehavior:\n(.*?)\n\nReference \([^\n]*\):\n```python\n(.*?)```", re.DOTALL)
 
 
 def resolve(p):
@@ -105,7 +125,7 @@ def marks_for(msgs, why):
         if p not in paths:
             paths.append(p)
     names = list(dict.fromkeys(re.findall(r"name '(\w+)' is not defined", msgs)))
-    imports = why == "forbidden import" or "ImportError" in msgs
+    imports = why == "forbidden import" or "ImportError" in msgs or "Disallowed imports" in msgs
     out = {}
     if paths:
         out["paths"] = paths
@@ -116,7 +136,29 @@ def marks_for(msgs, why):
     return out or None
 
 
-def make_record(r, text, sid):
+def heldout_fields(r):
+    """Held-out result row (heldout_eval.grade): per backend {passed, category, details[:2]}."""
+    gates = r.get("backends") or {}
+    order = [b for b in BACKEND_ORDER if b in gates] + [b for b in gates if b not in BACKEND_ORDER]
+    fails = {}
+    for b in order:
+        for d in gates[b].get("details") or []:
+            msg = short_msg(HELDOUT_PATH_RE.sub("", BACKEND_TAG_RE.sub("", d)))
+            fails.setdefault((gates[b].get("category") or "", msg), []).append(b)
+    all_msgs = " ".join(d for g in gates.values() for d in (g.get("details") or []))
+    why = r.get("category") or ("ok" if r.get("passed") else "missing")
+    return {
+        "passed": bool(r.get("passed")),
+        "cause": why,
+        "category": r.get("category"),
+        "gates": [[b, bool(gates[b].get("passed")), gates[b].get("category")] for b in order],
+        "n_fail_unique": len(fails),
+        "fails": [{"t": t, "m": m, "b": bs} for (t, m), bs in list(fails.items())[:MAX_FAILS]],
+        "marks": marks_for(all_msgs, why),
+    }
+
+
+def make_record(r, text, sid, heldout=False):
     rec = {"s": sid, "graded": r is not None, "raw": None, "raw_more": 0, "cut": False}
     if text is not None:
         rec["cut"] = text.count("```") < 2          # same test as summarize_results.cause()
@@ -131,6 +173,9 @@ def make_record(r, text, sid):
                 rec["code_note"] = "No fenced code block found; the grader used the whole answer text."
         rec["raw"], rec["raw_more"] = clip(text)
     if r is None:
+        return rec
+    if heldout:
+        rec.update(heldout_fields(r))
         return rec
     backends = r.get("backends") or {}
     order = [b for b in BACKEND_ORDER if b in backends] + [b for b in backends if b not in BACKEND_ORDER]
@@ -175,7 +220,7 @@ def load_model(spec, tasks):
         if f == "@reference":
             comp_sources.append("@reference (merged Keras code from the tasks file)")
             for t in tasks.values():
-                if t.get("reference_completion_code"):
+                if t.get("reference_completion_code") and t["split"] == "eval_recent_gold":
                     raw[(t["task_id"], "*")] = "```python\n" + t["reference_completion_code"].rstrip() + "\n```\n"
             continue
         path = resolve(f)
@@ -196,7 +241,7 @@ def load_model(spec, tasks):
     by_task = collections.defaultdict(list)
     for (tid, sid), r in results.items():
         text = raw.get((tid, sid), raw.get((tid, "*")))
-        by_task[tid].append(make_record(r, text, sid))
+        by_task[tid].append(make_record(r, text, sid, heldout=tasks[tid]["split"] == HELDOUT))
     for (tid, sid), text in raw.items():          # answers that were never graded
         if tid not in tasks or (tid, sid) in results:
             continue
@@ -223,9 +268,22 @@ def load_tasks(path, exposed):
     prompts = [t.get("prompt", "") for t in rows]
     head = os.path.commonprefix(prompts) if len(prompts) > 1 else ""
     head = head[: head.rfind("\n") + 1] if "\n" in head else ""
-    order = {"clean": 0, "exposed": 1, "gold": 2}
     out = []
     for t in rows:
+        if t["split"] == HELDOUT:
+            # No docstring / reference_impl fields: take both from the prompt. `gold` is the catalog's
+            # verified solution (heldout_eval passes it to the gates as the native reference).
+            m = HELDOUT_PROMPT_RE.search(t.get("prompt", ""))
+            out.append({
+                "id": t["task_id"], "op": t["op"], "module": t.get("module", ""), "split": t["split"],
+                "group": "heldout", "signature": t.get("signature", ""),
+                "docstring": m.group(1).strip() if m else "",
+                "ref_impl": m.group(2).rstrip() if m else None,
+                "prompt_tail": t.get("prompt", "")[len(head):],
+                "gold": t.get("reference_completion_code") or None,
+                "pr": None, "date": None, "domain": t.get("domain"),
+            })
+            continue
         group = "gold" if t["split"] == "eval_recent_gold" else ("exposed" if t["op"] in exposed else "clean")
         out.append({
             "id": t["task_id"], "op": t["op"], "module": t.get("module", ""), "split": t["split"],
@@ -235,7 +293,7 @@ def load_tasks(path, exposed):
             "gold": t.get("reference_completion_code") or None,
             "pr": t.get("pr"), "date": t.get("date"),
         })
-    out.sort(key=lambda t: (order[t["group"]], t["op"]))
+    out.sort(key=lambda t: (GROUP_ORDER[t["group"]], t["op"]))
     return tasks, out, head
 
 
@@ -275,7 +333,9 @@ def check(out_path):
     assert len(data_blocks) == 1, "expected one embedded JSON block"
     data = json.loads(data_blocks[0])
     assert len(code_blocks) == 1, "expected one inline script"
-    msg = (f"check: HTML parsed; JSON loads ({len(data['tasks'])} tasks, "
+    splits = collections.Counter(t["split"] for t in data["tasks"])
+    msg = (f"check: HTML parsed; JSON loads ({len(data['tasks'])} tasks: "
+           f"{', '.join(f'{n} {s}' for s, n in sorted(splits.items()))}; "
            f"models: {', '.join(m['name'] for m in data['models'])}); ")
     node = shutil.which("node")
     if node:
@@ -314,14 +374,17 @@ def main():
     if len(set(names)) != len(names):
         sys.exit("build_explorer: model names must be unique")
 
-    seen_backends = {b[0] for m in models for recs in m["results"].values() for r in recs for b in r.get("backends", [])}
+    all_recs = [r for m in models for recs in m["results"].values() for r in recs]
+    seen_backends = {b[0] for r in all_recs for b in r.get("backends", []) + r.get("gates", [])}
     backends = [b for b in BACKEND_ORDER if b in seen_backends] + sorted(seen_backends - set(BACKEND_ORDER))
+    seen_h = {r["cause"] for r in all_recs if "gates" in r and not r["passed"]}
+    heldout_causes = HELDOUT_CAUSES + sorted(seen_h - set(HELDOUT_CAUSES))
     data = {
         "meta": {
             "title": a.title, "banner": a.banner,
             "built": datetime.date.today().isoformat(),
             "tasks_file": rel(tasks_path), "exposed": sorted(exposed),
-            "backends": backends or BACKEND_ORDER, "causes": FAIL_CAUSES,
+            "backends": backends or BACKEND_ORDER, "causes": FAIL_CAUSES, "heldout_causes": heldout_causes,
             "prompt_head": prompt_head, "raw_limit": RAW_LIMIT,
         },
         "tasks": task_list,
@@ -419,12 +482,17 @@ table { border-collapse: collapse; }
 .causes thead th { font-size: 12px; color: var(--ink-2); font-weight: 650; }
 .causes td { text-align: right; padding-left: 10px; }
 .causes tbody th { font-weight: 400; }
+.causes tbody th code { font-size: 12px; }
+.causes tr.sub-h th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); font-weight: 650; padding-top: 8px; }
 .cnt-btn { background: none; border: 1px solid transparent; border-radius: 6px; padding: 1px 7px; min-width: 2.6em; text-align: right; cursor: pointer; font-variant-numeric: tabular-nums; font-weight: 600; }
 .cnt-btn:hover:not(:disabled) { border-color: var(--line-strong); background: var(--surface-2); }
 .cnt-btn:disabled { color: var(--ink-3); cursor: default; font-weight: 400; }
 .cnt-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .flips { margin: 12px 0 0; font-size: 13px; }
 .flips p { margin: 2px 0; }
+.flips .fam { margin: 2px 0 2px 16px; }
+.flips .fam details { margin: 0; }
+.flips .fam summary { font-weight: 400; }
 .linkish { background: none; border: 0; padding: 0 2px; color: var(--accent); text-decoration: underline; cursor: pointer; font-family: var(--mono); font-size: 12.5px; }
 
 /* filters */
@@ -506,6 +574,7 @@ h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: 
 .strip li { border-radius: 6px; padding: 4px 8px; font-size: 12px; border: 1px solid; min-width: 0; }
 .strip .be { display: block; font-weight: 650; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
 .strip .num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 650; }
+.strip .gcat { display: block; overflow-wrap: anywhere; font-size: 11.5px; }
 .strip-none { font-size: 12.5px; padding: 6px 10px; border-radius: 6px; border: 1px solid; }
 .sub { font-size: 12px; color: var(--ink-3); margin: 3px 0 0; }
 .g1 { font-size: 13px; }
@@ -600,19 +669,29 @@ const DATA = JSON.parse($("#kops-data").textContent);
 const META = DATA.meta, MODELS = DATA.models, TASKS = DATA.tasks;
 const BACKENDS = META.backends;
 const BY_ID = new Map(TASKS.map(t => [t.id, t]));
-const GROUPS = [["clean", "Clean queue"], ["exposed", "Exposed queue"], ["gold", "Recent gold"]];
+const GROUPS = [["clean", "Clean queue"], ["exposed", "Exposed queue"], ["gold", "Recent gold"], ["heldout", "Held-out (synthetic)"]];
 const GROUP_LABEL = Object.fromEntries(GROUPS);
+const isHeldout = t => t.group === "heldout";
+const HAS_HELDOUT = TASKS.some(isHeldout), HAS_KERAS = TASKS.some(t => !isHeldout(t));
 const SPLITS = [
   {id: "all", label: "All", test: () => true},
   {id: "clean", label: "Clean queue", test: t => t.group === "clean"},
   {id: "exposed", label: "Exposed", test: t => t.group === "exposed"},
-  {id: "queue", label: "All queue", test: t => t.group !== "gold"},
+  {id: "queue", label: "All queue", test: t => t.group === "clean" || t.group === "exposed"},
   {id: "gold", label: "Recent gold", test: t => t.group === "gold"},
+  {id: "keras", label: "Keras ops", test: t => !isHeldout(t)},
+  {id: "heldout", label: "Held-out", test: isHeldout},
 ];
 const SPLIT = Object.fromEntries(SPLITS.map(s => [s.id, s]));
-const CAUSES = META.causes;
+// splits offered in the filter bar: "Keras ops" only when it differs from "All"; empty splits hidden
+const SPLITS_SHOWN = SPLITS.filter(s => s.id === "all" || (s.id === "keras" ? HAS_HELDOUT && HAS_KERAS : TASKS.some(s.test)));
+const CAUSES = META.causes, HCAUSES = META.heldout_causes || [];
 const SHORT = {"invented API path": "API", "forbidden import": "import", "cut off (rambling)": "cut off",
   "wrong logic": "logic", "undefined name": "name", "contract (Gate 1)": "Gate 1"};
+const HSHORT = {"forward_mismatch": "forward", "autodiff_nan_or_error": "autodiff", "dtype_promotion_error": "dtype",
+  "jit_compile_error": "jit", "exec_error": "exec", "missing_guard": "guard", "symbolic_or_jit_violation": "symbolic",
+  "contract_violation_api": "API/import", "contract_violation": "contract", "syntax_error": "syntax", "missing": "missing"};
+const shortCause = c => SHORT[c] || HSHORT[c] || c;
 const HELP = {
   "invented API path": "Calls a Keras internal that does not exist (e.g. backend.ops.mean for backend.ops.numpy.mean, backend.floatx() for config.floatx()).",
   "forbidden import": "Adds an import (keras, numpy, ...) inside keras/src/ops; Keras then fails to import (circular import).",
@@ -620,8 +699,21 @@ const HELP = {
   "undefined name": "Uses a name that is not in scope in the target module.",
   "contract (Gate 1)": "Keras tests pass, but the Gate-1 style/contract lint fails.",
   "wrong logic": "Runs, but fails Keras's tests (values, shapes, dtypes).",
-  "passed": "All selected Keras tests pass on every backend and Gate 1 passes.",
+  "passed": HAS_HELDOUT ? (HAS_KERAS ? "Keras ops: all selected Keras tests pass on every backend and Gate 1 passes. Held-out: all 5 gates pass on every backend." : "All 5 gates pass on every backend.")
+    : "All selected Keras tests pass on every backend and Gate 1 passes.",
   "not graded": "No graded result for this task in this model's files.",
+  // held-out: categories from scripts/heldout_eval.py / op_gate_checks.py (first failing gate)
+  "forward_mismatch": "Gate 2: outputs differ from the NumPy reference, or the code raises, on random, zero, constant or NaN/Inf inputs.",
+  "autodiff_nan_or_error": "Gate 3 (JAX): non-finite or failing gradient where the reference's gradient is finite; usually a missing double-where guard.",
+  "dtype_promotion_error": "Gate 4: output dtype differs from the reference's (ints -> floatx; float16/bfloat16/float64 kept).",
+  "jit_compile_error": "Gate 5 (JAX): fails or diverges under jax.jit.",
+  "exec_error": "The answer's code could not be loaded as a _<op> function (import error, syntax error, or no such function).",
+  "missing_guard": "Gate 1: no config._use_backend_agnostic_ops() dispatch guard.",
+  "symbolic_or_jit_violation": "Gate 1: uses .shape directly or a dynamic-shape op, which breaks symbolic tracing / jit.",
+  "contract_violation_api": "Gate 1: imports a module or calls public keras.ops.",
+  "contract_violation": "Gate 1: the contract lint fails.",
+  "syntax_error": "Gate 1: the code does not parse as Python.",
+  "missing": "The grader returned no per-backend result.",
 };
 const goldDates = TASKS.map(t => t.date).filter(Boolean).sort();
 const MODEL_COLORS = ["--s1", "--s2", "--s3", "--s7", "--s5", "--s6", "--s4", "--s8"];
@@ -645,6 +737,8 @@ function h(tag, attrs, ...kids) {
   }
   return el;
 }
+// Element.append()/replaceChildren() do not flatten arrays (they would print "[object HTMLElement],...") or skip null.
+const kids = (...xs) => xs.flat(Infinity).filter(c => c != null && c !== false);
 const swatch = mi => h("span", {class: "sw", "aria-hidden": "true", style: `background: var(${MODEL_COLORS[mi % MODEL_COLORS.length]})`});
 const recs = (mi, tid) => MODELS[mi].results[tid] || [];
 const graded = (mi, tid) => recs(mi, tid).filter(r => r.graded);
@@ -663,7 +757,7 @@ function status(mi, tid) {
   const np = rs.filter(r => r.passed).length;
   if (np === rs.length) return {kind: "pass", sym: "\u2713", short: rs.length > 1 ? `${np}/${rs.length}` : "pass", long: "passed"};
   const cause = mostCommon(rs.filter(r => !r.passed).map(r => r.cause));
-  if (np === 0) return {kind: "fail", sym: "\u2717", short: SHORT[cause] || cause, long: "failed: " + cause, cause};
+  if (np === 0) return {kind: "fail", sym: "\u2717", short: shortCause(cause), long: "failed: " + cause, cause};
   return {kind: "mixed", sym: "\u00bd", short: `${np}/${rs.length}`, long: `${np} of ${rs.length} samples passed`, cause};
 }
 
@@ -752,13 +846,19 @@ function renderHeader() {
   document.title = META.title;
   $("#title").textContent = META.title;
   if (META.banner) { const b = $("#banner"); b.textContent = META.banner; b.hidden = false; }
-  if (BACKENDS.length) $("#lede-backends").textContent = BACKENDS.length > 1 ? BACKENDS.slice(0, -1).join(", ") + " and " + BACKENDS[BACKENDS.length - 1] : BACKENDS[0];
+  const beText = BACKENDS.length > 1 ? BACKENDS.slice(0, -1).join(", ") + " and " + BACKENDS[BACKENDS.length - 1] : BACKENDS[0];
+  if (BACKENDS.length) $("#lede-backends").textContent = beText;
+  if (HAS_HELDOUT) $(".lede").replaceChildren(...kids(
+    HAS_KERAS ? ["Keras-op tasks ask a model to write the backend-agnostic ", h("code", null, "_<op>()"),
+      ` fallback for one real Keras op; an answer passes only if Keras\u2019s own tests pass on ${beText} and the Gate-1 style/contract lint passes. `] : null,
+    `Held-out tasks ask for the same kind of helper for a synthetic op (an applied-science formula never used in training); an answer passes only if all 5 gates pass on ${beText} against a verified reference. Held-out pass@1 is the pre-registered model-selection metric.`));
   const cols = [
-    {id: "clean", label: "Clean queue", sub: "headline"},
+    {id: "clean", label: "Clean queue", sub: "headline", hl: true},
     {id: "queue", label: "All queue", sub: "incl. exposed"},
     {id: "gold", label: "Recent gold", sub: goldDates.length ? `merged ${goldDates[0]} to ${goldDates[goldDates.length - 1]}` : ""},
-    {id: "all", label: "All ops", sub: ""},
-  ];
+    HAS_HELDOUT ? {id: "keras", label: "All Keras ops", sub: ""} : {id: "all", label: "All ops", sub: ""},
+    {id: "heldout", label: "Held-out", sub: "synthetic; model selection", hl: true},
+  ].filter(c => c.id === "all" || TASKS.some(SPLIT[c.id].test));
   const tbl = $("#kpi");
   tbl.replaceChildren(
     h("thead", null, h("tr", null, h("th", {scope: "col"}, "Model"),
@@ -767,14 +867,19 @@ function renderHeader() {
       h("th", {scope: "row"}, swatch(mi), m.name),
       cols.map(c => {
         const s = score(mi, TASKS.filter(SPLIT[c.id].test));
-        if (!s.graded) return h("td", {class: c.id === "clean" ? "hl" : null}, h("span", {class: "big muted"}, "\u2014"), h("span", {class: "cov"}, "not graded"));
-        return h("td", {class: c.id === "clean" ? "hl" : null},
+        if (!s.graded) return h("td", {class: c.hl ? "hl" : null}, h("span", {class: "big muted"}, "\u2014"), h("span", {class: "cov"}, "not graded"));
+        return h("td", {class: c.hl ? "hl" : null},
           h("span", {class: "big"}, `${fmtNum(s.p)}/${s.graded}`), h("span", {class: "pct"}, pct(s.p, s.graded)),
           s.graded < s.n ? h("span", {class: "cov"}, `only ${s.graded} of ${s.n} graded`) : null);
       })))));
   const ex = META.exposed.length ? ` The ${META.exposed.length} exposed queue ops (${META.exposed.join(", ")}) have the same core formula in the training data: graded and shown, but not in the headline.` : "";
-  $("#kpi-foot").textContent = "pass@1 = share of tasks whose answer passes all tests on every backend plus Gate 1 (mean over samples when a task has several). " +
-    "Clean queue = ops with no helper in Keras yet, so no correct answer exists anywhere." + ex;
+  $("#kpi-foot").textContent = !HAS_HELDOUT
+    ? "pass@1 = share of tasks whose answer passes all tests on every backend plus Gate 1 (mean over samples when a task has several). " +
+      "Clean queue = ops with no helper in Keras yet, so no correct answer exists anywhere." + ex
+    : "pass@1 = share of tasks whose answer passes (Keras ops: all Keras tests on every backend plus Gate 1; held-out: all 5 gates on every backend), mean over samples when a task has several. " +
+      (HAS_KERAS ? "Clean queue = ops with no helper in Keras yet, so no correct answer exists anywhere." + ex + " " : "") +
+      "Held-out = synthetic ops from a verified catalog never used in training, graded by the 5 gates (contract lint, forward parity, autodiff, dtype promotion, JAX jit); " +
+      "the run with the best held-out pass@1 is selected (SELECTION_PROTOCOL.md). The Keras-op splits are never used for selection.";
 
   const fl = $("#flips");
   fl.replaceChildren();
@@ -783,17 +888,28 @@ function renderHeader() {
     const both = TASKS.filter(t => graded(a, t.id).length && graded(b, t.id).length);
     const passA = t => graded(a, t.id).some(r => r.passed), passB = t => graded(b, t.id).some(r => r.passed);
     const gained = both.filter(t => passB(t) && !passA(t)), lost = both.filter(t => passA(t) && !passB(t));
-    const line = (label, list) => h("p", null, h("strong", null, `${label}: ${list.length}`),
-      list.length ? [" \u2014 ", list.map(t => h("button", {class: "linkish", onclick: () => openTask(t.id)}, t.op))] : null);
-    fl.append(line(`Solved by ${MODELS[b].name}, not by ${MODELS[a].name}`, gained),
+    const opBtns = list => list.map(t => h("button", {class: "linkish", onclick: () => openTask(t.id)}, t.op));
+    const fams = [["Keras ops", t => !isHeldout(t)], ["held-out", isHeldout]].filter(([, f]) => TASKS.some(f));
+    const line = (label, list) => {
+      const head = h("p", null, h("strong", null, `${label}: ${list.length}`));
+      if (fams.length < 2) { if (list.length) head.append(" \u2014 ", ...opBtns(list)); return head; }
+      return [head, fams.map(([fam, f]) => {   // one line per family; long lists collapsed
+        const l = list.filter(f);
+        if (!l.length) return null;
+        return h("div", {class: "fam"}, l.length > 20
+          ? h("details", null, h("summary", null, `${fam}: ${l.length}`), opBtns(l))
+          : [`${fam}: ${l.length} \u2014 `, opBtns(l)]);
+      })];
+    };
+    fl.append(...kids(line(`Solved by ${MODELS[b].name}, not by ${MODELS[a].name}`, gained),
       line(`Solved by ${MODELS[a].name}, not by ${MODELS[b].name}`, lost),
-      h("p", {class: "muted small"}, `Compared on the ${both.length} tasks graded for both.`));
+      h("p", {class: "muted small"}, `Compared on the ${both.length} tasks graded for both.`)));
   }
 }
 
 function renderCauses() {
   const tasks = baseTasks();
-  const rows = ["passed", ...CAUSES, "not graded"];
+  const rows = ["passed", ...CAUSES, ...HCAUSES, "not graded"];
   const counts = MODELS.map((m, mi) => {
     const c = Object.fromEntries(rows.map(r => [r, 0]));
     for (const t of tasks) {
@@ -803,14 +919,20 @@ function renderCauses() {
     }
     return c;
   });
-  const shown = rows.filter(r => r === "passed" || counts.some(c => c[r] > 0));
+  const has = r => counts.some(c => c[r] > 0);
+  const kShown = CAUSES.filter(has), hShown = HCAUSES.filter(has);
+  const subH = label => h("tr", {class: "sub-h"}, h("th", {scope: "colgroup", colspan: MODELS.length + 1}, label));
+  const both = kShown.length && hShown.length;   // label the two kinds of cause only when both appear
+  const shown = ["passed", both ? subH("Keras ops: cause") : null, ...kShown,
+    both ? subH("Held-out: grader category") : null, ...hShown, ...(has("not graded") ? ["not graded"] : [])].filter(Boolean);
+  const isH = new Set(HCAUSES);
   const value = r => r === "passed" ? "pass" : r === "not graded" ? "na" : "cause:" + r;
   const scope = SPLIT[state.split].label + (state.module ? ` \u00b7 ${state.module}` : "");
   $("#causes-h").textContent = `Outcomes \u00b7 ${scope === "All" ? "all" : scope} (${tasks.length} tasks)`;
   $("#causes").replaceChildren(
     h("thead", null, h("tr", null, h("th", {scope: "col"}, "Outcome"), MODELS.map((m, mi) => h("th", {scope: "col"}, swatch(mi), m.name)))),
-    h("tbody", null, shown.map(r => h("tr", null,
-      h("th", {scope: "row", title: HELP[r] || ""}, r),
+    h("tbody", null, shown.map(r => r instanceof Node ? r : h("tr", null,
+      h("th", {scope: "row", title: HELP[r] || ""}, isH.has(r) ? h("code", null, r) : r),
       MODELS.map((m, mi) => {
         const n = counts[mi][r] || 0, v = value(r), on = state.outcome[mi] === v;
         return h("td", null, h("button", {class: "cnt-btn", disabled: n === 0 && !on, "aria-pressed": on ? "true" : "false",
@@ -823,7 +945,7 @@ function renderCauses() {
 const outcomeSelects = [];
 function renderFilters() {
   const nav = $("#filters");
-  const seg = h("div", {class: "seg"}, SPLITS.map(s => h("label", null,
+  const seg = h("div", {class: "seg"}, SPLITS_SHOWN.map(s => h("label", null,
     h("input", {type: "radio", name: "split", value: s.id, checked: s.id === state.split,
       onchange: e => { state.split = e.target.value; update(); }}),
     h("span", null, s.label, h("small", null, TASKS.filter(s.test).length)))));
@@ -831,14 +953,17 @@ function renderFilters() {
   const modSel = h("select", {id: "f-module", onchange: e => { state.module = e.target.value; update(); }},
     h("option", {value: ""}, "All modules"),
     modules.map(m => h("option", {value: m}, `${m} (${TASKS.filter(t => t.module === m).length})`)));
-  const presentCauses = CAUSES.filter(c => MODELS.some((m, mi) => TASKS.some(t => graded(mi, t.id).some(r => !r.passed && r.cause === c))));
+  const present = list => list.filter(c => MODELS.some((m, mi) => TASKS.some(t => graded(mi, t.id).some(r => !r.passed && r.cause === c))));
+  const presentCauses = present(CAUSES), presentH = present(HCAUSES);
   const modelSels = MODELS.map((m, mi) => {
     const anyNa = TASKS.some(t => !graded(mi, t.id).length);
     const sel = h("select", {id: "f-model-" + mi, onchange: e => setOutcome(mi, e.target.value)},
       h("option", {value: ""}, "any result"),
       h("option", {value: "pass"}, "passed"),
       h("option", {value: "fail"}, "failed (any cause)"),
-      h("optgroup", {label: "failure cause"}, (presentCauses.length ? presentCauses : CAUSES).map(c => h("option", {value: "cause:" + c}, c))),
+      HAS_KERAS ? h("optgroup", {label: HAS_HELDOUT ? "failure cause (Keras ops)" : "failure cause"},
+        (presentCauses.length ? presentCauses : CAUSES).map(c => h("option", {value: "cause:" + c}, c))) : null,
+      presentH.length ? h("optgroup", {label: "held-out grader category"}, presentH.map(c => h("option", {value: "cause:" + c}, c))) : null,
       anyNa ? h("option", {value: "na"}, "not graded") : null);
     outcomeSelects[mi] = sel;
     return h("label", {class: "fld"}, h("span", {class: "flabel"}, swatch(mi), m.name), sel);
@@ -935,22 +1060,27 @@ function renderDetail() {
   if (!t) { d.replaceChildren(h("p", {class: "muted"}, visible.length ? "Select a task." : "No tasks match these filters.")); return; }
   const meta = h("div", {class: "meta"},
     h("span", {class: "tag"}, t.module), h("span", {class: "tag"}, GROUP_LABEL[t.group]),
-    t.pr ? h("span", {class: "tag"}, "merged ", h("a", {href: `https://github.com/keras-team/keras/pull/${t.pr}`, target: "_blank", rel: "noopener noreferrer"}, `PR #${t.pr}`), t.date ? ` on ${t.date}` : "") : null);
+    t.pr ? h("span", {class: "tag"}, "merged ", h("a", {href: `https://github.com/keras-team/keras/pull/${t.pr}`, target: "_blank", rel: "noopener noreferrer"}, `PR #${t.pr}`), t.date ? ` on ${t.date}` : "") : null,
+    t.domain ? h("span", {class: "tag", title: "Input domain the gates test on"}, `inputs: ${t.domain}`) : null);
   const notes = [];
   if (t.group === "exposed") notes.push(h("p", {class: "note warn"}, "Exposed op: some training function implements the same core formula. Graded and shown, but excluded from the clean-queue headline."));
   if (t.group === "clean") notes.push(h("p", {class: "note info"}, "Queue op: Keras has no backend-agnostic helper for it yet, so there is no reference answer."));
+  if (isHeldout(t)) notes.push(h("p", {class: "note info"}, "Held-out synthetic op: an applied-science formula from a verified catalog that was never used in training. Graded by the 5 gates on every backend; this split is the pre-registered model-selection metric."));
   const ans = h("div", {class: "answers", style: `--n: ${MODELS.length}`}, MODELS.map((m, mi) => renderAnswer(mi, t)));
-  const ref = t.gold ? h("section", {class: "ref", "aria-label": "Merged Keras reference"},
-    h("h3", null, "Merged Keras reference"),
-    h("p", {class: "sub"}, "The helper as merged into Keras" + (t.pr ? ` (PR #${t.pr}${t.date ? ", " + t.date : ""})` : "") + ". Models never saw it: it was merged after the training cut-off."),
-    codeBlock(t.gold, null, "Merged Keras reference code")) : null;
-  d.replaceChildren(
+  const refTitle = isHeldout(t) ? "Verified reference solution" : "Merged Keras reference";
+  const ref = t.gold ? h("section", {class: "ref", "aria-label": refTitle},
+    h("h3", null, refTitle),
+    h("p", {class: "sub"}, isHeldout(t)
+      ? "The catalog's verified helper (never in the training data). Gates 3 and 4 compare each answer's gradients and output dtype with it; Gate 2 compares outputs with the NumPy reference."
+      : "The helper as merged into Keras" + (t.pr ? ` (PR #${t.pr}${t.date ? ", " + t.date : ""})` : "") + ". Models never saw it: it was merged after the training cut-off."),
+    codeBlock(t.gold, null, refTitle + " code")) : null;
+  d.replaceChildren(...kids(
     h("div", {class: "task-h"}, h("h2", {id: "detail-title", tabindex: "-1"}, h("code", null, `_${t.op}(${t.signature})`)), meta),
     notes,
     h("pre", {class: "doc", "aria-label": "Docstring"}, t.docstring || "(no docstring)"),
     t.ref_impl ? h("details", null, h("summary", null, "NumPy-backend implementation (given in the prompt)"), codeBlock(t.ref_impl, null, "NumPy-backend implementation")) : null,
     h("details", null, h("summary", null, "Full prompt"), h("pre", {class: "plain"}, (META.prompt_head || "") + (t.prompt_tail || ""))),
-    ans, ref);
+    ans, ref));
 }
 
 function verdict(r) {
@@ -974,10 +1104,11 @@ function renderAnswer(mi, t) {
       `sample ${x.s} ${x.graded ? (x.passed ? "\u2713" : "\u2717") : "\u2013"}`))));
   if (r.graded) {
     if (r.cause && !r.passed && HELP[r.cause]) col.append(h("p", {class: "sub", style: "margin:-4px 0 8px"}, HELP[r.cause]));
-    col.append(h("h4", null, "Keras tests per backend"), backendStrip(r), gate1(r));
+    if (r.gates) col.append(...kids(h("h4", null, "Gates per backend"), gateStrip(r)));
+    else col.append(...kids(h("h4", null, "Keras tests per backend"), backendStrip(r), gate1(r)));
     if (r.fails && r.fails.length) col.append(failures(r));
   } else col.append(h("p", {class: "muted small"}, "Answer present, but no graded result for it."));
-  col.append(answerText(r));
+  col.append(...kids(answerText(r)));
   return col;
 }
 
@@ -1001,6 +1132,17 @@ function backendStrip(r) {
   return [ul, r.n_tests != null ? h("p", {class: "sub"}, `${r.n_tests} Keras tests selected for this op on each backend (passed/run).`) : null];
 }
 
+function gateStrip(r) {   // held-out: per-backend result of the 5 gates
+  if (!r.gates.length) return h("div", {class: "strip-none fail"}, h("strong", null, "✗ No gate results: "), r.category || "missing");
+  const ul = h("ul", {class: "strip", style: `--nb: ${r.gates.length}`});
+  for (const [name, ok, cat] of r.gates) {
+    const aria = ok ? `${name}: all gates passed` : `${name}: failed, ${cat}`;
+    ul.append(h("li", {class: ok ? "pass" : "fail", "aria-label": aria, title: ok || !HELP[cat] ? aria : `${aria}. ${HELP[cat]}`},
+      h("span", {class: "be"}, name), h("span", {class: "num gcat"}, ok ? "✓ all gates" : `✗ ${cat}`)));
+  }
+  return [ul, h("p", {class: "sub"}, "Gates: 1 contract lint, 2 forward parity with the NumPy reference, 3 autodiff (JAX), 4 dtype promotion, 5 jax.jit (JAX). Shown: the first failing gate's category on each backend.")];
+}
+
 function gate1(r) {
   const g = r.gate1;
   if (!g) return null;
@@ -1013,13 +1155,13 @@ function gate1(r) {
 }
 
 function failures(r) {
-  const nb = r.backends ? r.backends.length : 0;
+  const nb = (r.gates || r.backends || []).length;
   const item = f => h("li", null, h("code", {class: "tid"}, f.t),
     h("span", {class: "on"}, f.b.length === nb && nb > 1 ? `on all ${nb} backends` : "on " + f.b.join(", ")),
     h("pre", {class: "msg"}, f.m));
   const first = r.fails.slice(0, 2), rest = r.fails.slice(2);
   const more = r.n_fail_unique > r.fails.length ? ` (first ${r.fails.length} of ${r.n_fail_unique} distinct)` : "";
-  return h("div", {class: "fails"}, h("h4", null, "First failures" + more),
+  return h("div", {class: "fails"}, h("h4", null, (r.gates ? "Gate messages" : "First failures") + more),
     h("ul", null, first.map(item)),
     rest.length ? h("details", null, h("summary", null, `${rest.length} more`), h("ul", null, rest.map(item))) : null);
 }
@@ -1051,7 +1193,9 @@ function renderMatrix() {
     h("span", null, "Each row: op, then one cell per model:"),
     MODELS.map((m, mi) => h("span", null, swatch(mi), m.name)),
     h("span", {class: "pill pass"}, "\u2713 passed"), h("span", {class: "pill fail"}, "\u2717 failed (cause)"), h("span", {class: "pill na"}, "\u2013 not graded"),
-    h("span", null, "Causes: " + Object.entries(SHORT).map(([k, v]) => `${v} = ${k}`).join(", ")));
+    HAS_KERAS ? h("span", null, (HAS_HELDOUT ? "Keras-op causes: " : "Causes: ") + Object.entries(SHORT).map(([k, v]) => `${v} = ${k}`).join(", ")) : null,
+    HAS_HELDOUT ? h("span", null, "Held-out categories: " + HCAUSES.filter(c => MODELS.some((m, mi) => TASKS.some(t => graded(mi, t.id).some(r => !r.passed && r.cause === c))))
+      .map(c => `${shortCause(c)} = ${c}`).join(", ")) : null);
   const secs = GROUPS.map(([g, label]) => {
     const items = visible.filter(t => t.group === g);
     if (!items.length) return null;
@@ -1067,7 +1211,7 @@ function renderMatrix() {
               "aria-label": `${t.op}, ${m.name}: ${s.long}`, onclick: () => openTask(t.id)}, `${s.sym} ${s.short}`);
           })))));
   });
-  root.replaceChildren(legend, secs.filter(Boolean).length ? secs : h("p", {class: "muted"}, "No tasks match these filters."));
+  root.replaceChildren(...kids(legend, secs.filter(Boolean).length ? secs : h("p", {class: "muted"}, "No tasks match these filters.")));
 }
 
 /* ---------- views, hash, update ---------- */
@@ -1118,11 +1262,12 @@ document.addEventListener("keydown", e => {
 
 function renderFooter() {
   const f = $("#footer");
-  f.replaceChildren(
-    h("p", null, `Built ${META.built} from ${META.tasks_file} (${TASKS.length} tasks). Failure causes use the same rules as scripts/summarize_results.py.`),
+  f.replaceChildren(...kids(
+    h("p", null, `Built ${META.built} from ${META.tasks_file} (${TASKS.length} tasks). ` + (!HAS_HELDOUT ? "Failure causes use the same rules as scripts/summarize_results.py."
+      : (HAS_KERAS ? "Failure causes of Keras-op tasks use the same rules as scripts/summarize_results.py; held-out" : "Held-out") + " tasks show the grader's own category (scripts/heldout_eval.py).")),
     MODELS.map((m, mi) => h("p", null, swatch(mi), h("strong", null, m.name), ": results ", m.sources.results.join(", ") || "none",
       "; answers ", m.sources.completions.join(", ") || "none")),
-    h("p", null, `Raw outputs longer than ${META.raw_limit.toLocaleString()} characters are truncated in this page, with a marker. Self-contained: no network requests.`));
+    h("p", null, `Raw outputs longer than ${META.raw_limit.toLocaleString()} characters are truncated in this page, with a marker. Self-contained: no network requests.`)));
 }
 
 /* ---------- init ---------- */
