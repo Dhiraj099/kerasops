@@ -11,8 +11,8 @@ Steps (each prints what it did; credits are only spent by `adapt` and `augment`)
   python adaptive_data.py quote                        # free: credit estimates for a pilot adapt and a similar-rows augment
   python adaptive_data.py adapt --max-rows 300         # pilot: prompt rephrase + dedup on 300 rows (spends credits)
   python adaptive_data.py augment --similar-rows 200   # optional: 200 new rows in the dataset's style (spends credits)
-  python adaptive_data.py download                     # adapted (and augmented) rows -> data/adaptive/*.jsonl
-State: state_adaptive.json (dataset ids). Send Claude the files in data/adaptive/ and the printed output.
+  python adaptive_data.py download                     # adapted (and augmented) rows -> ./adaptive/*.jsonl
+State: state_adaptive.json (dataset ids). Send Claude the files in ./adaptive/ and the printed output.
 """
 import argparse
 import json
@@ -23,9 +23,9 @@ from pathlib import Path
 
 from adaption import Adaption
 
-ROOT = Path(__file__).resolve().parent.parent
-STATE = ROOT / "state_adaptive.json"
-OUT = ROOT / "data" / "adaptive"
+HERE = Path.cwd()                       # run it from the folder you ran adaption_run.py from
+STATE = HERE / "state_adaptive.json"
+OUT = HERE / "adaptive"
 COLS = {"prompt": "prompt", "completion": "completion"}
 RECIPES = {"recipes": {"prompt_rephrase": True, "deduplication": True, "reasoning_traces": False}}
 BLUEPRINT = (
@@ -66,6 +66,8 @@ def main():
     p.add_argument("--dataset", default=None, help="dataset id (default: the uploaded adapt-mode copy)")
     p.add_argument("--max-rows", type=int, default=300)
     p.add_argument("--similar-rows", type=int, default=200)
+    p.add_argument("--csv", default=next((c for c in ("adaption_sft_v4.csv", "data/adaption_sft_v4.csv") if Path(c).exists()),
+                                         "adaption_sft_v4.csv"))
     a = p.parse_args()
     if not os.environ.get("ADAPTION_API_KEY"):
         sys.exit("set ADAPTION_API_KEY in this shell first")
@@ -82,7 +84,9 @@ def main():
         (OUT / f"evaluation_{ds[:8]}.json").write_text(dump(ev))
         return
     if a.step == "upload":
-        up = client.datasets.upload_file(str(ROOT / "data" / "adaption_sft_v4.csv"), name="kerasops_v4_adaptive_study",
+        if not Path(a.csv).exists():
+            sys.exit(f"{a.csv} not found: pass --csv path/to/adaption_sft_v4.csv")
+        up = client.datasets.upload_file(a.csv, name="kerasops_v4_adaptive_study",
                                          processing_mode="adapt")
         s.update(dataset_id=up.dataset_id, uploaded=time.strftime("%Y-%m-%d %H:%M"))
         save(s)
