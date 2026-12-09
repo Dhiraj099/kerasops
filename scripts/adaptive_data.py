@@ -11,7 +11,7 @@ Steps (each prints what it did; credits are only spent by `adapt` and `augment`)
   python adaptive_data.py quote                        # free: credit estimates for a pilot adapt and a similar-rows augment
   python adaptive_data.py adapt --max-rows 300         # pilot: prompt rephrase + dedup on 300 rows (spends credits)
   python adaptive_data.py augment --similar-rows 200   # optional: 200 new rows in the dataset's style (spends credits)
-  python adaptive_data.py download                     # adapted (and augmented) rows -> ./adaptive/*.jsonl
+  python adaptive_data.py download [--dataset ID]      # every finished dataset (+ its evaluation) -> ./adaptive/
 State: state_adaptive.json (dataset ids). Send Claude the files in ./adaptive/ and the printed output.
 """
 import argparse
@@ -108,7 +108,8 @@ def main():
                                   job_specification={"max_rows": a.max_rows, "idempotency_key": f"kops-adapt-{ds[:8]}-{a.max_rows}"},
                                   brand_controls={"length": "concise", "blueprint": BLUEPRINT})
         print(dump(r))
-        s.update(adapted=True, adapt_max_rows=a.max_rows)
+        s.update(adapted=True, adapt_max_rows=a.max_rows, adapt_output_dataset_id=getattr(r, "dataset_id", None),
+                 adapt_run_id=getattr(r, "run_id", None))
         save(s)
         print(dump(wait(client, ds)))
         return
@@ -123,11 +124,23 @@ def main():
         return
     if a.step == "download":
         OUT.mkdir(parents=True, exist_ok=True)
-        for key, name in (("dataset_id", "adapted"), ("augmented_dataset_id", "augmented")):
-            if s.get(key):
-                path = OUT / f"{name}_{s[key][:8]}.jsonl"
-                client.datasets.download(s[key], file_format="jsonl").write_to_file(path)
-                print(f"{name}: {path} ({sum(1 for _ in open(path))} rows)")
+        ids = [("upload", s.get("dataset_id")), ("adapt_output", s.get("adapt_output_dataset_id")),
+               ("augmented", s.get("augmented_dataset_id"))] + ([("extra", a.dataset)] if a.dataset else [])
+        seen = set()
+        for name, i in ids:
+            if not i or i in seen:
+                continue
+            seen.add(i)
+            st = client.datasets.get_status(i)
+            print(f"{name} {i}: status={st.status} rows={getattr(st, 'row_count', None)}")
+            if st.status != "succeeded":
+                continue
+            path = OUT / f"{name}_{i[:8]}.jsonl"
+            client.datasets.download(i, file_format="jsonl").write_to_file(path)
+            print(f"  -> {path} ({sum(1 for _ in open(path))} rows)")
+            ev = client.datasets.get_evaluation(i)
+            (OUT / f"evaluation_{i[:8]}.json").write_text(dump(ev))
+            print("  evaluation:", dump(ev)[:600])
 
 
 if __name__ == "__main__":
