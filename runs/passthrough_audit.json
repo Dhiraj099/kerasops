@@ -1,0 +1,211 @@
+{
+ "Base 4B": {
+  "splits": {
+   "Clean queue (32)": {
+    "tasks": 32,
+    "keras_tests": 0,
+    "genuine": 0
+   },
+   "Exposed queue (4)": {
+    "tasks": 4,
+    "keras_tests": 0,
+    "genuine": 0
+   },
+   "All queue (36)": {
+    "tasks": 36,
+    "keras_tests": 0,
+    "genuine": 0
+   },
+   "Recent gold (17)": {
+    "tasks": 17,
+    "keras_tests": 1,
+    "genuine": 1
+   },
+   "All Keras ops (53)": {
+    "tasks": 53,
+    "keras_tests": 1,
+    "genuine": 1
+   }
+  },
+  "passing_but_passthrough": [],
+  "all_passthrough": {
+   "gold:exp2": [
+    "backend.ops.exp2"
+   ],
+   "gold:i0": [
+    "backend.ops.numpy.i0"
+   ]
+  }
+ },
+ "Base 9B": {
+  "splits": {
+   "Clean queue (32)": {
+    "tasks": 32,
+    "keras_tests": 0,
+    "genuine": 0
+   },
+   "Exposed queue (4)": {
+    "tasks": 4,
+    "keras_tests": 0,
+    "genuine": 0
+   },
+   "All queue (36)": {
+    "tasks": 36,
+    "keras_tests": 0,
+    "genuine": 0
+   },
+   "Recent gold (17)": {
+    "tasks": 17,
+    "keras_tests": 0,
+    "genuine": 0
+   },
+   "All Keras ops (53)": {
+    "tasks": 53,
+    "keras_tests": 0,
+    "genuine": 0
+   }
+  },
+  "passing_but_passthrough": [],
+  "all_passthrough": {}
+ },
+ "Run 1": {
+  "splits": {
+   "Clean queue (32)": {
+    "tasks": 32,
+    "keras_tests": 4,
+    "genuine": 4
+   },
+   "Exposed queue (4)": {
+    "tasks": 4,
+    "keras_tests": 0,
+    "genuine": 0
+   },
+   "All queue (36)": {
+    "tasks": 36,
+    "keras_tests": 4,
+    "genuine": 4
+   },
+   "Recent gold (17)": {
+    "tasks": 17,
+    "keras_tests": 3,
+    "genuine": 2
+   },
+   "All Keras ops (53)": {
+    "tasks": 53,
+    "keras_tests": 7,
+    "genuine": 6
+   }
+  },
+  "passing_but_passthrough": [
+   "gold:empty_like"
+  ],
+  "all_passthrough": {
+   "gold:empty_like": [
+    "backend.ops.numpy.empty_like"
+   ],
+   "gold:gcd": [
+    "backend.ops.numpy.gcd"
+   ],
+   "queue:logspace": [
+    "backend.ops.numpy.logspace"
+   ],
+   "queue:tril": [
+    "backend.ops.numpy.tril"
+   ],
+   "queue:cross": [
+    "backend.ops.numpy.cross"
+   ],
+   "queue:arcsinh": [
+    "backend.ops.numpy.arcsinh"
+   ],
+   "queue:arctanh": [
+    "backend.ops.numpy.arctanh"
+   ]
+  }
+ },
+ "Run 2b": {
+  "splits": {
+   "Clean queue (32)": {
+    "tasks": 32,
+    "keras_tests": 7,
+    "genuine": 7
+   },
+   "Exposed queue (4)": {
+    "tasks": 4,
+    "keras_tests": 1,
+    "genuine": 1
+   },
+   "All queue (36)": {
+    "tasks": 36,
+    "keras_tests": 8,
+    "genuine": 8
+   },
+   "Recent gold (17)": {
+    "tasks": 17,
+    "keras_tests": 4,
+    "genuine": 3
+   },
+   "All Keras ops (53)": {
+    "tasks": 53,
+    "keras_tests": 12,
+    "genuine": 11
+   }
+  },
+  "passing_but_passthrough": [
+   "gold:gcd"
+  ],
+  "all_passthrough": {
+   "gold:gcd": [
+    "backend.ops.numpy.gcd"
+   ],
+   "queue:cross": [
+    "backend.ops.numpy.cross"
+   ]
+  }
+ },
+ "Run 2a": {
+  "splits": {
+   "Clean queue (32)": {
+    "tasks": 32,
+    "keras_tests": 6,
+    "genuine": 5
+   },
+   "Exposed queue (4)": {
+    "tasks": 4,
+    "keras_tests": 0,
+    "genuine": 0
+   },
+   "All queue (36)": {
+    "tasks": 36,
+    "keras_tests": 6,
+    "genuine": 5
+   },
+   "Recent gold (17)": {
+    "tasks": 17,
+    "keras_tests": 6,
+    "genuine": 4
+   },
+   "All Keras ops (53)": {
+    "tasks": 53,
+    "keras_tests": 12,
+    "genuine": 9
+   }
+  },
+  "passing_but_passthrough": [
+   "gold:empty_like",
+   "gold:gcd",
+   "queue:cross"
+  ],
+  "all_passthrough": {
+   "gold:empty_like": [
+    "backend.ops.numpy.empty_like"
+   ],
+   "gold:gcd": [
+    "backend.ops.numpy.gcd"
+   ],
+   "queue:cross": [
+    "backend.ops.numpy.cross"
+   ]
+  }
+ }
+}

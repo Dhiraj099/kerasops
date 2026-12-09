@@ -1,0 +1,59 @@
+{
+ "base4b": {
+  "verifier_accepts": 1,
+  "keras_passes": 1,
+  "both": 1,
+  "accepted_but_keras_fails": [],
+  "keras_passes_but_rejected": {}
+ },
+ "r1": {
+  "verifier_accepts": 6,
+  "keras_passes": 7,
+  "both": 4,
+  "accepted_but_keras_fails": [
+   "gold:hypot",
+   "queue:ldexp"
+  ],
+  "keras_passes_but_rejected": {
+   "gold:empty_like": "native_passthrough: fallback path calls the native op: ['backend.ops.numpy.empty_like']",
+   "queue:rsqrt": "gate2_forward: [numpy] boundary: values differ at 1 positions (max abs diff inf); [jax] boundary: values differ at 1 positions (max abs diff inf)",
+   "queue:rgb_to_grayscale": "gate4_dtype: [numpy] int32: dtype float32, reference int32; [numpy] uint8: dtype float32, reference uint8"
+  }
+ },
+ "r2a": {
+  "verifier_accepts": 12,
+  "keras_passes": 12,
+  "both": 9,
+  "accepted_but_keras_fails": [
+   "gold:hypot",
+   "queue:ldexp",
+   "queue:vdot"
+  ],
+  "keras_passes_but_rejected": {
+   "gold:empty_like": "native_passthrough: fallback path calls the native op: ['backend.ops.numpy.empty_like']",
+   "gold:gcd": "native_passthrough: fallback path calls the native op: ['backend.ops.numpy.gcd']",
+   "queue:cross": "native_passthrough: fallback path calls the native op: ['backend.ops.numpy.cross']"
+  }
+ },
+ "r2b": {
+  "verifier_accepts": 11,
+  "keras_passes": 12,
+  "both": 9,
+  "accepted_but_keras_fails": [
+   "gold:hypot",
+   "queue:logaddexp2"
+  ],
+  "keras_passes_but_rejected": {
+   "gold:gcd": "native_passthrough: fallback path calls the native op: ['backend.ops.numpy.gcd']",
+   "queue:lcm": "gate2_forward: [numpy] same_shape: values differ at 7 positions; [numpy] scalar_tensor: values differ at 2 positions",
+   "queue:erfc": "gate4_dtype: [numpy] int32: dtype int32, reference float32; [numpy] int64: dtype int32, reference float32"
+  }
+ },
+ "base9b": {
+  "verifier_accepts": 0,
+  "keras_passes": 0,
+  "both": 0,
+  "accepted_but_keras_fails": [],
+  "keras_passes_but_rejected": {}
+ }
+}

@@ -822,6 +822,17 @@ def main():
     todo = [(tasks[tid], comps[key], g) for tid, (key, g) in sorted(chosen.items())
             if (splits is None or tasks[tid].get("split") in splits)
             and (not ops or tasks[tid]["op"] in ops)]
+    # A fallback that calls the native op it replaces passes Keras's tests (every test backend has the
+    # native op) but implements nothing for a backend without it: never turn one into a patch.
+    from op_verifier import native_passthrough
+    kept = []
+    for task, comp, g in todo:
+        hits = native_passthrough(extract_code_and_spec(comp["raw_output"])[0], task["op"])
+        if hits:
+            print(f"== {task['op']}: refused, the fallback calls the native op {sorted(set(hits))}", flush=True)
+        else:
+            kept.append((task, comp, g))
+    todo = kept
     print(f"{len(chosen)} tasks with a passing completion; {len(todo)} selected "
           f"(splits={a.splits}, ops={a.ops or 'all'})", flush=True)
     head = ensure_worktree(a.repo, a.worktree, a.commit)

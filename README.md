@@ -60,12 +60,25 @@ Base 9B (`Qwen/Qwen3.5-9B`, no adapter) is run 2b's matched base. It passes noth
 - **The TF-free counts, as Keras's TF-free CI would report them,** are run 2a 7/32 clean queue and 13/53 all Keras ops. The other runs' numbers are unchanged.
 - **Small finding for Keras:** in TF-free CI, nothing checks `rgb_to_grayscale`'s output values or shape. Its only correctness test needs TensorFlow, and the shape tests go through the symbolic path.
 - **Keras ops run 2a passes (strict):**
-  - queue: `arccosh`, `cdist`, `cross`, `hsv_to_rgb`, `rsqrt`, `sinc`
-  - recent gold: `divide_no_nan`, `empty_like`, `fabs`, `fliplr`, `flipud`, `gcd`
+  - queue: `arccosh`, `cdist`, `cross`*, `hsv_to_rgb`, `rsqrt`, `sinc`
+  - recent gold: `divide_no_nan`, `empty_like`*, `fabs`, `fliplr`, `flipud`, `gcd`*
+  - \* passes Keras's tests, but its fallback calls the native op (see the next section).
 - **Protocol rule 4:** run 2b scores higher than run 2a on the clean queue (7/32 vs 6/32) and all queue (8/36 vs 7/36 TF-free, 6/36 strict). This is reported and does not change the selection, which uses held-out pass@1 only. The two runs tie on all 53 Keras ops (12/53).
-- **Run 2b vs the 9B base:** run 2b's gain is reported only against the 9B base, whose generation is pending.
+- **Run 2b vs the 9B base:** +69.5 pp held-out, +21.9 pp clean queue (the 9B base passes nothing).
 - **9B vs 4B:** on the same v3 data, the 9B model scores lower on held-out (89 vs 93).
-- **Patches:** `patches/` holds run 2a's 6 verified queue ops. `rgb_to_grayscale` is in `patches/not_released/`. See `patches/INDEX.md`.
+- **Patches:** `patches/` holds 5 of run 2a's verified queue ops. `rgb_to_grayscale` (TF reference) and `cross` (native passthrough) are in `patches/not_released/`. See `patches/INDEX.md`.
+
+### Finding: "fallbacks" that call the native op (found by the verified@8 verifier, 2026-12-09)
+Keras's tests force the backend-agnostic path on, but every backend they run on also has the native op. So a fallback that just calls `backend.ops.numpy.<op>(...)` itself passes them while implementing nothing; it would fail on exactly the backend the fallback is for. The verified@8 verifier's lint flags this (`native_passthrough`), and its retrospective check on our earlier greedy answers found five that pass Keras's tests this way: run 1 `empty_like`; run 2b `gcd`; run 2a `empty_like`, `gcd` and `cross` (`cross` pads 2-vectors itself, then calls the native `cross`). Counting only answers that pass Keras's tests **and** do their own computation (`runs/passthrough_audit.md`):
+
+| Split | Base 4B | Base 9B | Run 1 | Run 2b | Run 2a (selected) |
+|---|---:|---:|---:|---:|---:|
+| Clean queue (32) | 0/32 | 0/32 | 4/32 | 7/32 | 5/32 (6) |
+| All queue (36) | 0/36 | 0/36 | 4/36 | 8/36 | 5/36 (6) |
+| Recent gold (17) | 1/17 | 0/17 | 2/17 (3) | 3/17 (4) | 4/17 (6) |
+| All Keras ops (53) | 1/53 | 0/53 | 6/53 (7) | 11/53 (12) | 9/53 (12) |
+
+(In brackets: the strict Keras-test count, when it differs.) The selection is unchanged: it uses held-out pass@1 only, and held-out ops have no native op to call. Under protocol rule 4 this is reported and not acted on. Run 2a's `cross` patch is withdrawn, and `make_patches.py` now refuses a native-passthrough answer. The held-out evaluation cannot have this problem, because its ops do not exist natively.
 
 ## Results so far: base vs run 1 (graded 2026-12-09)
 Full table: `runs/results_table_r1.md` (JSON alongside). Grading: Keras's own tests on numpy, jax, mlx and openvino for the 53 Keras ops; 5 gates x 4 backends for the 128 held-out tasks. A task passes only if it passes everywhere.

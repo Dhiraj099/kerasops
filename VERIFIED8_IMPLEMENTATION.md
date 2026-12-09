@@ -67,3 +67,25 @@ disclosed commit, and results from the earlier version would be kept.
 - **Planned, after this commit:** a retrospective check runs the verifier on the existing greedy
   outputs (base 4B, runs 1/2a/2b) and compares it with their Keras-test results. It is reported as
   agreement and precision, and the verifier is not changed in response.
+
+## Retrospective check (after the implementation commit f58fd00; verifier unchanged)
+The verifier was run on the earlier greedy answers of base 4B, base 9B and runs 1/2a/2b
+(`runs/verifier_retro_*.jsonl`, `runs/verifier_retro_summary.json`) and compared with their strict
+Keras-test results:
+
+| | Base 4B | Base 9B | Run 1 | Run 2b | Run 2a |
+|---|---:|---:|---:|---:|---:|
+| verifier accepts | 1 | 0 | 6 | 11 | 12 |
+| Keras tests pass | 1 | 0 | 7 | 12 | 12 |
+| both | 1 | 0 | 4 | 9 | 9 |
+
+- **Pooled over 265 answers:** precision 23/30 (77%), recall 23/32, agreement 249/265.
+- **Accepted by the verifier but failing Keras's tests (7):** `hypot` (runs 1/2a/2b), `ldexp` (runs 1/2a),
+  `vdot` (run 2a) and `logaddexp2` (run 2b). Keras's tests check cases these specs don't cover.
+- **Passing Keras's tests but rejected by the verifier (9):**
+  - 5 are fallbacks that call the native op they replace (`native_passthrough`): run 1 `empty_like`;
+    run 2a `empty_like`, `gcd`, `cross`; run 2b `gcd`.
+  - 4 are stricter checks: run 1 `rsqrt` (value at 0), run 1 `rgb_to_grayscale` (integer dtype),
+    run 2b `erfc` (integer dtype), run 2b `lcm` (negative inputs).
+- **The passthrough finding changes the Keras-op counts**, under "Finding" in README.md
+  (`runs/passthrough_audit.md`). Run 2a's `cross` patch is withdrawn.
