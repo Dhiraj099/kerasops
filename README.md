@@ -1,4 +1,4 @@
-# KerasOps: package v1.11 (Claude, 9 Dec 2026): run 1 graded; runs 2a/2b trained; Gemini review folded in
+# KerasOps: package v1.13 (Claude, 9 Dec 2026): run 3 trained; base 9B graded; verified@8 verifier and sampler committed before any sample
 
 A small model that writes Keras backend-agnostic `_<op>()` fallbacks, graded by Keras's own tests.
 Pinned to keras@5c5480d (2026-12-07), keras-mlx@ccf75b0, keras-openvino@89acd6a.
