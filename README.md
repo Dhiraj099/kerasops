@@ -37,6 +37,28 @@ Pinned to keras@5c5480d (2026-12-07), keras-mlx@ccf75b0, keras-openvino@89acd6a.
 | 2a | Qwen/Qwen3.5-4B | v3 (1,818) | 40f3b0b4-8f63-4a84-95b4-469abb7f5c2d | state_v3_4b.json | training |
 | 2b | Qwen/Qwen3.5-9B | v3 (1,818) | 21dffc53-2890-4327-96ef-cdb83908e360 | state_v3_9b.json | training |
 
+## Results so far: base vs run 1 (graded 2026-12-09)
+Full table: `runs/results_table_r1.md` (JSON alongside). Grading: Keras's own tests on numpy, jax, mlx and openvino for the 53 Keras ops; 5 gates x 4 backends for the 128 held-out tasks. A task passes only if it passes everywhere.
+
+| Split | Tasks | base (Qwen3.5-4B) | r1 |
+|---|---:|---:|---:|
+| Held-out synthetic (selection metric) | 128 | 0/128 | **87/128 = 68.0%** |
+| Clean queue (headline, never used for selection) | 32 | 0/32 | 4/32 = 12.5% |
+| Recent-gold Keras ops | 17 | 1/17 | 3/17 = 17.6% |
+| All 53 Keras ops | 53 | 1/53 | 7/53 = 13.2% |
+
+- **Keras ops r1 passes:** `cdist`, `rgb_to_grayscale`, `rsqrt`, `sinc` (queue); `divide_no_nan`, `empty_like`, `fabs` (recent gold).
+- **Descriptive, not pre-registered:** the share of an op's Keras tests that pass on numpy, averaged over the 53 ops, rises from 8.0% to 56.7%. 14 ops pass at least 90% of their numpy tests but still fail somewhere (e.g. `hypot` 112/114, `ldexp` 68/69).
+- **Failure causes on Keras ops:**
+  - invented API paths: 16 -> 5
+  - forbidden imports: 13 -> 0
+  - cut off: 21 -> 0
+  - wrong logic: 2 -> 40 (r1 now writes complete, runnable code whose remaining errors are semantic)
+- **Held-out error analysis:** `runs/r1_heldout_error_analysis.md`.
+- **Repeat 4B base run:** a Kaggle run intended as the 9B baseline actually used the 4B model (MODEL left at 4B). Its files are `runs/*base4b_repeat*`. It reproduces the 4B baseline (held-out 0/128, same failure categories; 99/181 outputs byte-identical). The notebooks now assert that TAG and MODEL agree. A real 9B base run is pending.
+- **Grader speed-up:** `keras_test_grader.py grade --fail-fast` stops testing an op after its first failing backend (pass/fail unchanged; used for r1 ops after the first 16). `--resume` continues an interrupted grading run.
+- **Selection:** pending run 2a and run 2b (pre-registered: held-out pass@1, then win rate as tie-breaker).
+
 Base held-out baseline graded: 0/128 (89 crashes on invented API paths, 30 forbidden imports, 9 contract). Full base table: `runs/results_table_base.md`.
 
 ## v1.7
