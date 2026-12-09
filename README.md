@@ -36,7 +36,7 @@ Pinned to keras@5c5480d (2026-12-07), keras-mlx@ccf75b0, keras-openvino@89acd6a.
 | 1 | Qwen/Qwen3.5-4B | v2 (1,494) | da0f12cb-b9f5-4d6d-9d61-7b368e87760a | adaption_state.json | succeeded 2026-12-09 09:14 IST, 3/3 rounds, best win rate 0.6241 (target 0.7) |
 | 2a | Qwen/Qwen3.5-4B | v3 (1,818) | 40f3b0b4-8f63-4a84-95b4-469abb7f5c2d | state_v3_4b.json | succeeded 2026-12-09 09:57 IST, 3/3 rounds, best win rate 0.6791 (LoRA r32, 3 epochs, lr 1e-4) |
 | 2b | Qwen/Qwen3.5-9B | v3 (1,818) | 21dffc53-2890-4327-96ef-cdb83908e360 | state_v3_9b.json | succeeded 2026-12-09 10:05 IST, 3/3 rounds, best win rate 0.6383 (LoRA r16, 6 epochs, lr 1e-4) |
-| 3 | Qwen/Qwen3.5-4B | v4 (2,298) | ac601297-09c4-4d1e-a620-27028f0a2935 | state_v4_4b.json | succeeded 2026-12-09 23:20 IST, stopped after 2/3 rounds, best win rate 0.6602 (target 0.7; dataset 317c408e-efeb-47d2-aabd-4a69dadcbf59); final training run per addendum 2. Win rates are on each run's own split, so selection vs run 2a uses held-out v2 only |
+| 3 | Qwen/Qwen3.5-4B | v4 (2,298) | ac601297-09c4-4d1e-a620-27028f0a2935 | state_v4_4b.json | succeeded 2026-12-09 23:20 IST, stopped after 2/3 rounds, best win rate 0.6602 (LoRA r32, 3 epochs, lr 1.5e-4; target 0.7; dataset 317c408e-efeb-47d2-aabd-4a69dadcbf59); final training run per addendum 2. Win rates are on each run's own split, so selection vs run 2a uses held-out v2 only |
 
 ## Results: all runs (selected model: run 2a)
 Full tables: `runs/results_table_all_strict.md` (headline), `runs/results_table_all.md` (TF-free count), `RUN_COMPARISON.md`.
