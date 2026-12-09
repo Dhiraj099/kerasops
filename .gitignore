@@ -11,3 +11,4 @@ adaption_state*.json
 state_*.json
 .env
 .tools/
+grade_wt2/
