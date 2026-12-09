@@ -23,7 +23,7 @@ DATASET_FILES = [
     "data/gold_all.jsonl", "data/train_gold.jsonl", "data/gold_specs.json", "data/collected_ids.txt",
     "data/dataset_report_v2.json",
     "data/adaption_sft_v3.csv", "data/sft_full_v3.jsonl", "data/dataset_report_v3.json", "data/tasks_r1_all.jsonl",
-    "data/visualize_v2.csv",
+    "data/visualize_v2.csv", "data/visualize_v4.csv", "data/tasks_heldout_v2.jsonl",
 ]
 CODE_DIRS = ["scripts", "release"]
 NOTEBOOKS = ["kaggle_generate.ipynb", "kaggle_generate_r1.ipynb", "kaggle_generate_r2a.ipynb", "kaggle_generate_r2b.ipynb",
