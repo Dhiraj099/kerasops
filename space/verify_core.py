@@ -6,18 +6,21 @@ copied next to this file), so a verdict here matches `keras_test_grader.py grade
 
   1. extract the code from a model answer (last ```python block, <spec> stripped)
   2. Gate 1 contract lint (`run_gate1_lint`)
+  2b. native-passthrough check (`native_passthrough`, copied from scripts/op_verifier.py):
+     the fallback path must not call the native op it replaces
   3. splice the candidate `_<op>()` helper into keras/src/ops/<module>.py of a Keras
      checkout pinned to KERAS_COMMIT (fresh copy of the pristine file per run,
      restored afterwards, under a lock)
   4. run the op's own Keras tests (ids from data/collected_ids.txt) per backend with
      the backend-agnostic path forced on (force_agnostic_plugin), time-limited.
 
-PASS = Gate 1 passes AND every selected test passes on every backend.
+passed_strict = Gate 1 passes AND every selected test passes on every backend
+                (= `passed` of keras_test_grader.py grade).
+passed        = passed_strict AND the fallback does not call the native op (genuine).
+A strict pass that calls the native op is reported as "passes tests, not genuine".
 
 CLI:
   python verify_core.py verify --op hypot --file answer.md [--backends numpy,jax]
-  python verify_core.py make-examples --completions C.jsonl --results R.jsonl \
-      --out data/examples_r1.jsonl
 """
 from __future__ import annotations
 
@@ -62,7 +65,17 @@ TASKS_FILE = DATA_DIR / "tasks_eval_v2.jsonl"
 IDS_FILE = DATA_DIR / "collected_ids.txt"
 BASE_COMPLETIONS = [DATA_DIR / "completions_base.jsonl", DATA_DIR / "completions_base_new.jsonl"]
 BASE_RESULTS = [DATA_DIR / "results_base_v2.jsonl", DATA_DIR / "results_base_new.jsonl"]
-R1_EXAMPLES = [DATA_DIR / "examples_r1.jsonl", SPACE_DIR / "examples_r1.jsonl"]
+R3_COMPLETIONS = [DATA_DIR / "completions_r3.jsonl"]  # the 53 Keras-op rows of runs/completions_r3.jsonl
+R3_RESULTS = [DATA_DIR / "results_r3_ops_strict.jsonl"]
+PASSTHROUGH_AUDIT = DATA_DIR / "passthrough_audit.json"
+# Examples-tab sources: key -> (label, model name in passthrough_audit.json, completions, results)
+SOURCES = {
+    "base": ("Base Qwen3.5-4B", "Base 4B", BASE_COMPLETIONS, BASE_RESULTS),
+    "r3": ("Run 3 (selected adapter)", "Run 3", R3_COMPLETIONS, R3_RESULTS),
+}
+PASSTHROUGH_MSG = ("Fallback calls the native op it replaces ({calls}): this would pass Keras's tests on "
+                   "every backend that has the native op but implements nothing for a backend without "
+                   "it — not a genuine fallback.")
 
 
 def _scrub_secrets_from_env():
@@ -127,6 +140,47 @@ def infer_op_from_code(code):
         if "_use_backend_agnostic_ops" in ast.dump(n):
             return n.name[1:]
     return defs[-1].name[1:] if defs else None
+
+
+# ----------------------------------------------------------------- check 1b: native passthrough
+# Copied from scripts/op_verifier.py (keep in sync; stdlib only). Keras's tests force the
+# agnostic path on, but every test backend also has the native op, so a fallback that calls
+# `backend.ops.<module>.<op>(...)` itself passes them while implementing nothing.
+def _dotted(node):
+    parts = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if isinstance(node, ast.Name):
+        parts.append(node.id)
+    return ".".join(reversed(parts))
+
+
+def native_passthrough(code, op):
+    """Names of calls to the native op itself outside the `_use_backend_agnostic_ops` guard."""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return []
+    hits = []
+    for fn in ast.walk(tree):
+        if not (isinstance(fn, ast.FunctionDef) and fn.name == f"_{op}"):
+            continue
+        for stmt in fn.body:
+            nodes = [stmt]
+            if isinstance(stmt, ast.If) and "_use_backend_agnostic_ops" in ast.unparse(stmt.test):
+                nodes = list(stmt.orelse)  # the guarded native dispatch is the allowed use
+            for n in nodes:
+                for c in ast.walk(n):
+                    if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr == op:
+                        name = _dotted(c.func)
+                        if name.startswith("backend."):
+                            hits.append(name)
+    return hits
+
+
+def passthrough_message(calls):
+    return PASSTHROUGH_MSG.format(calls=", ".join(f"`{c}`" for c in calls))
 
 
 # ----------------------------------------------------------------- safety pre-check
@@ -316,17 +370,19 @@ def _finalize(res, t0):
 
 
 def verify_iter(answer, op=None, module=None, backends=BACKENDS, timeout=TEST_TIMEOUT,
-                run_tests_if_lint_fails=True):
+                run_tests_if_lint_fails=True, run_tests_if_passthrough=True):
     """Generator: yields the (growing) result dict after each stage; the last one is final.
 
     Mirrors keras_test_grader.cmd_grade: tests run even if Gate 1 fails (unless the
-    code does not parse / has no `_<op>`), and PASS needs Gate 1 AND all tests.
+    code does not parse / has no `_<op>`), and a strict pass needs Gate 1 AND all tests.
+    Check 1b (native passthrough) runs after Gate 1; a flagged helper is never a plain
+    PASS (`passed` False, category `native_passthrough` if it passes the tests).
     """
     t0 = time.time()
     answer = answer or ""
     res = {"op": None, "module": None, "keras_commit": KERAS_COMMIT, "backends_requested": list(backends),
-           "stage": "lint", "done": False, "passed": False, "category": None, "notes": [],
-           "backends": {}, "timing": {}}
+           "stage": "lint", "done": False, "passed": False, "passed_strict": False, "genuine": False,
+           "category": None, "notes": [], "backends": {}, "timing": {}}
     if not answer.strip():
         res.update(category="empty_input", stage="done")
         res["notes"].append("Paste a helper or a full model answer first.")
@@ -354,6 +410,8 @@ def verify_iter(answer, op=None, module=None, backends=BACKENDS, timeout=TEST_TI
     g1 = run_gate1_lint(code, op)
     res["gate1"] = {"passed": g1.passed, "category": g1.category, "details": g1.details}
     res["timing"]["gate1_s"] = round(time.time() - t, 3)
+    passthrough = sorted(set(native_passthrough(code, op)))
+    res["native_passthrough"] = passthrough
     unsafe = safety_check(code)
     if unsafe:
         res["safety"] = unsafe
@@ -381,6 +439,11 @@ def verify_iter(answer, op=None, module=None, backends=BACKENDS, timeout=TEST_TI
     if not g1.passed and not run_tests_if_lint_fails:
         res.update(category=g1.category, stage="done")
         res["notes"].append("Keras tests skipped because Gate 1 failed.")
+        yield _finalize(res, t0)
+        return
+    if passthrough and not run_tests_if_passthrough:
+        res.update(category="native_passthrough", stage="done")
+        res["notes"].append("Keras tests skipped because the fallback calls the native op (check 1b).")
         yield _finalize(res, t0)
         return
     if not sel:
@@ -434,25 +497,39 @@ def verify_iter(answer, op=None, module=None, backends=BACKENDS, timeout=TEST_TI
     ok_tests = bool(res["backends"]) and all(
         not s["failed"] and not s["run_error"] and s["passed"] > 0 for s in res["backends"].values())
     res["passed_tests"] = ok_tests
-    res["passed"] = ok_tests and g1.passed
+    res["passed_strict"] = ok_tests and g1.passed
+    res["genuine"] = res["passed_strict"] and not passthrough
+    res["passed"] = res["genuine"]
     if res["passed"]:
         res["category"] = "ok"
     elif not ok_tests:
         res["category"] = ("import_error" if any(s["run_error"] for s in res["backends"].values())
                            else "test_failure")
-    else:
+    elif not g1.passed:
         res["category"] = g1.category
+    else:
+        res["category"] = "native_passthrough"
     res["stage"] = "done"
     yield _finalize(res, t0)
 
 
 def verify(answer, op=None, module=None, backends=BACKENDS, timeout=TEST_TIMEOUT,
-           run_tests_if_lint_fails=True):
+           run_tests_if_lint_fails=True, run_tests_if_passthrough=True):
     """Blocking version of verify_iter; returns the final result dict."""
     res = None
-    for res in verify_iter(answer, op, module, backends, timeout, run_tests_if_lint_fails):
+    for res in verify_iter(answer, op, module, backends, timeout, run_tests_if_lint_fails,
+                           run_tests_if_passthrough):
         pass
     return res
+
+
+def verdict_label(res):
+    """'PASS', 'Passes tests, not genuine' or 'FAIL (<category>)' for a final result."""
+    if res.get("passed"):
+        return "PASS"
+    if res.get("passed_strict") and res.get("native_passthrough"):
+        return "Passes tests, not genuine"
+    return f"FAIL ({res.get('category')})"
 
 
 # ----------------------------------------------------------------- rendering (Markdown)
@@ -473,8 +550,10 @@ def render_report(res, max_failures=4):
     lines = []
     stage = res.get("stage", "")
     if res.get("done"):
-        verdict = "PASS" if res.get("passed") else f"FAIL ({res.get('category')})"
-        lines.append(f"## {verdict}")
+        lines.append(f"## {verdict_label(res)}")
+        if res.get("passed_strict") and res.get("native_passthrough"):
+            lines.append("Gate 1 and every selected Keras test pass, but check 1b flags the fallback: "
+                         "**not a genuine fallback** (category `native_passthrough`).")
     else:
         what = stage.split(":", 1)[1] + " tests" if stage.startswith("running:") else stage
         lines.append(f"## Running... ({what})")
@@ -492,6 +571,13 @@ def render_report(res, max_failures=4):
         lines += [f"- {d}" for d in g1["details"]]
         if res.get("has_spec") is not None:
             lines.append(f"- `<spec>` block: {'present' if res['has_spec'] else 'absent'}")
+    if res.get("native_passthrough") is not None:
+        calls = res["native_passthrough"]
+        lines.append(f"\n### Check 1b (native passthrough): {'FLAGGED' if calls else 'pass'}")
+        if calls:
+            lines.append(f"- **{passthrough_message(calls)}**")
+        else:
+            lines.append(f"- the fallback path does not call `backend.ops.*.{res['op']}` itself")
     if res.get("safety"):
         lines.append("\n### Not executed (Space safety filter)")
         lines += [f"- {p}" for p in res["safety"]]
@@ -521,16 +607,30 @@ def render_report(res, max_failures=4):
     return "\n".join(lines)
 
 
-def render_recorded_grade(rec):
-    """Markdown for a grade recorded by keras_test_grader.py (Examples tab)."""
+def render_recorded_grade(rec, passthrough=None):
+    """Markdown for a grade recorded by keras_test_grader.py (Examples tab).
+
+    `passthrough`: native-op calls in the fallback, from data/passthrough_audit.json
+    (None = not audited). A recorded pass with such calls is "passes tests, not genuine".
+    """
     if not rec:
         return "_No recorded grade for this answer._"
     ok = rec.get("passed")
-    lines = [f"### Recorded grade: {'PASS' if ok else 'FAIL'} (`{rec.get('category')}`)"]
+    if ok and passthrough:
+        head = "passes tests, **not genuine** (`native_passthrough`)"
+    elif ok:
+        head = "PASS" + (", genuine" if passthrough is not None else "")
+    else:
+        head = f"FAIL (`{rec.get('category')}`)"
+    lines = [f"### Recorded grade: {head}"]
     g1 = rec.get("gate1") or {}
     if g1:
         lines.append(f"- Gate 1: {'pass' if g1.get('passed') else 'FAIL `' + str(g1.get('category')) + '`'}"
                      + "".join(f"\n  - {d}" for d in g1.get("details", [])[:3]))
+    if passthrough is not None:
+        lines.append("- Check 1b (native passthrough): "
+                     + (f"FLAGGED. {passthrough_message(passthrough)}" if passthrough
+                        else "pass (the fallback does its own computation)"))
     if rec.get("error"):
         lines.append(f"- error: `{rec['error'][:200]}`")
     bks = rec.get("backends") or {}
@@ -538,6 +638,12 @@ def render_recorded_grade(rec):
         lines.append(f"- Keras tests ({rec.get('n_tests', '?')} ids), recorded on: "
                      + ", ".join(f"**{b}** {s['passed']}/{s['passed'] + s['failed']}"
                                  + (" (run error)" if s.get("run_error") else "") for b, s in bks.items()))
+        if rec.get("skipped_backends"):
+            lines.append("- not run (the grader stops an op at its first failing backend): "
+                         + ", ".join(rec["skipped_backends"]))
+        if "tf_reference_test_passed" in rec:
+            lines.append("- TF-referenced image test (strict grade, run with TensorFlow): "
+                         + ("pass" if rec["tf_reference_test_passed"] else "FAIL"))
         for b, s in bks.items():
             if s.get("failures"):
                 nid, msg = s["failures"][0]
@@ -547,78 +653,80 @@ def render_recorded_grade(rec):
 
 
 # ----------------------------------------------------------------- examples
-def _grade_fields(row):
-    if isinstance(row.get("grade"), dict):
-        return row["grade"]
-    keys = ("passed", "category", "gate1", "backends", "n_tests", "error", "splice_notes", "passed_tests")
-    g = {k: row[k] for k in keys if k in row}
-    return g or None
+def _load_audit():
+    """{audit model name: (passing_but_passthrough set, {task_id: [native calls]})}."""
+    if not PASSTHROUGH_AUDIT.exists():
+        return {}
+    audit = json.loads(PASSTHROUGH_AUDIT.read_text(encoding="utf-8"))
+    return {name: (set(m.get("passing_but_passthrough", [])), m.get("all_passthrough", {}))
+            for name, m in audit.items()}
 
 
 def load_examples():
-    """{source: {op: [example, ...]}}, source in {'base', 'r1'}."""
-    out = {"base": {}, "r1": {}}
-    grades = {(r["task_id"], str(r.get("sample_id", 0))): r for p in BASE_RESULTS for r in _read_jsonl(p)}
-    for p in BASE_COMPLETIONS:
-        for c in _read_jsonl(p):
-            t = TASKS_BY_ID.get(c["task_id"])
-            if not t:
-                continue
-            out["base"].setdefault(t["op"], []).append({
-                "task_id": c["task_id"], "sample_id": str(c.get("sample_id", 0)), "op": t["op"],
-                "raw_output": c["raw_output"], "model": c.get("model", "base"),
-                "grade": grades.get((c["task_id"], str(c.get("sample_id", 0))))})
-    for p in R1_EXAMPLES:
-        for c in _read_jsonl(p):
-            t = TASKS_BY_ID.get(c.get("task_id")) or TASKS_BY_OP.get(c.get("op", ""))
-            if not t or "raw_output" not in c:
-                continue
-            out["r1"].setdefault(t["op"], []).append({
-                "task_id": t["task_id"], "sample_id": str(c.get("sample_id", 0)), "op": t["op"],
-                "raw_output": c["raw_output"], "model": c.get("model", "trained (R1)"),
-                "grade": _grade_fields(c)})
-        if out["r1"]:
-            break
+    """{source: {op: [example, ...]}} for each key of SOURCES ('base', 'r3').
+
+    Each example carries the recorded grade, `passthrough` (native-op calls in the
+    fallback per data/passthrough_audit.json, None if that model is not in the audit)
+    and `genuine` (recorded pass and not in the audit's passing_but_passthrough).
+    """
+    audit = _load_audit()
+    out = {}
+    for key, (label, audit_name, comp_files, res_files) in SOURCES.items():
+        out[key] = {}
+        grades = {(r["task_id"], str(r.get("sample_id", 0))): r for p in res_files for r in _read_jsonl(p)}
+        flagged_pass, calls = audit.get(audit_name, (None, None))
+        for p in comp_files:
+            for c in _read_jsonl(p):
+                t = TASKS_BY_ID.get(c["task_id"])
+                if not t:
+                    continue
+                g = grades.get((c["task_id"], str(c.get("sample_id", 0))))
+                passed = bool((g or {}).get("passed"))
+                out[key].setdefault(t["op"], []).append({
+                    "task_id": c["task_id"], "sample_id": str(c.get("sample_id", 0)), "op": t["op"],
+                    "raw_output": c["raw_output"], "model": c.get("model", "?"), "source": label,
+                    "grade": g,
+                    "passthrough": None if calls is None else calls.get(c["task_id"], []),
+                    "genuine": None if flagged_pass is None else passed and c["task_id"] not in flagged_pass})
     return out
 
 
+def example_counts(examples, key):
+    """(strict passes, genuine passes, ops) over the first sample of each op."""
+    exs = [L[0] for L in examples.get(key, {}).values() if L]
+    strict = sum(bool((e.get("grade") or {}).get("passed")) for e in exs)
+    genuine = sum(bool(e.get("genuine")) for e in exs)
+    return strict, genuine, len(exs)
+
+
 def examples_table(examples):
-    """Rows for the overview table: op, module, split, base grade, R1 grade."""
+    """Rows for the overview table: op, module, split, then one grade cell per source."""
     def cell(ex_list):
         if not ex_list:
             return "—"
-        g = ex_list[0].get("grade") or {}
+        e = ex_list[0]
+        g = e.get("grade") or {}
         if not g:
             return "ungraded"
         bks = g.get("backends") or {}
         tests = " ".join(f"{b}:{s['passed']}/{s['passed'] + s['failed']}" for b, s in bks.items()
                          if b in ("numpy", "jax"))
-        return f"{'PASS' if g.get('passed') else 'fail'} · {g.get('category')}" + (f" · {tests}" if tests else "")
-    return [[t["op"], t["module"], t.get("split", ""), cell(examples["base"].get(t["op"])),
-             cell(examples["r1"].get(t["op"]))] for t in TASKS]
+        if g.get("passed"):
+            if e.get("genuine") is False:
+                return "pass tests · NOT genuine (calls native op)"
+            return "PASS" + (" · genuine" if e.get("genuine") else "")
+        return f"fail · {g.get('category')}" + (f" · {tests}" if tests else "")
+    return [[t["op"], t["module"], t.get("split", "")]
+            + [cell(examples.get(k, {}).get(t["op"])) for k in SOURCES] for t in TASKS]
 
 
 # ----------------------------------------------------------------- CLI
 def _cmd_verify(a):
     answer = Path(a.file).read_text(encoding="utf-8") if a.file else sys.stdin.read()
-    res = verify(answer, a.op, a.module, a.backends.split(","), a.timeout)
+    res = verify(answer, a.op, a.module, a.backends.split(","), a.timeout,
+                 run_tests_if_passthrough=not a.skip_tests_if_passthrough)
     print(render_report(res))
     return 0 if res["passed"] else 1
-
-
-def _cmd_make_examples(a):
-    """Merge grader completions + results into examples_r1.jsonl for the Examples tab."""
-    grades = {(r["task_id"], str(r.get("sample_id", 0))): r for r in _read_jsonl(a.results)}
-    n = 0
-    with open(a.out, "w", encoding="utf-8") as fh:
-        for c in _read_jsonl(a.completions):
-            g = grades.get((c["task_id"], str(c.get("sample_id", 0))))
-            row = {"task_id": c["task_id"], "sample_id": c.get("sample_id", 0),
-                   "model": c.get("model", "trained"), "raw_output": c["raw_output"], "grade": g}
-            fh.write(json.dumps(row) + "\n")
-            n += 1
-    print(f"wrote {n} examples to {a.out}")
-    return 0
 
 
 def main():
@@ -630,12 +738,10 @@ def main():
     v.add_argument("--file", default=None, help="answer file (default: stdin)")
     v.add_argument("--backends", default=",".join(BACKENDS))
     v.add_argument("--timeout", type=int, default=TEST_TIMEOUT)
-    m = sub.add_parser("make-examples")
-    m.add_argument("--completions", required=True)
-    m.add_argument("--results", required=True)
-    m.add_argument("--out", default=str(DATA_DIR / "examples_r1.jsonl"))
+    v.add_argument("--skip-tests-if-passthrough", action="store_true",
+                   help="do not run Keras's tests when check 1b flags a native passthrough")
     a = p.parse_args()
-    return {"verify": _cmd_verify, "make-examples": _cmd_make_examples}[a.cmd](a)
+    return {"verify": _cmd_verify}[a.cmd](a)
 
 
 if __name__ == "__main__":

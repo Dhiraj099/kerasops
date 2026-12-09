@@ -17,15 +17,53 @@ and the Space checks it the way the KerasOps evaluation does:
 
 1. **Gate 1 (contract lint):** private `_<op>` helper, the `config._use_backend_agnostic_ops()` dispatch guard,
    only `backend.ops.*` calls, no imports, no public `keras.ops`, no data-dependent shapes.
+
+   **1b. Native-passthrough check:** the fallback path must not call the native op it replaces
+   (`backend.ops.numpy.<op>` outside the guard). Such a helper passes Keras's tests on every backend that has
+   the native op but implements nothing for a backend without it, so it is not a genuine fallback. The tests
+   still run if you keep the option ticked, but the verdict is at best **passes tests, not genuine**, never PASS.
 2. **Keras's own tests** for that op, on the numpy and jax backends (CPU), with the backend-agnostic path
    forced on, after splicing the helper into a checkout of Keras pinned at
    `5c5480d819bbc0d9c300b1593c6e22b9f9b3337e`.
 
+**PASS** = Gate 1 + all selected tests on every backend + check 1b (genuine). Gate 1 + tests alone is the
+*strict* count used in the project's tables.
+
 The full evaluation also runs mlx and openvino; this Space uses numpy and jax to stay fast on CPU
 (about 10-20 s per check). Pasted code that tries to import modules or reach the system is blocked before it runs.
 
-**Examples tab:** the base model's answers for the 53 eval ops with their recorded grades
-(and, once added, the trained model's answers).
+**Examples tab:** greedy answers for the 53 eval Keras ops from two sources, **Base Qwen3.5-4B** (untrained) and
+**Run 3 (selected adapter)**, each with its recorded grade (strict for run 3) and a *genuine* flag from the
+project's passthrough audit.
+
+## Results (selected model: run 3)
+
+Run 3 (4B, data v4) was selected by the pre-registered protocol on held-out v2 only, before any of its
+Keras-op results were graded (`SELECTION_RESULT_2.md`). Keras-op cells are strict / genuine.
+
+| Split | Base Qwen3.5-4B | **Run 3 (selected adapter)** |
+|---|---:|---:|
+| Held-out v2 (103, selection metric) | 8 | **91 = 88.3%** |
+| Clean queue (32, headline) | 0 / 0 | **5 / 5 = 15.6%** |
+| All queue (36) | 0 / 0 | 6 / 5 |
+| Recent gold (17) | 1 / 1 | 4 / 3 |
+| All 53 Keras ops | 1 / 1 | **10 / 8 = 18.9% / 15.1%** |
+
+Run 3's two non-genuine passes are `gcd` and `arctanh` (the fallback calls the native op). On the Keras ops,
+run 3 scores below runs 2a and 2b (12 strict each); reported, not acted on, because selection uses held-out v2.
+
+## Data (`data/`)
+
+- `tasks_eval_v2.jsonl`, `collected_ids.txt`: the 53 eval tasks and Keras's test ids at the pinned commit.
+- `completions_base*.jsonl`, `results_base_*.jsonl`: base-model answers and grades.
+- `completions_r3.jsonl`: the 53 Keras-op rows of `runs/completions_r3.jsonl`;
+  `results_r3_ops_strict.jsonl`: their strict grades (grader stops an op at its first failing backend).
+- `passthrough_audit.json`: the project's check-1b audit (`scripts/passthrough_audit.py`), used for the
+  *genuine* flags.
+
+`op_gate_checks.py`, `keras_test_grader.py` and `force_agnostic_plugin.py` are unmodified copies of the
+project's `scripts/` files; `native_passthrough` in `verify_core.py` is copied from `scripts/op_verifier.py`.
+Self-test: `python selftest.py` (no gradio needed).
 
 Part of KerasOps, built for the Adaption "Adaptive Intelligence Challenge". Links to the model, dataset and code
 repositories are on the About tab.

@@ -305,11 +305,13 @@ def verify_op_callable(
                     grads = grad_fn(*ins)
                     nat_grads = nat_grad_fn(*ins) if nat_grad_fn is not None else [None] * arity
                     for idx, (g, ng) in enumerate(zip(grads, nat_grads)):
-                        bad = np.isnan(np.asarray(g))
                         if ng is not None:
-                            bad &= np.isfinite(np.asarray(ng))
+                            # with a reference: any non-finite (NaN or inf) gradient where the reference's is finite
+                            bad = ~np.isfinite(np.asarray(g)) & np.isfinite(np.asarray(ng))
+                        else:
+                            bad = np.isnan(np.asarray(g))
                         if np.any(bad):
-                            g3_err.append(f"[jax] NaN grad at {label} (arg {idx}) — missing double-where guard.")
+                            g3_err.append(f"[jax] non-finite grad at {label} (arg {idx}) where the reference is finite or no reference given — missing double-where guard.")
             except Exception as exc:
                 g3_err.append(f"[jax] Autodiff failed: {exc}")
             gates.append(GateResult("gate3_autodiff", len(g3_err) == 0, "ok" if not g3_err else "autodiff_nan_or_error", g3_err or ["[jax] Autodiff passed."]))

@@ -220,7 +220,15 @@ def cmd_grade(a):
     tasks = {t["task_id"]: t for t in map(json.loads, open(a.tasks))}
     comps = [json.loads(l) for l in open(a.completions)]
     backends = a.backends.split(",")
-    out = open(a.out, "w")
+    done = set()
+    if getattr(a, "resume", False) and Path(a.out).exists():
+        done = {(r["task_id"], r.get("sample_id", 0)) for r in map(json.loads, open(a.out))}
+        print(f"resume: {len(done)} already graded in {a.out}")
+    out = open(a.out, "a" if done else "w")
+    skipped = [c["task_id"] for c in comps if c["task_id"] not in tasks]
+    if skipped:
+        print(f"skipping {len(skipped)} completions not in {a.tasks} (e.g. held-out tasks; grade those with heldout_eval.py)")
+    comps = [c for c in comps if c["task_id"] in tasks and (c["task_id"], c.get("sample_id", 0)) not in done]
     for c in comps:
         t = tasks[c["task_id"]]
         op, module = t["op"], t["module"]
@@ -249,6 +257,11 @@ def cmd_grade(a):
             mod_path.write_text(new_src)
             for b in backends:
                 rec["backends"][b] = summarize(run_pytest(a.repo, sel, b, timeout=a.timeout))
+                st = rec["backends"][b]
+                if getattr(a, "fail_fast", False) and (st["failed"] or st["run_error"] or not st["passed"]):
+                    # The op already cannot pass (a pass needs every backend); skip the rest.
+                    rec["skipped_backends"] = backends[backends.index(b) + 1:]
+                    break
         finally:
             mod_path.write_text(orig)
         ok_tests = all(not s["failed"] and not s["run_error"] and s["passed"] > 0
@@ -288,6 +301,10 @@ def main():
     g.add_argument("--tasks", required=True); g.add_argument("--completions", required=True)
     g.add_argument("--backends", default="numpy,jax,mlx,openvino")
     g.add_argument("--out", required=True); g.add_argument("--timeout", type=int, default=900)
+    g.add_argument("--resume", action="store_true", help="keep results already in --out and grade the rest")
+    g.add_argument("--fail-fast", action="store_true",
+                   help="stop testing an op after its first failing backend (pass/fail unchanged; "
+                        "per-backend detail only for the backends run)")
     a = p.parse_args()
     {"sweep": cmd_sweep, "grade": cmd_grade}[a.cmd](a)
 

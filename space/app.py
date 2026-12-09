@@ -13,10 +13,9 @@ import verify_core as vc
 vc.ensure_keras_background()  # clone Keras @ pinned commit while the UI starts
 
 EXAMPLES = vc.load_examples()
-BASE_MODEL = next((e["model"] for L in EXAMPLES["base"].values() for e in L), "base model")
-R1_MODEL = next((e["model"] for L in EXAMPLES["r1"].values() for e in L), None)
-SRC_BASE = f"Base model ({BASE_MODEL}, untrained)"
-SRC_R1 = f"Trained model ({R1_MODEL})" if R1_MODEL else "Trained model (R1): not uploaded yet"
+SRC_LABELS = {key: src[0] for key, src in vc.SOURCES.items()}  # "Base Qwen3.5-4B", "Run 3 (selected adapter)"
+SRC_KEYS = {label: key for key, label in SRC_LABELS.items()}
+SRC_BASE, SRC_R3 = SRC_LABELS["base"], SRC_LABELS["r3"]
 DEFAULT_OP = "hypot" if "hypot" in vc.TASKS_BY_OP else vc.TASKS[0]["op"]
 
 MODEL_REPO_URL = os.environ.get("KOPS_MODEL_URL", "https://huggingface.co/<user>/<model-repo>")  # set as a Space variable
@@ -73,7 +72,8 @@ def load_reference(op):
     return t["reference_completion_code"]
 
 
-def run_verify(op, custom_op, custom_module, answer, backends, run_if_lint_fails):
+def run_verify(op, custom_op, custom_module, answer, backends, run_if_lint_fails,
+               run_if_passthrough):
     if not backends:
         yield "Select at least one backend.", None
         return
@@ -85,7 +85,7 @@ def run_verify(op, custom_op, custom_module, answer, backends, run_if_lint_fails
     try:
         res = None
         for res in vc.verify_iter(answer, op_arg, module, order, vc.TEST_TIMEOUT,
-                                  bool(run_if_lint_fails)):
+                                  bool(run_if_lint_fails), bool(run_if_passthrough)):
             yield vc.render_report(res), res
     except Exception as e:  # noqa: BLE001
         yield (f"## Internal error\n```text\n{type(e).__name__}: {e}\n"
@@ -94,7 +94,7 @@ def run_verify(op, custom_op, custom_module, answer, backends, run_if_lint_fails
 
 # ------------------------------------------------------------------ examples tab
 def _ex_list(op, src):
-    return EXAMPLES["r1" if src == SRC_R1 else "base"].get(op, [])
+    return EXAMPLES.get(SRC_KEYS.get(src, "base"), {}).get(op, [])
 
 
 def _sample_choices(op, src):
@@ -104,12 +104,10 @@ def _sample_choices(op, src):
 def show_example(op, src, idx):
     exs = _ex_list(op, src)
     if not exs:
-        msg = ("_No trained-model answers yet. Add `data/examples_r1.jsonl` to the Space "
-               "(see README) and restart it._" if src == SRC_R1 else "_No example for this op._")
-        return "", msg
+        return "", "_No example for this op._"
     e = exs[int(idx or 0) if int(idx or 0) < len(exs) else 0]
-    head = f"**{e['model']}** · task `{e['task_id']}` · sample {e['sample_id']}\n\n"
-    return e["raw_output"], head + vc.render_recorded_grade(e.get("grade"))
+    head = f"**{e['source']}** · task `{e['task_id']}` · sample {e['sample_id']}\n\n"
+    return e["raw_output"], head + vc.render_recorded_grade(e.get("grade"), e.get("passthrough"))
 
 
 def on_example_select(op, src):
@@ -125,9 +123,12 @@ def load_into_verifier(op, raw):
     return gr.Tabs(selected="verify"), op, raw
 
 
-def _pass_count(src_key):
-    exs = [L[0] for L in EXAMPLES[src_key].values() if L]
-    return sum(bool((e.get("grade") or {}).get("passed")) for e in exs), len(exs)
+def _counts_md(src_key):
+    strict, genuine, n = vc.example_counts(EXAMPLES, src_key)
+    return f"{strict}/{n} strict, {genuine}/{n} genuine"
+
+
+_C_BASE, _C_R3 = _counts_md("base"), _counts_md("r3")
 
 
 ABOUT_MD = f"""
@@ -159,12 +160,20 @@ supply the rest, with the same dtype rules, gradients and JIT behavior as the na
 
 ## The project
 
-We fine-tune a small model to write these helpers in the house style (`<spec>` plan +
-one `_<op>()` helper). This Space grades a helper exactly like our offline evaluation:
+We fine-tune a small model (a LoRA adapter on Qwen3.5-4B) to write these helpers in the
+house style (`<spec>` plan + one `_<op>()` helper). This Space grades a helper like our
+offline evaluation:
 
 1. **Gate 1, contract lint** (`op_gate_checks.run_gate1_lint`): defines `_<op>`, has the
    `config._use_backend_agnostic_ops()` guard, no numpy/jax/torch/tf/mlx/openvino imports,
    no public `keras.ops`, no raw `.shape` for dynamic sizes, no data-dependent-shape ops.
+
+   **1b. Native-passthrough check** (`native_passthrough`, from `op_verifier.py`): the
+   fallback path must not call the native op it replaces (`backend.ops.numpy.<op>`
+   outside the guard). Such a helper passes Keras's tests on every backend that has the
+   native op but implements nothing for a backend without it, so it is **not a genuine
+   fallback**. The tests still run (untick the option to skip them), but the verdict is
+   at best *passes tests, not genuine*, never PASS.
 2. **Splice** (`keras_test_grader.splice`): the helper replaces/creates `_<op>` in
    `keras/src/ops/<module>.py` of Keras at commit `{vc.KERAS_COMMIT[:9]}`, and the public
    op and its `Operation` class are routed through it. Each run uses a fresh copy of the
@@ -174,12 +183,34 @@ one `_<op>()` helper). This Space grades a helper exactly like our offline evalu
    `force_agnostic_plugin`, which pins the agnostic flag on, so even tests that reset it
    exercise the fallback. Each backend run is limited to {vc.TEST_TIMEOUT} s.
 
-**PASS** = Gate 1 passes **and** every selected test passes on every backend. The Space
-runs **numpy** and **jax** on CPU; the recorded grades in *Examples* also used MLX and
-OpenVINO.
+**PASS** = Gate 1 passes, every selected test passes on every backend, **and** check 1b
+finds no native passthrough (*genuine*). Gate 1 + tests alone is the *strict* count. The
+Space runs **numpy** and **jax** on CPU; the recorded grades in *Examples* also used MLX
+and OpenVINO, plus (strict, run 3) the 3 image tests that use `tf.image` as reference.
 
-Recorded base-model result ({BASE_MODEL}, greedy): **{_pass_count('base')[0]}/{_pass_count('base')[1]}**
-ops pass.
+## Results (selected model: run 3)
+
+Run 3 (4B, data v4) was selected by the pre-registered protocol on held-out v2 only, before
+any of its Keras-op results were graded (`SELECTION_RESULT_2.md`). Keras-op cells are
+strict / genuine.
+
+| Split | Base Qwen3.5-4B | **Run 3 (selected adapter)** |
+|---|---:|---:|
+| Held-out v2 (103, selection metric) | 8 | **91 = 88.3%** |
+| Clean queue (32, headline) | 0 / 0 | **5 / 5 = 15.6%** |
+| All queue (36) | 0 / 0 | 6 / 5 |
+| Recent gold (17) | 1 / 1 | 4 / 3 |
+| All 53 Keras ops | 1 / 1 | **10 / 8 = 18.9% / 15.1%** |
+
+Queue = Keras ops not merged at the pinned commit; the clean queue leaves out 4 ops whose
+core formula appears in the training data. Recent gold = ops merged upstream recently.
+
+Run 3's two non-genuine passes are `gcd` and `arctanh` (both call the native op). On the
+Keras ops, run 3 scores below two other trained runs (runs 2a and 2b: 12 strict); this is
+reported, not acted on, because the selection rule uses held-out v2 only.
+
+Recorded in the *Examples* tab (greedy, 53 ops): Base Qwen3.5-4B **{_C_BASE}**;
+Run 3 (selected adapter) **{_C_R3}**.
 
 ## Links
 
@@ -195,8 +226,9 @@ Keras is Apache-2.0 (c) the Keras team; its source is cloned at runtime from
 # ------------------------------------------------------------------ UI
 with gr.Blocks(title="KerasOps Verifier") as demo:
     gr.Markdown("# KerasOps Verifier\nCheck a Keras 3 **backend-agnostic op fallback** "
-                "(`_<op>()` helper) against the contract lint and Keras's own test suite, "
-                "with the agnostic path forced on.")
+                "(`_<op>()` helper) against the contract lint, the native-passthrough check "
+                "(the fallback must not just call the op it replaces) and Keras's own test "
+                "suite, with the agnostic path forced on.")
     status = gr.Markdown(status_md())
     timer = gr.Timer(3)
 
@@ -227,6 +259,9 @@ with gr.Blocks(title="KerasOps Verifier") as demo:
                         run_if_lint_fails = gr.Checkbox(
                             value=True, label="Run Keras tests even if Gate 1 fails",
                             info="the offline grader does; the verdict still needs Gate 1")
+                        run_if_passthrough = gr.Checkbox(
+                            value=True, label="Run Keras tests even if the fallback calls the native op",
+                            info="check 1b; a flagged helper is at best 'passes tests, not genuine'")
                     with gr.Accordion("Task prompt given to the model", open=False):
                         prompt_box = gr.Markdown(vc.TASKS_BY_OP[DEFAULT_OP]["prompt"])
                 with gr.Column(scale=4):
@@ -237,16 +272,21 @@ with gr.Blocks(title="KerasOps Verifier") as demo:
 
         # ---------------- Tab 2
         with gr.Tab("Examples", id="examples"):
-            gr.Markdown("Answers produced offline (no inference runs here) with the grade recorded "
-                        "by `keras_test_grader.py` (numpy, jax, mlx, openvino). "
+            gr.Markdown(f"Greedy answers for the 53 eval Keras ops, produced offline (no inference "
+                        f"runs here), from two sources: **{SRC_BASE}** (untrained) and **{SRC_R3}** "
+                        "(the released LoRA adapter, selected per `SELECTION_RESULT_2.md`). Each has "
+                        "the grade recorded by `keras_test_grader.py` (numpy, jax, mlx, openvino; "
+                        "run 3 is the strict grade, which adds the `tf.image`-referenced image tests) "
+                        "and the check-1b result from the project's passthrough audit: **genuine** = "
+                        "passes and the fallback does its own computation. "
                         "**Load into verifier** re-runs one live on numpy + jax.")
             with gr.Row():
                 ex_op = gr.Dropdown(choices=vc.op_choices(include_custom=False), value=DEFAULT_OP,
                                     label="Op", scale=3)
-                ex_src = gr.Radio(choices=[SRC_BASE, SRC_R1], value=SRC_BASE, label="Source", scale=3)
-                ex_sample = gr.Dropdown(choices=_sample_choices(DEFAULT_OP, SRC_BASE), value=0,
+                ex_src = gr.Radio(choices=[SRC_BASE, SRC_R3], value=SRC_R3, label="Source", scale=3)
+                ex_sample = gr.Dropdown(choices=_sample_choices(DEFAULT_OP, SRC_R3), value=0,
                                         label="Sample", visible=False, scale=1)
-            _raw0, _grade0 = show_example(DEFAULT_OP, SRC_BASE, 0)
+            _raw0, _grade0 = show_example(DEFAULT_OP, SRC_R3, 0)
             with gr.Row():
                 with gr.Column(scale=3):
                     ex_answer = gr.Code(value=_raw0, language="markdown", interactive=False,
@@ -254,9 +294,10 @@ with gr.Blocks(title="KerasOps Verifier") as demo:
                     load_btn = gr.Button("Load into verifier", variant="primary")
                 with gr.Column(scale=2):
                     ex_grade = gr.Markdown(_grade0)
-            with gr.Accordion("All ops: recorded grades", open=False):
+            with gr.Accordion(f"All ops: recorded grades ({SRC_BASE}: {_C_BASE}; "
+                              f"{SRC_R3}: {_C_R3})", open=False):
                 gr.Dataframe(value=vc.examples_table(EXAMPLES),
-                             headers=["op", "module", "split", "base model", "trained (R1)"],
+                             headers=["op", "module", "split", SRC_BASE, SRC_R3],
                              interactive=False, wrap=True)
 
         # ---------------- Tab 3
@@ -270,7 +311,8 @@ with gr.Blocks(title="KerasOps Verifier") as demo:
     ref_btn.click(load_reference, inputs=op_dd, outputs=answer)
     clear_btn.click(lambda: ("", "", None), outputs=[answer, report, raw_json])
     verify_btn.click(run_verify,
-                     inputs=[op_dd, custom_op, custom_module, answer, backends, run_if_lint_fails],
+                     inputs=[op_dd, custom_op, custom_module, answer, backends, run_if_lint_fails,
+                             run_if_passthrough],
                      outputs=[report, raw_json], concurrency_limit=1, concurrency_id="verify"
                      ).then(status_md, outputs=status)
     ex_op.change(on_example_select, inputs=[ex_op, ex_src], outputs=[ex_sample, ex_answer, ex_grade])

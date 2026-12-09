@@ -9,7 +9,12 @@ Cases:
   (c) house-style `_sinc` (not merged at the pin)       -> PASS on numpy + jax
   (d) `_sinc` without the dispatch guard                 -> Gate 1 FAIL (missing_guard)
   (e) helper that imports os                             -> blocked, never executed
+  (f) run 2a's `cross` answer (fallback calls backend.ops.numpy.cross)
+                                                         -> passes tests, NOT genuine (native_passthrough)
+  (g) same, with "run tests if passthrough" off          -> flagged, tests skipped
+  (h) run 3's `sinc` answer (data/completions_r3.jsonl)   -> PASS, genuine
 """
+import json
 import sys
 import time
 
@@ -71,13 +76,88 @@ UNSAFE = '''def _sinc(x):
     return x
 '''
 
+# Run 2a's greedy answer for queue:cross, verbatim from runs/completions_r2a.jsonl (not shipped
+# with the Space). It passed Keras's tests on all 4 backends but its fallback calls the native op.
+R2A_CROSS = """<spec>
+- Dispatch: delegates to `backend.ops.numpy.cross` unless the backend-agnostic path is enabled.
+- Dtype: `dtypes.result_type(x1, x2)` when `axis` is None; otherwise preserved.
+- Shapes: moves `axisa` and `axisb` to -1, pads 2D vectors to 3D with a zero z-component, computes `cross(x1, x2)`, and moves the result axis to `axisc` when both inputs are 2D.
+</spec>
+
+```python
+def _cross(x1, x2, axisa=-1, axisb=-1, axisc=-1, axis=None):
+    if not config._use_backend_agnostic_ops() and hasattr(
+        backend.ops.numpy, "cross"
+    ):
+        return backend.ops.numpy.cross(x1, x2, axisa=axisa, axisb=axisb, axisc=axisc, axis=axis)
+    x1 = backend.ops.convert_to_tensor(x1)
+    x2 = backend.ops.convert_to_tensor(x2)
+    dtype = dtypes.result_type(x1.dtype, x2.dtype) if axis is None else x1.dtype
+    x1 = backend.ops.cast(x1, dtype)
+    x2 = backend.ops.cast(x2, dtype)
+    if axis is not None:
+        axisa = axis
+        axisb = axis
+        axisc = axis
+    x1 = backend.ops.numpy.moveaxis(x1, axisa, -1)
+    x2 = backend.ops.numpy.moveaxis(x2, axisb, -1)
+    x1_dim = backend.ops.shape(x1)[-1]
+    x2_dim = backend.ops.shape(x2)[-1]
+    if x1_dim not in (2, 3) or x2_dim not in (2, 3):
+        raise ValueError(
+            "Both input arrays must be (arrays of) 2 or 3-dimensional "
+            f"vectors, but they are {x1_dim} and {x2_dim} dimensional "
+            "instead."
+        )
+
+    def _pad_2d_vector_to_3d(x):
+        if backend.ops.shape(x)[-1] == 2:
+            return backend.ops.numpy.pad(
+                x, [(0, 0)] * (len(x.shape) - 1) + [(0, 1)]
+            )
+        return x
+
+    x1 = _pad_2d_vector_to_3d(x1)
+    x2 = _pad_2d_vector_to_3d(x2)
+
+    c = backend.ops.numpy.cross(x1, x2)
+
+    if x1_dim == 2 and x2_dim == 2:
+        return c[..., 2]
+    return backend.ops.numpy.moveaxis(c, -1, axisc)
+```
+"""
+
+
+def _r2a_cross_matches_repo():
+    """If the project repo is next to the Space, check R2A_CROSS against runs/completions_r2a.jsonl."""
+    f = vc.SPACE_DIR.parent / "runs" / "completions_r2a.jsonl"
+    if not f.exists():
+        return None
+    rows = [json.loads(line) for line in f.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return any(c["task_id"] == "queue:cross" and c["raw_output"] == R2A_CROSS for c in rows)
+
+
+def _r3_answer(task_id):
+    rows = vc._read_jsonl(vc.DATA_DIR / "completions_r3.jsonl")
+    return next(c["raw_output"] for c in rows if c["task_id"] == task_id)
+
+
+R3_SINC = _r3_answer("queue:sinc")
+
 CASES = [
-    # name, answer, op, expect_passed, expect_category, expect_gate1_passed
-    ("a merged _hypot", HYPOT_REF, "hypot", True, "ok", True),
-    ("b broken _hypot", HYPOT_BROKEN, "hypot", False, "test_failure", True),
-    ("c house-style _sinc", SINC_GOOD, "sinc", True, "ok", True),
-    ("d _sinc without guard", SINC_NO_GUARD, "sinc", False, "missing_guard", False),
-    ("e unsafe helper", UNSAFE, "sinc", False, "blocked_unsafe_code", True),
+    # name, answer, op, expect_passed, expect_category, expect_gate1_passed,
+    # expect_passed_strict, expect_native_passthrough, verify kwargs
+    ("a merged _hypot", HYPOT_REF, "hypot", True, "ok", True, True, [], {}),
+    ("b broken _hypot", HYPOT_BROKEN, "hypot", False, "test_failure", True, False, [], {}),
+    ("c house-style _sinc", SINC_GOOD, "sinc", True, "ok", True, True, [], {}),
+    ("d _sinc without guard", SINC_NO_GUARD, "sinc", False, "missing_guard", False, False, [], {}),
+    ("e unsafe helper", UNSAFE, "sinc", False, "blocked_unsafe_code", True, False, [], {}),
+    ("f run 2a _cross", R2A_CROSS, "cross", False, "native_passthrough", True, True,
+     ["backend.ops.numpy.cross"], {}),
+    ("g run 2a _cross, no tests", R2A_CROSS, "cross", False, "native_passthrough", True, False,
+     ["backend.ops.numpy.cross"], {"run_tests_if_passthrough": False}),
+    ("h run 3 _sinc", R3_SINC, "sinc", True, "ok", True, True, [], {}),
 ]
 
 
@@ -87,16 +167,31 @@ def main():
     print(f"setup: {vc.setup_status()['message']} dir={vc.KERAS_DIR} ({time.time() - t:.1f}s)\n")
     ok_all = True
     rows = []
-    for name, answer, op, exp_pass, exp_cat, exp_g1 in CASES:
-        res = vc.verify(answer, op)
+    same = _r2a_cross_matches_repo()
+    rows.append(f"[{'BAD' if same is False else 'OK '}] R2A_CROSS vs runs/completions_r2a.jsonl: "
+                + {True: "identical", False: "DIFFERENT", None: "repo file not present, skipped"}[same])
+    ok_all &= same is not False
+    print(rows[-1])
+    for name, answer, op, exp_pass, exp_cat, exp_g1, exp_strict, exp_pt, kw in CASES:
+        res = vc.verify(answer, op, **kw)
         g1 = res.get("gate1", {}).get("passed")
-        ok = res["passed"] == exp_pass and res["category"] == exp_cat and g1 == exp_g1
-        if exp_pass:  # must have actually run tests on both backends
+        ok = (res["passed"] == exp_pass and res["category"] == exp_cat and g1 == exp_g1
+              and res["passed_strict"] == exp_strict and res["genuine"] == exp_pass
+              and res.get("native_passthrough", []) == exp_pt)
+        if exp_strict:  # must have actually run tests on both backends
             ok = ok and all(res["backends"].get(b, {}).get("passed", 0) > 0 for b in vc.BACKENDS)
+        if exp_pt:  # the report must say clearly why it is not a genuine fallback
+            report = vc.render_report(res)
+            ok = ok and vc.passthrough_message(exp_pt) in report and not report.startswith("## PASS")
+            if exp_strict:
+                ok = ok and report.startswith("## Passes tests, not genuine")
+            else:
+                ok = ok and not res["backends"]
         ok_all &= ok
         bk = " ".join(f"{b}={s['passed']}/{s['passed'] + s['failed']}({s['seconds']}s)"
                       for b, s in res["backends"].items())
-        rows.append(f"[{'OK ' if ok else 'BAD'}] {name:24s} -> passed={res['passed']!s:5s} "
+        rows.append(f"[{'OK ' if ok else 'BAD'}] {name:26s} -> {vc.verdict_label(res):26s} "
+                    f"passed={res['passed']!s:5s} strict={res['passed_strict']!s:5s} "
                     f"cat={res['category']:20s} gate1={g1} {bk} total={res['timing']['total_s']}s")
         print(rows[-1])
         if not ok or "-v" in sys.argv:
