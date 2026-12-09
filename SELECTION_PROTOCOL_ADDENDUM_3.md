@@ -65,3 +65,22 @@ any run 3 Keras-op result was read. The go/no-go decision below is applied mecha
     % modified completions verified, % fallback.
 - **`verified@8` is not run on `run 3-AD`**; Addendum 2 §5 scopes it to the selected model and base 4B.
 - **Every result is reported, whatever it shows.**
+
+## 5. Pilot result and decision (recorded 2026-12-10, after the pilot; nothing above was changed)
+- **Pilot (300 rows of dataset `831aaf21…`, output dataset `f9be6990…`), checked by `scripts/verify_adapted.py`**
+  (`runs/adaptive_pilot_check.jsonl`, `.summary.json`; committed before this decision):
+  - **Code:** rewritten in 288/300 rows. 107 of the 281 rewrites that have a catalog reference pass Gate 1 +
+    Gates 2-5 on all 4 backends (38%). 174 are rejected, 148 of them for calling non-existent `backend.ops.*`
+    paths. 7 changed gold rows have no reference.
+  - **Checks 1 or 3 (prompt integrity / completion format):** 120/300 rows fail (40%). A lenient sensitivity
+    check, computed after the strict result, gives 30/300. It is reported only; it is not the registered instrument.
+  - **Adaption's quality evaluation of the adapted rows:**
+    - summary grade D (5.0) → A (9.7);
+    - detailed breakdown B (8.9) → A;
+    - completion quality 7.93 → 9.48.
+- **Decision, applying §3 mechanically:**
+  - Code verification of 38% is below 70%, so completions would be locked to the original code.
+  - Checks 1/3 fail at 40%, above 30%, so the result is **stop at study-only: `run 3-AD` is not trained.**
+  - Run 3 remains the released model. The Adaptive Data study is published as `ADAPTIVE_DATA_STUDY.md`.
+- **Agreed by Dhiraj with Gemini's review.** Gemini's own words: following the strict gate is right, and
+  switching to the lenient check would be "textbook goalpost-moving".

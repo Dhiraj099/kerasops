@@ -29,6 +29,8 @@ DATASET_FILES = [
     "runs/passthrough_audit.md", "runs/passthrough_audit.json", "runs/results_heldout_v2_table.md",
     "runs/verifier_retro_summary.json", "runs/verifier_calibration_summary.json", "runs/verifier_selfcheck.json",
     "runs/tf_reference_check_ids.txt",
+    "data/adaptive_pilot_831aaf21.jsonl", "data/adaptive_pilot_verified.jsonl",
+    "runs/adaptive_pilot_check.jsonl", "runs/adaptive_pilot_check.summary.json",
 ]
 CODE_DIRS = ["scripts", "release"]
 NOTEBOOKS = ["kaggle_generate.ipynb", "kaggle_generate_r1.ipynb", "kaggle_generate_r2a.ipynb", "kaggle_generate_r2b.ipynb",
@@ -65,6 +67,7 @@ def stage_dataset(tmp):
     for f in ["SELECTION_PROTOCOL.md", "SELECTION_PROTOCOL_ADDENDUM_2.md", "SELECTION_RESULT.md", "SELECTION_RESULT_2.md",
               "RUN_COMPARISON.md", "RESULTS_TABLE_TEMPLATE.md", "HACKCULTURE_SUBMISSION.md",
               "VERIFIED8_IMPLEMENTATION.md", "VERIFIER_KNOWN_LIMITATIONS.md",
+              "SELECTION_PROTOCOL_ADDENDUM_3.md", "ADAPTIVE_DATA_STUDY.md",
               "MODEL_CARD.md", "KAGGLE_MODEL_DESCRIPTION.md", "LICENSE"]:
         if (ROOT / f).exists():
             shutil.copy2(ROOT / f, out / f)

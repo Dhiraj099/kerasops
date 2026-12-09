@@ -1,0 +1,82 @@
+# Adaptive Data on execution-verified code: a pilot study
+
+**Question.** What does Adaption's Adaptive Data do to training rows whose code has already been verified on
+four Keras backends? Can its output go into SFT as it is?
+
+**Short answer.** Adaptive Data made the data read much better to an LLM judge:
+- Adaption's summary grade went D (5.0) → A (9.7); the detailed breakdown gives B (8.9) → A.
+- Completion quality went 7.93 → 9.48.
+
+But most of the rewritten code no longer runs correctly:
+- 107 of 281 checkable rewrites (38%) pass our 4-backend verifier.
+- 148 of the 174 failures call `backend.ops.*` functions that do not exist (e.g. `backend.ops.multiply`
+  instead of `backend.ops.numpy.multiply`).
+
+A general-purpose judge cannot know which private Keras paths exist. Only executing the code on each backend
+can. So for framework-internals code, an execution gate must sit between any LLM rewrite and SFT. That is why
+the released model (run 3) trains on raw, verified rows.
+
+## Setup (pre-registered in `SELECTION_PROTOCOL_ADDENDUM_3.md` before any adapted row was seen)
+- **Data:** a new upload of the v4 training data (`data/adaption_sft_v4.csv`, 2,298 rows) in adapt mode
+  (dataset `831aaf21…`). Run 3's dataset was untouched.
+- **Adaptive Data `adapt`, 300-row pilot** (output dataset `f9be6990…`; 3 credits; `scripts/adaptive_data.py`):
+  - recipes: prompt rephrase on, deduplication on, reasoning traces off;
+  - completion length: concise;
+  - blueprint: "Each completion is a Keras 3 backend-agnostic op helper: a short <spec> block, then one python
+    code block defining `_<op_name>`. Keep the code's behaviour exactly; it has been verified on four backends.
+    Use only backend.ops.* calls, keep the `config._use_backend_agnostic_ops()` guard, never import
+    numpy/jax/torch/tf."
+- **Checks** (`scripts/verify_adapted.py`): every adapted row against the original row it came from.
+  - **Prompt integrity:** exact signature, module path, rule and behaviour spans, `Returns:` text, the
+    reference block, the failing code and the verifier report.
+  - **Completion format.**
+  - **Code:** changed code goes through Gate 1 + Gates 2-5 on numpy, jax, mlx and openvino, against the task's
+    verified reference.
+
+## Results (`runs/adaptive_pilot_check.jsonl`, `runs/adaptive_pilot_check.summary.json`)
+| Step | Rows |
+|---|---:|
+| Pilot rows | 300 |
+| Code unchanged | 12 |
+| Code rewritten | 288 |
+| — with a catalog reference | 281 |
+| — pass 4-backend verification | **107 (38%)** |
+| — rejected: invented `backend.ops.*` path | 148 |
+| — rejected: other wrong values, dtype or gradient | 26 |
+| — real Keras gold rows changed (no reference; would fall back) | 7 |
+| `<spec>` text rewritten | 300 |
+| Prompt integrity, strict check fails | 120 (40%) |
+| Prompt integrity, lenient sensitivity check fails (computed afterwards) | 30 (10%) |
+| Repair prompts given a hint that gives away the fix | ≥ 2 of 111 |
+| Rows passing every check | 58 |
+
+**Verification by row kind.** The rewrite survives far more often when the prompt already contains code to
+fix, and rarely when it has to be written from the description:
+- repair: 68 of 104 checkable rewrites verified;
+- decompose: 23 of 87;
+- decompose_ref: 16 of 90.
+
+**Adaption's quality evaluation (100-row sample):**
+- summary grade D (5.0) → A (9.7); detailed breakdown B (8.9) → A;
+- prompt quality 9.97 → 9.98;
+- completion quality 7.93 → 9.48.
+
+## Decision
+- **The pre-registered gate stopped the ablation training run.**
+  - Code verification was 38%, below 70%.
+  - Prompt-integrity failure was 40%, above 30%.
+- **The lenient 10% figure is reported but not used:** it was computed after the strict result.
+- **Run 3 stays the released model, unchanged.**
+
+## What we release from this study
+- `data/adaptive_pilot_831aaf21.jsonl`: all 300 adapted rows, with the originals.
+- `data/adaptive_pilot_verified.jsonl`: the 107 Adaptive Data rewrites that pass 4-backend verification, each
+  with its original. 54 of them also pass the strict prompt check. These are genuinely new, verified variants
+  of our rows.
+- `runs/adaptive_pilot_check.*`: the per-row checks and the yield table.
+
+## Takeaway for Adaptive Data on code
+Adaptive Data's rewrites are fluent and score well, and its repairs of code shown in the prompt are often
+correct. For code that targets framework internals, we suggest gating Adaptive Data's output with an
+execution check, like our verifier. Nothing in a general judge's view tells `backend.ops.multiply` (does not
+exist) from `backend.ops.numpy.multiply` (correct).
