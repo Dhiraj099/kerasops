@@ -2,8 +2,9 @@
 
 Physics, chemistry, finance, statistics, signal processing, geometry and biology formulas written as
 Keras 3 backend-agnostic `_<name>()` helpers. Same task dict format as synth_catalog_heldout.py;
-authored by Gemini to the same recipe as held-out v1, committed before any v4 training data; references
-verified with synth_build.py (5 gates on numpy, jax, mlx, openvino).
+authored by Gemini to the same recipe as held-out v1 (revision 2), committed before any v4 training data;
+references verified with synth_build.py (5 gates on numpy, jax, mlx, openvino). Tasks removed before use are
+listed with reasons in data/heldout_v2_exclusions.json.
 About 30% of the tasks have singular points that need double-`where` guards.
 """
 
@@ -44,8 +45,8 @@ TASKS = [
     dict(
         name='vis_viva_speed_sq', module='numpy', signature='r, a', arity=2, domain='positive',
         differentiable=True, float_output=True,
-        docstring='Specific orbital speed squared `mu * (2 / r - 1 / a)` for Earth `mu = 3.986004418e14` m^3/s^2.\n\nArguments:\n    r: Current orbital radius (m, > 0).\n    a: Semi-major axis (m, > 0).\n\nReturns:\n    Output tensor.',
-        ref='3.986004418e14 * (2.0 / x - 1.0 / y)',
+        docstring='Specific orbital speed squared in (km/s)^2: `mu * (2 / r - 1 / a)` with Earth `mu = 398.6004418` (10^3 km^3/s^2) and radii in 10^3 km.\n\nArguments:\n    r: Current orbital radius (10^3 km, > 0).\n    a: Semi-major axis (10^3 km, > 0).\n\nReturns:\n    Output tensor.',
+        ref='398.6004418 * (2.0 / x - 1.0 / y)',
         spec='- Dtype: `dtypes.result_type(r, a)` promoted to float; inputs broadcast.\n- Elementwise; both inputs are positive.',
         code='''def _vis_viva_speed_sq(r, a):
     if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "vis_viva_speed_sq"):
@@ -56,7 +57,7 @@ TASKS = [
     r = backend.ops.cast(r, dtype)
     a = backend.ops.cast(a, dtype)
     diff = backend.ops.numpy.subtract(backend.ops.numpy.divide(2.0, r), backend.ops.numpy.divide(1.0, a))
-    return backend.ops.numpy.multiply(3.986004418e14, diff)''',
+    return backend.ops.numpy.multiply(398.6004418, diff)''',
     ),
     dict(
         name='schwarzschild_radius', module='numpy', signature='mass', arity=1, domain='nonneg',
@@ -170,18 +171,18 @@ TASKS = [
     return backend.ops.numpy.where(nz, backend.ops.numpy.square(ratio), backend.ops.numpy.ones_like(ratio))''',
     ),
     dict(
-        name='rayleigh_scattering_factor', module='numpy', signature='wavelength_nm', arity=1, domain='positive',
+        name='rayleigh_scattering_factor', module='numpy', signature='wavelength_um', arity=1, domain='positive',
         differentiable=True, float_output=True,
-        docstring='Relative Rayleigh scattering cross-section `(550 / wavelength_nm)^4` normalized to 550 nm.\n\nArguments:\n    wavelength_nm: Wavelength in nanometers (> 0).\n\nReturns:\n    Output tensor.',
-        ref='np.power(550.0 / x, 4.0)',
-        spec='- Dtype: `dtypes.promote_to_float_dtype` on `wavelength_nm`.\n- Elementwise; `wavelength_nm > 0`.',
-        code='''def _rayleigh_scattering_factor(wavelength_nm):
+        docstring='Relative Rayleigh scattering cross-section `(0.55 / wavelength_um)^4` normalized to 0.55 micrometers.\n\nArguments:\n    wavelength_um: Wavelength in micrometers (> 0).\n\nReturns:\n    Output tensor.',
+        ref='np.power(0.55 / x, 4.0)',
+        spec='- Dtype: `dtypes.promote_to_float_dtype` on `wavelength_um`.\n- Elementwise; `wavelength_um > 0`.',
+        code='''def _rayleigh_scattering_factor(wavelength_um):
     if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "rayleigh_scattering_factor"):
-        return backend.ops.numpy.rayleigh_scattering_factor(wavelength_nm)
-    wavelength_nm = backend.ops.convert_to_tensor(wavelength_nm)
-    dtype = dtypes.promote_to_float_dtype(wavelength_nm.dtype)
-    wavelength_nm = backend.ops.cast(wavelength_nm, dtype)
-    ratio = backend.ops.numpy.divide(550.0, wavelength_nm)
+        return backend.ops.numpy.rayleigh_scattering_factor(wavelength_um)
+    wavelength_um = backend.ops.convert_to_tensor(wavelength_um)
+    dtype = dtypes.promote_to_float_dtype(wavelength_um.dtype)
+    wavelength_um = backend.ops.cast(wavelength_um, dtype)
+    ratio = backend.ops.numpy.divide(0.55, wavelength_um)
     sq = backend.ops.numpy.square(ratio)
     return backend.ops.numpy.square(sq)''',
     ),
@@ -253,8 +254,8 @@ TASKS = [
     dict(
         name='reynolds_pipe_number', module='numpy', signature='velocity, diameter', arity=2, domain='nonneg',
         differentiable=True, float_output=True,
-        docstring='Reynolds number for water at 20 C (`nu = 1.004e-6` m^2/s): `velocity * diameter / nu`.\n\nArguments:\n    velocity: Mean flow speed (m/s, >= 0).\n    diameter: Pipe inner diameter (m, >= 0).\n\nReturns:\n    Output tensor.',
-        ref='x * y / 1.004e-6',
+        docstring='Reynolds number in thousands (`Re / 1000`) for water at 20 C (`nu = 1.004` mm^2/s): `velocity * diameter / 1.004`.\n\nArguments:\n    velocity: Mean flow speed (m/s, >= 0).\n    diameter: Pipe inner diameter (mm, >= 0).\n\nReturns:\n    Output tensor.',
+        ref='x * y / 1.004',
         spec='- Dtype: `dtypes.result_type(velocity, diameter)` promoted to float.\n- Elementwise.',
         code='''def _reynolds_pipe_number(velocity, diameter):
     if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "reynolds_pipe_number"):
@@ -264,7 +265,7 @@ TASKS = [
     dtype = dtypes.promote_to_float_dtype(dtypes.result_type(velocity.dtype, diameter.dtype))
     velocity = backend.ops.cast(velocity, dtype)
     diameter = backend.ops.cast(diameter, dtype)
-    return backend.ops.numpy.divide(backend.ops.numpy.multiply(velocity, diameter), 1.004e-6)''',
+    return backend.ops.numpy.divide(backend.ops.numpy.multiply(velocity, diameter), 1.004)''',
     ),
     dict(
         name='darcy_head_loss', module='numpy', signature='friction_factor, speed', arity=2, domain='nonneg',
@@ -313,20 +314,22 @@ TASKS = [
     return backend.ops.numpy.divide(1.487171186776395e-5, radius)''',
     ),
     dict(
-        name='acoustic_impedance_reflectance', module='numpy', signature='z1, z2', arity=2, domain='positive',
+        name='acoustic_intensity_transmission', module='numpy', signature='z1, z2', arity=2, domain='positive',
         differentiable=True, float_output=True,
-        docstring='Normal-incidence acoustic intensity reflection coefficient `((z2 - z1) / (z2 + z1))^2`.\n\nArguments:\n    z1: Acoustic impedance of medium 1 (rayl, > 0).\n    z2: Acoustic impedance of medium 2 (rayl, > 0).\n\nReturns:\n    Output tensor.',
-        ref='np.square((y - x) / (y + x))',
+        docstring='Normal-incidence acoustic intensity transmission coefficient `4 * z1 * z2 / (z1 + z2)^2`.\n\nArguments:\n    z1: Acoustic impedance of medium 1 (rayl, > 0).\n    z2: Acoustic impedance of medium 2 (rayl, > 0).\n\nReturns:\n    Output tensor.',
+        ref='4.0 * x * y / np.square(x + y)',
         spec='- Dtype: `dtypes.result_type(z1, z2)` promoted to float; inputs broadcast.\n- Elementwise; denominator is positive.',
-        code='''def _acoustic_impedance_reflectance(z1, z2):
-    if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "acoustic_impedance_reflectance"):
-        return backend.ops.numpy.acoustic_impedance_reflectance(z1, z2)
+        code='''def _acoustic_intensity_transmission(z1, z2):
+    if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "acoustic_intensity_transmission"):
+        return backend.ops.numpy.acoustic_intensity_transmission(z1, z2)
     z1 = backend.ops.convert_to_tensor(z1)
     z2 = backend.ops.convert_to_tensor(z2)
     dtype = dtypes.promote_to_float_dtype(dtypes.result_type(z1.dtype, z2.dtype))
     z1 = backend.ops.cast(z1, dtype)
     z2 = backend.ops.cast(z2, dtype)
-    return backend.ops.numpy.square(backend.ops.numpy.divide(backend.ops.numpy.subtract(z2, z1), backend.ops.numpy.add(z2, z1)))''',
+    num = backend.ops.numpy.multiply(4.0, backend.ops.numpy.multiply(z1, z2))
+    den = backend.ops.numpy.square(backend.ops.numpy.add(z1, z2))
+    return backend.ops.numpy.divide(num, den)''',
     ),
     dict(
         name='helmholtz_resonator_freq', module='numpy', signature='area, volume', arity=2, domain='positive',
@@ -461,8 +464,8 @@ TASKS = [
     dict(
         name='clausius_clapeyron_ratio', module='numpy', signature='t1, t2', arity=2, domain='positive',
         differentiable=True, float_output=True,
-        docstring='Vapor pressure ratio `P2 / P1 = exp((dH_vap / R) * (1/t1 - 1/t2))` for water (`dH_vap / R = 4890.0` K).\n\nArguments:\n    t1: Reference temperature (K, > 0).\n    t2: Target temperature (K, > 0).\n\nReturns:\n    Output tensor.',
-        ref='np.exp(4890.0 * (1.0 / x - 1.0 / y))',
+        docstring='Vapor pressure ratio `P2 / P1 = exp(4.89 * (1/t1 - 1/t2))` for water with temperatures in 1000 K (`dH_vap / (1000 R) = 4.89`).\n\nArguments:\n    t1: Reference temperature in 1000 K (> 0).\n    t2: Target temperature in 1000 K (> 0).\n\nReturns:\n    Output tensor.',
+        ref='np.exp(4.89 * (1.0 / x - 1.0 / y))',
         spec='- Dtype: `dtypes.result_type(t1, t2)` promoted to float.\n- Elementwise; both temperatures positive.',
         code='''def _clausius_clapeyron_ratio(t1, t2):
     if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "clausius_clapeyron_ratio"):
@@ -473,13 +476,13 @@ TASKS = [
     t1 = backend.ops.cast(t1, dtype)
     t2 = backend.ops.cast(t2, dtype)
     diff = backend.ops.numpy.subtract(backend.ops.numpy.divide(1.0, t1), backend.ops.numpy.divide(1.0, t2))
-    return backend.ops.numpy.exp(backend.ops.numpy.multiply(4890.0, diff))''',
+    return backend.ops.numpy.exp(backend.ops.numpy.multiply(4.89, diff))''',
     ),
     dict(
         name='vant_hoff_equilibrium_ratio', module='numpy', signature='t1, t2', arity=2, domain='positive',
         differentiable=True, float_output=True,
-        docstring='Equilibrium constant ratio `K2 / K1 = exp((-dH / R) * (1/t2 - 1/t1))` for exothermic reaction (`-dH / R = 6000.0` K).\n\nArguments:\n    t1: Initial temperature (K, > 0).\n    t2: Final temperature (K, > 0).\n\nReturns:\n    Output tensor.',
-        ref='np.exp(6000.0 * (1.0 / y - 1.0 / x))',
+        docstring='Equilibrium constant ratio `K2 / K1 = exp(6.0 * (1/t2 - 1/t1))` for an exothermic reaction with temperatures in 1000 K (`-dH / (1000 R) = 6.0`).\n\nArguments:\n    t1: Initial temperature in 1000 K (> 0).\n    t2: Final temperature in 1000 K (> 0).\n\nReturns:\n    Output tensor.',
+        ref='np.exp(6.0 * (1.0 / y - 1.0 / x))',
         spec='- Dtype: `dtypes.result_type(t1, t2)` promoted to float.\n- Elementwise.',
         code='''def _vant_hoff_equilibrium_ratio(t1, t2):
     if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "vant_hoff_equilibrium_ratio"):
@@ -490,7 +493,7 @@ TASKS = [
     t1 = backend.ops.cast(t1, dtype)
     t2 = backend.ops.cast(t2, dtype)
     diff = backend.ops.numpy.subtract(backend.ops.numpy.divide(1.0, t2), backend.ops.numpy.divide(1.0, t1))
-    return backend.ops.numpy.exp(backend.ops.numpy.multiply(6000.0, diff))''',
+    return backend.ops.numpy.exp(backend.ops.numpy.multiply(6.0, diff))''',
     ),
     dict(
         name='gibbs_free_energy_kj', module='numpy', signature='enthalpy_kj, temperature_k', arity=2, domain='any',
@@ -674,16 +677,16 @@ TASKS = [
     dict(
         name='morse_potential_energy', module='numpy', signature='r_displacement', arity=1, domain='any',
         differentiable=True, float_output=True,
-        docstring='Morse interatomic potential `4.5 * (1 - exp(-1.8 * r_displacement))^2` in eV.\n\nArguments:\n    r_displacement: Bond displacement from equilibrium (Angstrom).\n\nReturns:\n    Output tensor.',
-        ref='4.5 * np.square(-np.expm1(-1.8 * x))',
-        spec='- Dtype: `dtypes.promote_to_float_dtype` on `r_displacement`.\n- Accuracy: uses `-expm1(-1.8 * r_displacement)` for small displacements.',
+        docstring='Morse interatomic potential `4.5 * (1 - exp(-0.8 * r_displacement))^2` in eV.\n\nArguments:\n    r_displacement: Bond displacement from equilibrium (Angstrom).\n\nReturns:\n    Output tensor.',
+        ref='4.5 * np.square(-np.expm1(-0.8 * x))',
+        spec='- Dtype: `dtypes.promote_to_float_dtype` on `r_displacement`.\n- Accuracy: uses `-expm1(-0.8 * r_displacement)` for small displacements.',
         code='''def _morse_potential_energy(r_displacement):
     if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "morse_potential_energy"):
         return backend.ops.numpy.morse_potential_energy(r_displacement)
     r_displacement = backend.ops.convert_to_tensor(r_displacement)
     dtype = dtypes.promote_to_float_dtype(r_displacement.dtype)
     r_displacement = backend.ops.cast(r_displacement, dtype)
-    term = backend.ops.numpy.negative(backend.ops.numpy.expm1(backend.ops.numpy.multiply(-1.8, r_displacement)))
+    term = backend.ops.numpy.negative(backend.ops.numpy.expm1(backend.ops.numpy.multiply(-0.8, r_displacement)))
     return backend.ops.numpy.multiply(4.5, backend.ops.numpy.square(term))''',
     ),
     dict(
@@ -707,8 +710,8 @@ TASKS = [
     dict(
         name='butler_volmer_current', module='numpy', signature='overpotential_v', arity=1, domain='any',
         differentiable=True, float_output=True,
-        docstring='Symmetric Butler-Volmer electrode current density `2.0 * sinh(19.46 * overpotential_v)` mA/cm^2 (`alpha=0.5`, `T=298.15 K`).\n\nArguments:\n    overpotential_v: Activation overpotential (V).\n\nReturns:\n    Output tensor.',
-        ref='2.0 * np.sinh(19.46 * x)',
+        docstring='Symmetric Butler-Volmer electrode current density `2.0 * sinh(1.946 * overpotential_v)` mA/cm^2 for overpotential in 0.1 V units (`alpha=0.5`, `T=298.15 K`).\n\nArguments:\n    overpotential_v: Activation overpotential (0.1 V units).\n\nReturns:\n    Output tensor.',
+        ref='2.0 * np.sinh(1.946 * x)',
         spec='- Dtype: `dtypes.promote_to_float_dtype` on `overpotential_v`.\n- Elementwise hyperbolic sine.',
         code='''def _butler_volmer_current(overpotential_v):
     if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "butler_volmer_current"):
@@ -716,7 +719,7 @@ TASKS = [
     overpotential_v = backend.ops.convert_to_tensor(overpotential_v)
     dtype = dtypes.promote_to_float_dtype(overpotential_v.dtype)
     overpotential_v = backend.ops.cast(overpotential_v, dtype)
-    return backend.ops.numpy.multiply(2.0, backend.ops.numpy.sinh(backend.ops.numpy.multiply(19.46, overpotential_v)))''',
+    return backend.ops.numpy.multiply(2.0, backend.ops.numpy.sinh(backend.ops.numpy.multiply(1.946, overpotential_v)))''',
     ),
 
     # --- FINANCE (18) ---
@@ -740,23 +743,24 @@ TASKS = [
     return backend.ops.numpy.where(nz, val, backend.ops.numpy.zeros_like(val))''',
     ),
     dict(
-        name='treynor_ratio', module='numpy', signature='excess_return, beta', arity=2, domain='positive_first',
+        name='modigliani_m2_return', module='numpy', signature='port_return, port_vol', arity=2, domain='nonneg',
         differentiable=True, float_output=True,
-        docstring='Treynor portfolio ratio `excess_return / beta`, returning `0.0` when `beta == 0`.\n\nArguments:\n    excess_return: Portfolio excess return.\n    beta: Market beta.\n\nReturns:\n    Output tensor.',
-        ref='np.where(y != 0.0, x / np.where(y != 0.0, y, 1.0), 0.0)',
-        spec='- Dtype: `dtypes.result_type(excess_return, beta)` promoted to float.\n- Singular at `beta == 0`: uses double-`where` guard returning 0.',
-        code='''def _treynor_ratio(excess_return, beta):
-    if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "treynor_ratio"):
-        return backend.ops.numpy.treynor_ratio(excess_return, beta)
-    excess_return = backend.ops.convert_to_tensor(excess_return)
-    beta = backend.ops.convert_to_tensor(beta)
-    dtype = dtypes.promote_to_float_dtype(dtypes.result_type(excess_return.dtype, beta.dtype))
-    excess_return = backend.ops.cast(excess_return, dtype)
-    beta = backend.ops.cast(beta, dtype)
-    nz = backend.ops.numpy.not_equal(beta, 0.0)
-    safe_b = backend.ops.numpy.where(nz, beta, backend.ops.numpy.ones_like(beta))
-    val = backend.ops.numpy.divide(excess_return, safe_b)
-    return backend.ops.numpy.where(nz, val, backend.ops.numpy.zeros_like(val))''',
+        docstring='Modigliani risk-adjusted return `0.04 + (port_return - 0.04) * (0.15 / port_vol)` with `rf = 0.04`, `sigma_m = 0.15`, returning `0.04` at `port_vol == 0`.\n\nArguments:\n    port_return: Portfolio return (>= 0).\n    port_vol: Portfolio volatility (>= 0).\n\nReturns:\n    Output tensor.',
+        ref='np.where(y > 0.0, 0.04 + (x - 0.04) * (0.15 / np.where(y > 0.0, y, 1.0)), 0.04)',
+        spec='- Dtype: `dtypes.result_type(port_return, port_vol)` promoted to float.\n- Singular at `port_vol == 0`: uses double-`where` guard returning 0.04.',
+        code='''def _modigliani_m2_return(port_return, port_vol):
+    if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "modigliani_m2_return"):
+        return backend.ops.numpy.modigliani_m2_return(port_return, port_vol)
+    port_return = backend.ops.convert_to_tensor(port_return)
+    port_vol = backend.ops.convert_to_tensor(port_vol)
+    dtype = dtypes.promote_to_float_dtype(dtypes.result_type(port_return.dtype, port_vol.dtype))
+    port_return = backend.ops.cast(port_return, dtype)
+    port_vol = backend.ops.cast(port_vol, dtype)
+    pos = backend.ops.numpy.greater(port_vol, 0.0)
+    safe_v = backend.ops.numpy.where(pos, port_vol, backend.ops.numpy.ones_like(port_vol))
+    val = backend.ops.numpy.add(0.04, backend.ops.numpy.multiply(backend.ops.numpy.subtract(port_return, 0.04), backend.ops.numpy.divide(0.15, safe_v)))
+    rf = backend.ops.numpy.full_like(val, 0.04)
+    return backend.ops.numpy.where(pos, val, rf)''',
     ),
     dict(
         name='kelly_binary_fraction', module='numpy', signature='win_prob, odds_b', arity=2, domain='unit',
@@ -930,7 +934,7 @@ TASKS = [
     pos = backend.ops.numpy.greater(sigma_sqrt_t, 0.0)
     safe_s = backend.ops.numpy.where(pos, sigma_sqrt_t, backend.ops.numpy.ones_like(sigma_sqrt_t))
     d = backend.ops.numpy.divide(forward_minus_strike, safe_s)
-    cdf = backend.ops.numpy.multiply(0.5, backend.ops.numpy.add(1.0, backend.ops.numpy.erf(backend.ops.numpy.multiply(d, 0.7071067811865475))))
+    cdf = backend.ops.numpy.multiply(0.5, backend.ops.numpy.add(1.0, backend.ops.math.erf(backend.ops.numpy.multiply(d, 0.7071067811865475))))
     pdf = backend.ops.numpy.multiply(0.3989422804014327, backend.ops.numpy.exp(backend.ops.numpy.multiply(-0.5, backend.ops.numpy.square(d))))
     price = backend.ops.numpy.add(backend.ops.numpy.multiply(forward_minus_strike, cdf), backend.ops.numpy.multiply(safe_s, pdf))
     intrinsic = backend.ops.numpy.maximum(forward_minus_strike, backend.ops.numpy.zeros_like(forward_minus_strike))
@@ -1196,18 +1200,24 @@ TASKS = [
     return backend.ops.numpy.where(pos, h, backend.ops.numpy.zeros_like(h))''',
     ),
     dict(
-        name='fisher_z_transform', module='numpy', signature='r', arity=1, domain='unit',
+        name='sorensen_dice_continuous', module='numpy', signature='a, b', arity=2, domain='nonneg',
         differentiable=True, float_output=True,
-        docstring='Fisher z-transformation `0.5 * ln((1 + r) / (1 - r))` for Pearson correlation `|r| < 1`.\n\nArguments:\n    r: Correlation coefficient in [0, 1).\n\nReturns:\n    Output tensor.',
-        ref='0.5 * (np.log1p(x) - np.log1p(-x))',
-        spec='- Dtype: `dtypes.promote_to_float_dtype` on `r`.\n- Accuracy: uses `log1p(r) - log1p(-r)` for small `r`.',
-        code='''def _fisher_z_transform(r):
-    if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "fisher_z_transform"):
-        return backend.ops.numpy.fisher_z_transform(r)
-    r = backend.ops.convert_to_tensor(r)
-    dtype = dtypes.promote_to_float_dtype(r.dtype)
-    r = backend.ops.cast(r, dtype)
-    return backend.ops.numpy.multiply(0.5, backend.ops.numpy.subtract(backend.ops.numpy.log1p(r), backend.ops.numpy.log1p(backend.ops.numpy.negative(r))))''',
+        docstring='Elementwise continuous Dice coefficient `2 * a * b / (a^2 + b^2)`, returning `1.0` when `a == 0` and `b == 0`.\n\nArguments:\n    a: First non-negative tensor (>= 0).\n    b: Second non-negative tensor (>= 0).\n\nReturns:\n    Output tensor.',
+        ref='np.where((np.square(x) + np.square(y)) > 0.0, 2.0 * x * y / np.where((np.square(x) + np.square(y)) > 0.0, np.square(x) + np.square(y), 1.0), 1.0)',
+        spec='- Dtype: `dtypes.result_type(a, b)` promoted to float.\n- Singular at `(0, 0)`: uses double-`where` guard returning 1.0.',
+        code='''def _sorensen_dice_continuous(a, b):
+    if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "sorensen_dice_continuous"):
+        return backend.ops.numpy.sorensen_dice_continuous(a, b)
+    a = backend.ops.convert_to_tensor(a)
+    b = backend.ops.convert_to_tensor(b)
+    dtype = dtypes.promote_to_float_dtype(dtypes.result_type(a.dtype, b.dtype))
+    a = backend.ops.cast(a, dtype)
+    b = backend.ops.cast(b, dtype)
+    den = backend.ops.numpy.add(backend.ops.numpy.square(a), backend.ops.numpy.square(b))
+    pos = backend.ops.numpy.greater(den, 0.0)
+    safe_d = backend.ops.numpy.where(pos, den, backend.ops.numpy.ones_like(den))
+    val = backend.ops.numpy.divide(backend.ops.numpy.multiply(2.0, backend.ops.numpy.multiply(a, b)), safe_d)
+    return backend.ops.numpy.where(pos, val, backend.ops.numpy.ones_like(val))''',
     ),
     dict(
         name='jaccard_index_continuous', module='numpy', signature='a, b', arity=2, domain='nonneg',
@@ -1566,14 +1576,14 @@ TASKS = [
     return backend.ops.numpy.divide(1.0, backend.ops.numpy.add(1.0, backend.ops.numpy.square(backend.ops.numpy.divide(delta_f, hwhm))))''',
     ),
     dict(
-        name='modulation_index_fm', module='numpy', signature='peak_dev_hz, mod_freq_hz', arity=2, domain='nonneg',
+        name='fm_sideband_ratio', module='numpy', signature='peak_dev_hz, mod_freq_hz', arity=2, domain='nonneg',
         differentiable=True, float_output=True,
-        docstring='FM modulation index `peak_dev_hz / mod_freq_hz` for `mod_freq_hz > 0`, returning `0.0` at `0`.\n\nArguments:\n    peak_dev_hz: Peak frequency deviation (Hz, >= 0).\n    mod_freq_hz: Modulating frequency (Hz, >= 0).\n\nReturns:\n    Output tensor.',
-        ref='np.where(y > 0.0, x / np.where(y > 0.0, y, 1.0), 0.0)',
+        docstring='Narrowband FM carrier-to-total power proxy `1 / (1 + 0.5 * (peak_dev_hz / mod_freq_hz)^2)` for `mod_freq_hz > 0`, returning `0.0` at `mod_freq_hz == 0`.\n\nArguments:\n    peak_dev_hz: Peak frequency deviation (Hz, >= 0).\n    mod_freq_hz: Modulating frequency (Hz, >= 0).\n\nReturns:\n    Output tensor.',
+        ref='np.where(y > 0.0, 1.0 / (1.0 + 0.5 * np.square(x / np.where(y > 0.0, y, 1.0))), 0.0)',
         spec='- Dtype: `dtypes.result_type(peak_dev_hz, mod_freq_hz)` promoted to float.\n- Singular at `mod_freq_hz == 0`: uses double-`where` guard returning 0.',
-        code='''def _modulation_index_fm(peak_dev_hz, mod_freq_hz):
-    if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "modulation_index_fm"):
-        return backend.ops.numpy.modulation_index_fm(peak_dev_hz, mod_freq_hz)
+        code='''def _fm_sideband_ratio(peak_dev_hz, mod_freq_hz):
+    if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "fm_sideband_ratio"):
+        return backend.ops.numpy.fm_sideband_ratio(peak_dev_hz, mod_freq_hz)
     peak_dev_hz = backend.ops.convert_to_tensor(peak_dev_hz)
     mod_freq_hz = backend.ops.convert_to_tensor(mod_freq_hz)
     dtype = dtypes.promote_to_float_dtype(dtypes.result_type(peak_dev_hz.dtype, mod_freq_hz.dtype))
@@ -1581,7 +1591,8 @@ TASKS = [
     mod_freq_hz = backend.ops.cast(mod_freq_hz, dtype)
     pos = backend.ops.numpy.greater(mod_freq_hz, 0.0)
     safe_f = backend.ops.numpy.where(pos, mod_freq_hz, backend.ops.numpy.ones_like(mod_freq_hz))
-    val = backend.ops.numpy.divide(peak_dev_hz, safe_f)
+    beta = backend.ops.numpy.divide(peak_dev_hz, safe_f)
+    val = backend.ops.numpy.divide(1.0, backend.ops.numpy.add(1.0, backend.ops.numpy.multiply(0.5, backend.ops.numpy.square(beta))))
     return backend.ops.numpy.where(pos, val, backend.ops.numpy.zeros_like(val))''',
     ),
     dict(
@@ -1616,20 +1627,20 @@ TASKS = [
     return backend.ops.numpy.divide(backend.ops.numpy.add(1.0, g), backend.ops.numpy.subtract(1.0, g))''',
     ),
     dict(
-        name='zero_crossing_rate_1d', module='numpy', signature='x', arity=1, domain='any',
-        differentiable=False, float_output=True,
-        docstring='Zero-crossing rate along the last axis: fraction of adjacent sample pairs with strictly opposite signs (`x[..., :-1] * x[..., 1:] < 0`).\n\nArguments:\n    x: Input signal tensor with last axis >= 2.\n\nReturns:\n    Output tensor.',
-        ref='np.mean((x[..., :-1] * x[..., 1:]) < 0.0, axis=-1)',
-        spec='- Dtype: `dtypes.promote_to_float_dtype` on `x` (output is float).\n- Reduces along `axis=-1`; non-differentiable step comparison.',
-        code='''def _zero_crossing_rate_1d(x):
-    if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "zero_crossing_rate_1d"):
-        return backend.ops.numpy.zero_crossing_rate_1d(x)
-    x = backend.ops.convert_to_tensor(x)
-    dtype = dtypes.promote_to_float_dtype(x.dtype)
-    x = backend.ops.cast(x, dtype)
-    prod = backend.ops.numpy.multiply(x[..., :-1], x[..., 1:])
-    cross = backend.ops.cast(backend.ops.numpy.less(prod, 0.0), dtype)
-    return backend.ops.numpy.mean(cross, axis=-1)''',
+        name='first_order_group_delay', module='numpy', signature='omega, tau', arity=2, domain='nonneg',
+        differentiable=True, float_output=True,
+        docstring='Group delay of a first-order low-pass filter `tau / (1 + (omega * tau)^2)`.\n\nArguments:\n    omega: Angular frequency (rad/s, >= 0).\n    tau: Filter time constant (s, >= 0).\n\nReturns:\n    Output tensor.',
+        ref='y / (1.0 + np.square(x * y))',
+        spec='- Dtype: `dtypes.result_type(omega, tau)` promoted to float.\n- Elementwise; denominator >= 1.',
+        code='''def _first_order_group_delay(omega, tau):
+    if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "first_order_group_delay"):
+        return backend.ops.numpy.first_order_group_delay(omega, tau)
+    omega = backend.ops.convert_to_tensor(omega)
+    tau = backend.ops.convert_to_tensor(tau)
+    dtype = dtypes.promote_to_float_dtype(dtypes.result_type(omega.dtype, tau.dtype))
+    omega = backend.ops.cast(omega, dtype)
+    tau = backend.ops.cast(tau, dtype)
+    return backend.ops.numpy.divide(tau, backend.ops.numpy.add(1.0, backend.ops.numpy.square(backend.ops.numpy.multiply(omega, tau))))''',
     ),
 
     # --- GEOMETRY (14) ---
@@ -1853,20 +1864,20 @@ TASKS = [
     return backend.ops.numpy.multiply(0.5, backend.ops.numpy.add(term1, backend.ops.numpy.arcsinh(x)))''',
     ),
     dict(
-        name='hypotenuse_3d_norm', module='numpy', signature='xy_diag, z', arity=2, domain='any',
+        name='law_of_cosines_120deg', module='numpy', signature='a, b', arity=2, domain='nonneg',
         differentiable=True, float_output=True,
-        docstring='Euclidean norm `sqrt(xy_diag^2 + z^2)`, returning `0.0` at `(0, 0)` with finite gradients.\n\nArguments:\n    xy_diag: Planar component.\n    z: Vertical component.\n\nReturns:\n    Output tensor.',
-        ref='np.where((np.square(x) + np.square(y)) > 0.0, np.sqrt(np.where((np.square(x) + np.square(y)) > 0.0, np.square(x) + np.square(y), 1.0)), 0.0)',
-        spec='- Dtype: `dtypes.result_type(xy_diag, z)` promoted to float.\n- Singular at `(0, 0)`: uses double-`where` guard returning 0.',
-        code='''def _hypotenuse_3d_norm(xy_diag, z):
-    if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "hypotenuse_3d_norm"):
-        return backend.ops.numpy.hypotenuse_3d_norm(xy_diag, z)
-    xy_diag = backend.ops.convert_to_tensor(xy_diag)
-    z = backend.ops.convert_to_tensor(z)
-    dtype = dtypes.promote_to_float_dtype(dtypes.result_type(xy_diag.dtype, z.dtype))
-    xy_diag = backend.ops.cast(xy_diag, dtype)
-    z = backend.ops.cast(z, dtype)
-    s2 = backend.ops.numpy.add(backend.ops.numpy.square(xy_diag), backend.ops.numpy.square(z))
+        docstring='Third side of a triangle with included angle 120 degrees: `sqrt(a^2 + a*b + b^2)`, returning `0.0` at `(0, 0)` with finite gradients.\n\nArguments:\n    a: First side length (>= 0).\n    b: Second side length (>= 0).\n\nReturns:\n    Output tensor.',
+        ref='np.where((np.square(x) + x * y + np.square(y)) > 0.0, np.sqrt(np.where((np.square(x) + x * y + np.square(y)) > 0.0, np.square(x) + x * y + np.square(y), 1.0)), 0.0)',
+        spec='- Dtype: `dtypes.result_type(a, b)` promoted to float.\n- Singular at `(0, 0)`: uses double-`where` guard returning 0.',
+        code='''def _law_of_cosines_120deg(a, b):
+    if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "law_of_cosines_120deg"):
+        return backend.ops.numpy.law_of_cosines_120deg(a, b)
+    a = backend.ops.convert_to_tensor(a)
+    b = backend.ops.convert_to_tensor(b)
+    dtype = dtypes.promote_to_float_dtype(dtypes.result_type(a.dtype, b.dtype))
+    a = backend.ops.cast(a, dtype)
+    b = backend.ops.cast(b, dtype)
+    s2 = backend.ops.numpy.add(backend.ops.numpy.add(backend.ops.numpy.square(a), backend.ops.numpy.multiply(a, b)), backend.ops.numpy.square(b))
     pos = backend.ops.numpy.greater(s2, 0.0)
     safe_s2 = backend.ops.numpy.where(pos, s2, backend.ops.numpy.ones_like(s2))
     return backend.ops.numpy.where(pos, backend.ops.numpy.sqrt(safe_s2), backend.ops.numpy.zeros_like(safe_s2))''',

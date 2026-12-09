@@ -190,7 +190,7 @@
   }
  },
  {
-  "task": "acoustic_impedance_reflectance",
+  "task": "acoustic_intensity_transmission",
   "verified_all_backends": true,
   "failures": {},
   "mutations": {
@@ -450,7 +450,7 @@
   }
  },
  {
-  "task": "treynor_ratio",
+  "task": "modigliani_m2_return",
   "verified_all_backends": true,
   "failures": {},
   "mutations": {
@@ -551,32 +551,12 @@
  },
  {
   "task": "bachelier_call_price",
-  "verified_all_backends": false,
-  "failures": {
-   "numpy": [
-    "forward_mismatch",
-    [
-     "[numpy] Runtime error (random, (4, 3)): module 'keras.src.backend.numpy.ops.numpy' has no attribute 'erf'"
-    ]
-   ],
-   "jax": [
-    "forward_mismatch",
-    [
-     "[jax] Runtime error (random, (4, 3)): module 'keras.src.backend.jax.ops.numpy' has no attribute 'erf'"
-    ]
-   ],
-   "mlx": [
-    "forward_mismatch",
-    [
-     "[mlx] Runtime error (random, (4, 3)): module 'keras_mlx.src.ops.numpy' has no attribute 'erf'"
-    ]
-   ],
-   "openvino": [
-    "forward_mismatch",
-    [
-     "[openvino] Runtime error (random, (4, 3)): module 'keras_openvino.src.ops.numpy' has no attribute 'erf'"
-    ]
-   ]
+  "verified_all_backends": true,
+  "failures": {},
+  "mutations": {
+   "drop_guard": "rejected on 4/4 backends: missing_guard",
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
   }
  },
  {
@@ -740,7 +720,7 @@
   }
  },
  {
-  "task": "fisher_z_transform",
+  "task": "sorensen_dice_continuous",
   "verified_all_backends": true,
   "failures": {},
   "mutations": {
@@ -980,7 +960,7 @@
   }
  },
  {
-  "task": "modulation_index_fm",
+  "task": "fm_sideband_ratio",
   "verified_all_backends": true,
   "failures": {},
   "mutations": {
@@ -1010,12 +990,13 @@
   }
  },
  {
-  "task": "zero_crossing_rate_1d",
+  "task": "first_order_group_delay",
   "verified_all_backends": true,
   "failures": {},
   "mutations": {
    "drop_guard": "rejected on 4/4 backends: missing_guard",
-   "public_api": "rejected on 4/4 backends: contract_violation_api"
+   "public_api": "rejected on 4/4 backends: contract_violation_api",
+   "drop_dtype_promotion": "rejected on 0/4 backends (NOT caught -> dropped)"
   }
  },
  {
@@ -1149,7 +1130,7 @@
   }
  },
  {
-  "task": "hypotenuse_3d_norm",
+  "task": "law_of_cosines_120deg",
   "verified_all_backends": true,
   "failures": {},
   "mutations": {
@@ -1319,4 +1300,4 @@
   }
  }
 ]
-verified tasks: 126/128 | rows: 504 {'decompose': 126, 'decompose_ref': 126, 'repair': 252}
+verified tasks: 127/128 | rows: 508 {'decompose': 127, 'decompose_ref': 127, 'repair': 254}

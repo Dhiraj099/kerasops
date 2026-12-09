@@ -1,24 +1,36 @@
 {
- "_note": "Held-out v2 tasks removed before commit (2026-12-09), so that the set contains no concept already in training and no renamed variant of a held-out v1 formula. Checked by scripts/overlap_check.py (code-token Jaccard; held-out v1's max under the same metric is 0.57) and by op-name concept matching against sft_full_v3 and held-out v1.",
+ "_note": "Held-out v2 (Gemini revision 2) tasks removed before commit (2026-12-09), so that the set contains no concept already in training and no renamed variant of a held-out v1 formula. Checked by scripts/overlap_check.py (code-token Jaccard; held-out v1's max under the same metric is 0.57) and by op-name concept matching against sft_full_v3 and held-out v1. Gemini's revision 2 had already replaced 6 tasks (arctanh/hypot equivalents, internal duplicates, a v1 Fresnel duplicate, a non-differentiable task) and rescaled 7 overflow-prone ones.",
  "same_concept_as_a_training_op": {
-  "cauchy_std_cdf": "cauchy_cdf_std", "cauchy_std_pdf": "cauchy_logpdf_std",
-  "gumbel_std_cdf": "gumbel_cdf_std (identical code, Jaccard 1.00)", "gumbel_std_pdf": "gumbel_logpdf_std",
-  "rayleigh_pdf": "rayleigh_logpdf_unit", "bray_curtis_dissimilarity": "bray_curtis_axis",
-  "hellinger_distance_prob": "hellinger_dist_axis", "skewness_excess_1d": "skewness_axis",
-  "kurtosis_excess_1d": "excess_kurtosis_axis", "herfindahl_two_asset": "herfindahl_index_axis",
-  "effective_n_bets": "herfindahl_index_axis (its reciprocal)", "jaccard_index_continuous": "jaccard_soft_axis",
-  "snr_db_from_rms": "snr_db_axis", "simpson_gini_index": "gini_impurity_axis",
+  "cauchy_std_cdf": "cauchy_cdf_std",
+  "cauchy_std_pdf": "cauchy_logpdf_std",
+  "gumbel_std_cdf": "gumbel_cdf_std (identical code, Jaccard 1.00)",
+  "gumbel_std_pdf": "gumbel_logpdf_std",
+  "rayleigh_pdf": "rayleigh_logpdf_unit",
+  "bray_curtis_dissimilarity": "bray_curtis_axis",
+  "hellinger_distance_prob": "hellinger_dist_axis",
+  "skewness_excess_1d": "skewness_axis",
+  "kurtosis_excess_1d": "excess_kurtosis_axis",
+  "herfindahl_two_asset": "herfindahl_index_axis",
+  "effective_n_bets": "herfindahl_index_axis (its reciprocal)",
+  "jaccard_index_continuous": "jaccard_soft_axis",
+  "snr_db_from_rms": "snr_db_axis",
+  "simpson_gini_index": "gini_impurity_axis",
   "poisson_deviance_element": "poisson_nll_pos / gamma_deviance_elem (Jaccard 0.62)",
-  "bernoulli_binary_entropy": "prob_entropy_axis / kl_bernoulli", "shannon_wiener_diversity": "prob_entropy_axis",
-  "mu_law_compress": "signed_log1p", "mu_law_expand": "signed_expm1"
+  "bernoulli_binary_entropy": "prob_entropy_axis / kl_bernoulli",
+  "shannon_wiener_diversity": "prob_entropy_axis",
+  "mu_law_compress": "signed_log1p",
+  "mu_law_expand": "signed_expm1",
+  "sorensen_dice_continuous": "dice_loss_soft"
  },
  "renamed_variant_of_a_heldout_v1_formula": {
-  "acoustic_impedance_reflectance": "fresnel_normal_reflectance (same formula)",
-  "fridericia_corrected_qt": "bazett_corrected_qt (same form, different exponent)"
+  "fridericia_corrected_qt": "bazett_corrected_qt (same form, different exponent)",
+  "acoustic_intensity_transmission": "fresnel_normal_reflectance (its complement, 1 - R)",
+  "law_of_cosines_120deg": "triangle_side_60deg (law of cosines, other angle)"
  },
- "code_overlap_above_heldout_v1_max": {"parabola_arc_length_origin": "Jaccard 0.60 with affine_square_8"},
+ "code_overlap_above_heldout_v1_max": {
+  "parabola_arc_length_origin": "Jaccard 0.60 with affine_square_8"
+ },
  "reference_not_verified": {
-  "bachelier_call_price": "calls backend.ops.numpy.erf, which does not exist (erf is in backend.ops.math)",
   "chebyshev_t3_poly": "factored form differs from the reference at +-inf (inf vs nan)"
  }
 }
