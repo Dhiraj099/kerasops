@@ -37,6 +37,26 @@ Pinned to keras@5c5480d (2026-12-07), keras-mlx@ccf75b0, keras-openvino@89acd6a.
 | 2a | Qwen/Qwen3.5-4B | v3 (1,818) | 40f3b0b4-8f63-4a84-95b4-469abb7f5c2d | state_v3_4b.json | succeeded 2026-12-09 09:57 IST, 3/3 rounds, best win rate 0.6791 (LoRA r32, 3 epochs, lr 1e-4) |
 | 2b | Qwen/Qwen3.5-9B | v3 (1,818) | 21dffc53-2890-4327-96ef-cdb83908e360 | state_v3_9b.json | succeeded 2026-12-09 10:05 IST, 3/3 rounds, best win rate 0.6383 (LoRA r16, 6 epochs, lr 1e-4) |
 
+## Results: all runs (selected model: run 2a)
+Full tables: `runs/results_table_all.md`, `RUN_COMPARISON.md`. Selection record: `SELECTION_RESULT.md`. It was committed from the held-out results before any 2a/2b Keras-op result was graded.
+
+| Split | Base 4B | Run 1 (4B, v2) | Run 2b (9B, v3) | **Run 2a (4B, v3), selected** |
+|---|---:|---:|---:|---:|
+| Held-out synthetic (selection metric) | 0/128 | 87/128 | 89/128 | **93/128 = 72.7%** |
+| Clean queue (headline) | 0/32 | 4/32 | 7/32 | **7/32 = 21.9%** |
+| Exposed queue | 0/4 | 0/4 | 1/4 | 0/4 |
+| All queue | 0/36 | 4/36 | 8/36 | 7/36 |
+| Recent gold | 1/17 | 3/17 | 4/17 | **6/17 = 35.3%** |
+| All 53 Keras ops | 1/53 | 7/53 | 12/53 | **13/53 = 24.5%** |
+| Adaption win rate (tie-breaker only) | – | 0.6241 | 0.6383 | 0.6791 |
+
+- **Keras ops run 2a passes:**
+  - queue: `arccosh`, `cdist`, `cross`, `hsv_to_rgb`, `rgb_to_grayscale`, `rsqrt`, `sinc`
+  - recent gold: `divide_no_nan`, `empty_like`, `fabs`, `fliplr`, `flipud`, `gcd`
+- **Run 2b vs the 9B base:** run 2b's gain is reported only against the 9B base, whose generation is pending.
+- **9B vs 4B:** on the same v3 data, the 9B model did not beat the 4B on held-out (89 vs 93) or the clean queue (7 vs 7).
+- **Protocol rule 4:** run 2b scores 8/36 vs 7/36 on all queue ops via the exposed op `arctanh`. This is reported and does not change the selection.
+
 ## Results so far: base vs run 1 (graded 2026-12-09)
 Full table: `runs/results_table_r1.md` (JSON alongside). Grading: Keras's own tests on numpy, jax, mlx and openvino for the 53 Keras ops; 5 gates x 4 backends for the 128 held-out tasks. A task passes only if it passes everywhere.
 
@@ -60,7 +80,7 @@ Full table: `runs/results_table_r1.md` (JSON alongside). Grading: Keras's own te
 - **Held-out error analysis:** `runs/r1_heldout_error_analysis.md`.
 - **Repeat 4B base run:** a Kaggle run intended as the 9B baseline actually used the 4B model (MODEL left at 4B). Its files are `runs/*base4b_repeat*` and `runs/results_table_base_repeat.md`. It reproduces the 4B baseline exactly: Keras ops 1/53, held-out 0/128, same failure categories (99/181 outputs byte-identical). The notebooks now assert that TAG and MODEL agree. A real 9B base run is pending.
 - **Grader speed-up:** `keras_test_grader.py grade --fail-fast` stops testing an op after its first failing backend (used for r1 ops after the first 16). Backends run in the order numpy, jax, mlx, openvino, so overall pass/fail and the descriptive numpy pass rate are unaffected; per-backend counts are missing only for the backends after the first failing one. `--resume` continues an interrupted grading run.
-- **Selection:** pending run 2a and run 2b (pre-registered: held-out pass@1, then win rate as tie-breaker).
+- **Selection:** run 2a (see the section above).
 
 Base held-out baseline graded: 0/128 (89 crashes on invented API paths, 30 forbidden imports, 9 contract). Full base table: `runs/results_table_base.md`.
 
