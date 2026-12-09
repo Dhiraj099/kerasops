@@ -55,5 +55,22 @@
   "both": 0,
   "accepted_but_keras_fails": [],
   "keras_passes_but_rejected": {}
+ },
+ "r3": {
+  "verifier_accepts": 10,
+  "keras_passes": 10,
+  "both": 6,
+  "accepted_but_keras_fails": [
+   "gold:hypot",
+   "queue:ldexp",
+   "queue:logaddexp",
+   "queue:vdot"
+  ],
+  "keras_passes_but_rejected": {
+   "gold:gcd": "native_passthrough",
+   "queue:rgb_to_grayscale": "gate4_dtype",
+   "queue:arctanh": "native_passthrough",
+   "queue:arccosh": "gate2_forward"
+  }
  }
 }

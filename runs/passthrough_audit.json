@@ -207,5 +207,55 @@
     "backend.ops.numpy.cross"
    ]
   }
+ },
+ "Run 3": {
+  "splits": {
+   "Clean queue (32)": {
+    "tasks": 32,
+    "keras_tests": 5,
+    "genuine": 5
+   },
+   "Exposed queue (4)": {
+    "tasks": 4,
+    "keras_tests": 1,
+    "genuine": 0
+   },
+   "All queue (36)": {
+    "tasks": 36,
+    "keras_tests": 6,
+    "genuine": 5
+   },
+   "Recent gold (17)": {
+    "tasks": 17,
+    "keras_tests": 4,
+    "genuine": 3
+   },
+   "All Keras ops (53)": {
+    "tasks": 53,
+    "keras_tests": 10,
+    "genuine": 8
+   }
+  },
+  "passing_but_passthrough": [
+   "gold:gcd",
+   "queue:arctanh"
+  ],
+  "all_passthrough": {
+   "gold:gcd": [
+    "backend.ops.numpy.gcd"
+   ],
+   "queue:logspace": [
+    "backend.ops.numpy.logspace"
+   ],
+   "queue:triu": [
+    "backend.ops.numpy.triu"
+   ],
+   "queue:cross": [
+    "backend.ops.numpy.cross"
+   ],
+   "queue:arctanh": [
+    "backend.ops.numpy.arctanh"
+   ]
+  }
  }
 }
