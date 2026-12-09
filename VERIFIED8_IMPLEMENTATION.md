@@ -87,5 +87,5 @@ Keras-test results:
     run 2a `empty_like`, `gcd`, `cross`; run 2b `gcd`.
   - 4 are stricter checks: run 1 `rsqrt` (value at 0), run 1 `rgb_to_grayscale` (integer dtype),
     run 2b `erfc` (integer dtype), run 2b `lcm` (negative inputs).
-- **The passthrough finding changes the Keras-op counts**, under "Finding" in README.md
+- **The passthrough finding changes the Keras-op counts**, under "Finding" in docs/RESEARCH_LOG.md
   (`runs/passthrough_audit.md`). Run 2a's `cross` patch is withdrawn.

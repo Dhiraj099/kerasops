@@ -35,7 +35,8 @@ DATASET_FILES = [
 CODE_DIRS = ["scripts", "release"]
 NOTEBOOKS = ["kaggle_generate.ipynb", "kaggle_generate_r1.ipynb", "kaggle_generate_r2a.ipynb", "kaggle_generate_r2b.ipynb",
              "kaggle_generate_base9b.ipynb", "kaggle_reproduce.ipynb", "kaggle_release_adapter.ipynb",
-             "kaggle_batch_hv2_4b.ipynb", "kaggle_batch_hv2_9b.ipynb", "kaggle_batch_r3.ipynb", "kaggle_verified8.ipynb"]
+             "kaggle_batch_hv2_4b.ipynb", "kaggle_batch_hv2_9b.ipynb", "kaggle_batch_r3.ipynb", "kaggle_verified8.ipynb",
+             "kaggle_repair.ipynb"]
 
 
 def stage_dataset(tmp):
@@ -67,10 +68,13 @@ def stage_dataset(tmp):
     for f in ["SELECTION_PROTOCOL.md", "SELECTION_PROTOCOL_ADDENDUM_2.md", "SELECTION_RESULT.md", "SELECTION_RESULT_2.md",
               "RUN_COMPARISON.md", "RESULTS_TABLE_TEMPLATE.md", "HACKCULTURE_SUBMISSION.md",
               "VERIFIED8_IMPLEMENTATION.md", "VERIFIER_KNOWN_LIMITATIONS.md",
-              "SELECTION_PROTOCOL_ADDENDUM_3.md", "ADAPTIVE_DATA_STUDY.md",
+              "SELECTION_PROTOCOL_ADDENDUM_3.md", "ADAPTIVE_DATA_STUDY.md", "SELECTION_PROTOCOL_ADDENDUM_4.md",
               "MODEL_CARD.md", "KAGGLE_MODEL_DESCRIPTION.md", "LICENSE"]:
         if (ROOT / f).exists():
             shutil.copy2(ROOT / f, out / f)
+    if (ROOT / "docs").exists():
+        shutil.copytree(ROOT / "docs", out / "docs", dirs_exist_ok=True)
+    shutil.copy2(ROOT / "README.md", out / "PROJECT_README.md")   # the GitHub landing page
     shutil.copy2(ROOT / "DATASET_CARD.md", out / "README.md")
     return out
 
