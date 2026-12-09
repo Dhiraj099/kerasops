@@ -55,7 +55,7 @@ def stage_dataset(tmp):
     for d in ["explorer", "patches"]:
         if (ROOT / d).exists():
             shutil.copytree(ROOT / d, out / d, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"), dirs_exist_ok=True)
-    for f in ["SELECTION_PROTOCOL.md", "SELECTION_RESULT.md", "RUN_COMPARISON.md", "RESULTS_TABLE_TEMPLATE.md",
+    for f in ["SELECTION_PROTOCOL.md", "SELECTION_PROTOCOL_ADDENDUM_2.md", "SELECTION_RESULT.md", "RUN_COMPARISON.md", "RESULTS_TABLE_TEMPLATE.md",
               "MODEL_CARD.md", "KAGGLE_MODEL_DESCRIPTION.md", "LICENSE"]:
         if (ROOT / f).exists():
             shutil.copy2(ROOT / f, out / f)
