@@ -4,11 +4,11 @@
 
 > **Pre-registered model-selection rule:** The final model is chosen by **held-out synthetic `pass@1` (128 tasks)**, with **Adaption AutoScientist win rate** as tie-breaker. All runs are reported on all splits; the **32-op clean-queue headline is never used for selection** (it avoids selecting on the test set).
 
-## 1. Runs Overview (Status as of 2026-12-09 09:00 IST)
+## 1. Runs Overview (Status as of 2026-12-09 09:35 IST)
 
 | Run | Base Model | Dataset | Rows (Distinct Ops) | Adaption Run ID | Status |
 | --- | --- | --- | ---: | --- | --- |
-| **Run 1** | `Qwen/Qwen3.5-4B` | v2 | 1,494 (510) | `da0f12cb-b9f5-4d6d-9d61-7b368e87760a` | 2/3 rounds done; win rate **0.62 (interim)**; due ~11:30 IST |
+| **Run 1** | `Qwen/Qwen3.5-4B` | v2 | 1,494 (510) | `da0f12cb-b9f5-4d6d-9d61-7b368e87760a` | Succeeded 09:14 IST; 3/3 rounds; best win rate **0.6241** (target 0.7) |
 | **Run 2a** | `Qwen/Qwen3.5-4B` | v3 | 1,818 (618) | `40f3b0b4…` | Training; due tonight |
 | **Run 2b** | `Qwen/Qwen3.5-9B` | v3 | 1,818 (618) | `21dffc53…` | Training; due tomorrow morning |
 

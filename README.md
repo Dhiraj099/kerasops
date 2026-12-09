@@ -31,11 +31,11 @@ Pinned to keras@5c5480d (2026-12-07), keras-mlx@ccf75b0, keras-openvino@89acd6a.
 - Seed synthetic generator: 10/10 tasks pass all gates on 4 backends -> 44 rows; planted bugs are rejected (missing guard 10/10, public `ops` 10/10, single-where autodiff caught on jax).
 
 ## Runs (Adaption AutoScientist, all raw mode, SFT LoRA, augmentation 0, reasoning off, voucher)
-| Run | Model | Data | Run ID | State file |
-|---|---|---|---|---|
-| 1 | Qwen/Qwen3.5-4B | v2 (1,494) | da0f12cb-b9f5-4d6d-9d61-7b368e87760a | adaption_state.json |
-| 2a | Qwen/Qwen3.5-4B | v3 (1,818) | 40f3b0b4-8f63-4a84-95b4-469abb7f5c2d | state_v3_4b.json |
-| 2b | Qwen/Qwen3.5-9B | v3 (1,818) | 21dffc53-2890-4327-96ef-cdb83908e360 | state_v3_9b.json |
+| Run | Model | Data | Run ID | State file | Adaption result |
+|---|---|---|---|---|---|
+| 1 | Qwen/Qwen3.5-4B | v2 (1,494) | da0f12cb-b9f5-4d6d-9d61-7b368e87760a | adaption_state.json | succeeded 2026-12-09 09:14 IST, 3/3 rounds, best win rate 0.6241 (target 0.7) |
+| 2a | Qwen/Qwen3.5-4B | v3 (1,818) | 40f3b0b4-8f63-4a84-95b4-469abb7f5c2d | state_v3_4b.json | training |
+| 2b | Qwen/Qwen3.5-9B | v3 (1,818) | 21dffc53-2890-4327-96ef-cdb83908e360 | state_v3_9b.json | training |
 
 Base held-out baseline graded: 0/128 (89 crashes on invented API paths, 30 forbidden imports, 9 contract). Full base table: `runs/results_table_base.md`.
 
