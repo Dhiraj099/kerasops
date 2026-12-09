@@ -1,0 +1,26 @@
+{
+ "run": "3",
+ "run_id": "ac601297-09c4-4d1e-a620-27028f0a2935",
+ "dataset_id": "317c408e-efeb-47d2-aabd-4a69dadcbf59",
+ "dataset": "data/adaption_sft_v4.csv (2,298 rows)",
+ "model": "Qwen/Qwen3.5-4B",
+ "training_method": "instruction",
+ "status": "running",
+ "launched_ist": "2026-12-09 22:28",
+ "launch_settings": {
+  "data_format": "chat",
+  "augmentation": 0,
+  "hyperparams": {
+   "train_on_inputs": false,
+   "training_type": "lora"
+  },
+  "warm_start": null
+ },
+ "autoscientist_initial_recommendation": {
+  "n_epochs": 1,
+  "learning_rate": 1e-05,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "note": "pre-search recommendation shown by prepare; the run searches 3 iterations"
+ }
+}
