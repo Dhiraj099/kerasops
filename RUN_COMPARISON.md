@@ -1,6 +1,6 @@
 ## Run Comparison & Model Selection
 
-> Base 9B generation is pending; every `[TBD]` below depends on it.
+> Base 9B was generated with `Qwen/Qwen3.5-9B` (checked in every row of `runs/completions_base9b.jsonl`) and graded on 2026-12-09 (strict, including the TF-referenced image tests). An earlier "base 9B" file was really the 4B model and is kept as `base4b_repeat`.
 
 All runs were trained in Adaption AutoScientist raw mode (SFT LoRA, augmentation off, reasoning off, loss on answers only) with hyperparameters chosen by AutoScientist:
 - **Run 1 (`Qwen/Qwen3.5-4B`, v2, 1,494 rows):** LoRA `r=32`, 3 epochs, lr `5e-5`; Adaption win rate `0.6241`.
@@ -25,31 +25,31 @@ Every `pass@1` score requires passing all Keras unit tests across `numpy`, `jax`
 
 | Split (Tasks) | Base 9B | Run 2b (v3) [Δ vs. Base 9B] |
 |---|---:|---:|
-| **Held-out synthetic (128, selection metric)** | [TBD]/128 ([TBD]%) | 89/128 (69.5%) [+[TBD] pp] |
-| **Clean queue (32, headline)** | [TBD]/32 ([TBD]%) | 7/32 (21.9%) [+[TBD] pp] |
-| Exposed queue (4, disclosed) | [TBD]/4 ([TBD]%) | 1/4 (25.0%) [+[TBD] pp] |
-| All queue (36) | [TBD]/36 ([TBD]%) | 8/36 (22.2%) [+[TBD] pp] |
-| Recent-gold (17, separate) | [TBD]/17 ([TBD]%) | 4/17 (23.5%) [+[TBD] pp] |
-| All Keras ops (53) | [TBD]/53 ([TBD]%) | 12/53 (22.6%) [+[TBD] pp] |
+| **Held-out synthetic (128, selection metric)** | 0/128 (0.0%) | 89/128 (69.5%) [+69.5 pp] |
+| **Clean queue (32, headline)** | 0/32 (0.0%) | 7/32 (21.9%) [+21.9 pp] |
+| Exposed queue (4, disclosed) | 0/4 (0.0%) | 1/4 (25.0%) [+25.0 pp] |
+| All queue (36) | 0/36 (0.0%) | 8/36 (22.2%) [+22.2 pp] |
+| Recent-gold (17, separate) | 0/17 (0.0%) | 4/17 (23.5%) [+23.5 pp] |
+| All Keras ops (53) | 0/53 (0.0%) | 12/53 (22.6%) [+22.6 pp] |
 | Adaption LLM-judge win rate (tie-breaker only) | — | 0.6383 |
 
 ### Failure causes on the 53 Keras ops (every run, per the protocol's reporting rules)
 
 | Cause | Base 4B | Run 1 | Run 2a | Base 9B | Run 2b |
 |---|---:|---:|---:|---:|---:|
-| passed | 1 | 7 | 12 | [TBD] | 12 |
-| invented API path | 16 | 5 | 5 | [TBD] | 7 |
-| forbidden import | 13 | 0 | 0 | [TBD] | 0 |
-| cut off (rambling) | 21 | 0 | 1 | [TBD] | 1 |
-| undefined name | 0 | 0 | 2 | [TBD] | 4 |
-| contract (Gate 1) | 0 | 1 | 0 | [TBD] | 0 |
-| wrong logic | 2 | 40 | 33 | [TBD] | 29 |
+| passed | 1 | 7 | 12 | 0 | 12 |
+| invented API path | 16 | 5 | 5 | 27 | 7 |
+| forbidden import | 13 | 0 | 0 | 3 | 0 |
+| cut off (rambling) | 21 | 0 | 1 | 20 | 1 |
+| undefined name | 0 | 0 | 2 | 0 | 4 |
+| contract (Gate 1) | 0 | 1 | 0 | 0 | 0 |
+| wrong logic | 2 | 40 | 33 | 3 | 29 |
 
 ### Scaling & Selection
 
 - **Data scaling (v2 → v3 on 4B):** Run 2a vs. Run 1 shifts held-out `pass@1` from `87/128 (68.0%)` to `93/128 (72.7%)` (`+4.7 pp`) and clean-queue `pass@1` from `4/32 (12.5%)` to `6/32 (18.8%)` (`+6.3 pp`). Run 2a also differs in learning rate (`1e-4` vs `5e-5`, chosen by AutoScientist), so this is a v3-run vs v2-run comparison, not a pure data ablation.
-- **Model scaling (4B → 9B on v3):** Run 2b achieves `89/128 (69.5%)` held-out (`+[TBD] pp` over Base 9B) and `7/32 (21.9%)` clean-queue (`+[TBD] pp` over Base 9B), compared with Run 2a's `93/128 (72.7%)` held-out (`+72.7 pp` over Base 4B) and `6/32 (18.8%)` clean-queue (`+18.8 pp` over Base 4B). On the same v3 data, the 9B model scores lower on held-out and one op higher on the clean queue.
-- **Descriptive, not pre-registered:** Mean per-op NumPy Keras test pass rate across all 53 ops: Base 4B `8.0%` → Run 1 `56.7%` (`14` ops ≥90%) → Run 2a `59.2%` (`23` ops ≥90%); Base 9B `[TBD]%` → Run 2b `56.7%` (`21` ops ≥90%).
+- **Model scaling (4B → 9B on v3):** Run 2b achieves `89/128 (69.5%)` held-out (`+69.5 pp` over Base 9B) and `7/32 (21.9%)` clean-queue (`+21.9 pp` over Base 9B), compared with Run 2a's `93/128 (72.7%)` held-out (`+72.7 pp` over Base 4B) and `6/32 (18.8%)` clean-queue (`+18.8 pp` over Base 4B). On the same v3 data, the 9B model scores lower on held-out and one op higher on the clean queue.
+- **Descriptive, not pre-registered:** Mean per-op NumPy Keras test pass rate across all 53 ops, with the number of ops passing at least 90% of their NumPy tests (in brackets: of those, still failing somewhere, i.e. near-misses): Base 4B `8.0%`, 1 (0) → Run 1 `56.7%`, 21 (14) → Run 2a `59.2%`, 23 (11); Base 9B `6.8%`, 0 (0) → Run 2b `56.7%`, 21 (9). Like the 4B base, the 9B base mostly invents API paths (27 ops) or runs out of tokens (20 ops).
 
 **Model selection (per pre-registered `SELECTION_PROTOCOL.md`):** **Run 2a** is selected as the final released adapter based on the highest held-out synthetic `pass@1` (`93/128 = 72.7%`, ahead of Run 2b `89/128` and Run 1 `87/128`; no tie-breaker needed), without using the clean-queue headline for selection. The selection was recorded (`SELECTION_RESULT.md`) before any Run 2a/2b Keras-op result was graded. Per protocol rule 4: Run 2b scores higher than Run 2a on the clean queue (`7/32` vs. `6/32`, strict counting) and on all 36 queue ops (`8/36` vs. `6/36`); this is reported and does not change the selection. The two runs tie on all 53 Keras ops (`12/53`). Headline Keras-op counts are strict: three `tf.image`-referenced correctness tests that Keras skips without TensorFlow were re-run with TensorFlow, and Run 2a's `rgb_to_grayscale` fails one (it drops the channel axis); the TF-free counts are given in brackets. Released patches (`patches/`) come from Run 2a only.
 

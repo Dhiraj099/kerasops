@@ -1,0 +1,14 @@
+{
+ "n": 53,
+ "pass@1": 0.0,
+ "tests_pass_rate": 0.0,
+ "categories": {
+  "test_failure": 32,
+  "syntax_error": 20,
+  "import_error": 1
+ },
+ "by_split": {
+  "eval_queue": 0.0,
+  "eval_recent_gold": 0.0
+ }
+}

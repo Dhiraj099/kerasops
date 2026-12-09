@@ -44,15 +44,17 @@ Selection record: `SELECTION_RESULT.md`. It was committed from the held-out resu
 
 **Headline counts are strict.** Keras skips three image-op correctness tests when TensorFlow is not installed, because they use `tf.image` as the reference. Our grading environment has no TensorFlow (Keras's TF-free CI skips them too), so we re-ran exactly those tests with TensorFlow installed (`runs/tf_reference_check_*.jsonl`).
 
-| Split | Base 4B | Run 1 (4B, v2) | Run 2b (9B, v3) | **Run 2a (4B, v3), selected** |
-|---|---:|---:|---:|---:|
-| Held-out synthetic (selection metric) | 0/128 | 87/128 | 89/128 | **93/128 = 72.7%** |
-| Clean queue (headline) | 0/32 | 4/32 | 7/32 | 6/32 = 18.8% |
-| Exposed queue | 0/4 | 0/4 | 1/4 | 0/4 |
-| All queue | 0/36 | 4/36 | 8/36 | 6/36 |
-| Recent gold | 1/17 | 3/17 | 4/17 | **6/17 = 35.3%** |
-| All 53 Keras ops | 1/53 | 7/53 | 12/53 | 12/53 = 22.6% |
-| Adaption win rate (tie-breaker only) | – | 0.6241 | 0.6383 | 0.6791 |
+| Split | Base 4B | Base 9B | Run 1 (4B, v2) | Run 2b (9B, v3) | **Run 2a (4B, v3), selected** |
+|---|---:|---:|---:|---:|---:|
+| Held-out synthetic (selection metric) | 0/128 | 0/128 | 87/128 | 89/128 | **93/128 = 72.7%** |
+| Clean queue (headline) | 0/32 | 0/32 | 4/32 | 7/32 | 6/32 = 18.8% |
+| Exposed queue | 0/4 | 0/4 | 0/4 | 1/4 | 0/4 |
+| All queue | 0/36 | 0/36 | 4/36 | 8/36 | 6/36 |
+| Recent gold | 1/17 | 0/17 | 3/17 | 4/17 | **6/17 = 35.3%** |
+| All 53 Keras ops | 1/53 | 0/53 | 7/53 | 12/53 | 12/53 = 22.6% |
+| Adaption win rate (tie-breaker only) | – | – | 0.6241 | 0.6383 | 0.6791 |
+
+Base 9B (`Qwen/Qwen3.5-9B`, no adapter) is run 2b's matched base. It passes nothing: on the 53 Keras ops it invents API paths (27) or runs out of tokens (20).
 
 - **The TF check changes one result.** Run 2a's `rgb_to_grayscale` passes every TF-free test but fails the `tf.image` reference test, because it drops the channel axis. Run 1's `rgb_to_grayscale` and run 2a's `hsv_to_rgb` pass it.
 - **The TF-free counts, as Keras's TF-free CI would report them,** are run 2a 7/32 clean queue and 13/53 all Keras ops. The other runs' numbers are unchanged.
