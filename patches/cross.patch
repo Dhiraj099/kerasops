@@ -1,0 +1,110 @@
+diff --git a/keras/src/ops/numpy.py b/keras/src/ops/numpy.py
+index d7979ac1d..3aa72cb97 100644
+--- a/keras/src/ops/numpy.py
++++ b/keras/src/ops/numpy.py
+@@ -2290,9 +2290,7 @@ class Cross(Operation):
+             self.axisc = axisc
+ 
+     def call(self, x1, x2):
+-        return backend.ops.numpy.cross(
+-            x1, x2, self.axisa, self.axisb, self.axisc
+-        )
++        return _cross(x1, x2, self.axisa, self.axisb, self.axisc)
+ 
+     def compute_output_spec(self, x1, x2):
+         x1_shape = list(x1.shape)
+@@ -2368,7 +2366,7 @@ def cross(x1, x2, axisa=-1, axisb=-1, axisc=-1, axis=None):
+         return Cross(
+             axisa=axisa, axisb=axisb, axisc=axisc, axis=axis
+         ).symbolic_call(x1, x2)
+-    return backend.ops.numpy.cross(
++    return _cross(
+         x1,
+         x2,
+         axisa=axisa,
+@@ -2378,6 +2376,50 @@ def cross(x1, x2, axisa=-1, axisb=-1, axisc=-1, axis=None):
+     )
+ 
+ 
++def _cross(x1, x2, axisa=-1, axisb=-1, axisc=-1, axis=None):
++    if not config._use_backend_agnostic_ops() and hasattr(
++        backend.ops.numpy, "cross"
++    ):
++        return backend.ops.numpy.cross(
++            x1, x2, axisa=axisa, axisb=axisb, axisc=axisc, axis=axis
++        )
++    x1 = backend.ops.convert_to_tensor(x1)
++    x2 = backend.ops.convert_to_tensor(x2)
++    dtype = dtypes.result_type(x1.dtype, x2.dtype) if axis is None else x1.dtype
++    x1 = backend.ops.cast(x1, dtype)
++    x2 = backend.ops.cast(x2, dtype)
++    if axis is not None:
++        axisa = axis
++        axisb = axis
++        axisc = axis
++    x1 = backend.ops.numpy.moveaxis(x1, axisa, -1)
++    x2 = backend.ops.numpy.moveaxis(x2, axisb, -1)
++    x1_dim = backend.ops.shape(x1)[-1]
++    x2_dim = backend.ops.shape(x2)[-1]
++    if x1_dim not in (2, 3) or x2_dim not in (2, 3):
++        raise ValueError(
++            "Both input arrays must be (arrays of) 2 or 3-dimensional "
++            f"vectors, but they are {x1_dim} and {x2_dim} dimensional "
++            "instead."
++        )
++
++    def _pad_2d_vector_to_3d(x):
++        if backend.ops.shape(x)[-1] == 2:
++            return backend.ops.numpy.pad(
++                x, [(0, 0)] * (len(x.shape) - 1) + [(0, 1)]
++            )
++        return x
++
++    x1 = _pad_2d_vector_to_3d(x1)
++    x2 = _pad_2d_vector_to_3d(x2)
++
++    c = backend.ops.numpy.cross(x1, x2)
++
++    if x1_dim == 2 and x2_dim == 2:
++        return c[..., 2]
++    return backend.ops.numpy.moveaxis(c, -1, axisc)
++
++
+ class Cumprod(Operation):
+     def __init__(self, axis=None, dtype=None, *, name=None):
+         super().__init__(name=name)
+diff --git a/keras/src/ops/numpy_test.py b/keras/src/ops/numpy_test.py
+index dd3bb96ac..8259f0153 100644
+--- a/keras/src/ops/numpy_test.py
++++ b/keras/src/ops/numpy_test.py
+@@ -3998,7 +3998,11 @@ class NumpyTwoInputOpsCorrectnessTest(testing.TestCase):
+             knp.RightShift()(False, x), np.right_shift(False, x)
+         )
+ 
+-    def test_cross(self):
++    @parameterized.named_parameters(named_product(BACKEND_AGNOSTIC_OPS))
++    def test_cross(self, backend_agnostic_ops):
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
++
+         def cross_3d_2d(a, b):
+             # `a` holds 3D vectors, `b` holds 2D vectors (implicit z=0).
+             a0, a1, a2 = a[..., 0], a[..., 1], a[..., 2]
+@@ -10329,11 +10333,15 @@ class NumpyDtypeTest(testing.TestCase):
+         )
+ 
+     @parameterized.named_parameters(
+-        named_product(dtypes=itertools.combinations(ALL_DTYPES, 2))
++        named_product(
++            BACKEND_AGNOSTIC_OPS, dtypes=itertools.combinations(ALL_DTYPES, 2)
++        )
+     )
+-    def test_cross(self, dtypes):
++    def test_cross(self, backend_agnostic_ops, dtypes):
+         import jax.numpy as jnp
+ 
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
+         dtype1, dtype2 = dtypes
+         x1 = knp.ones((1, 1, 3), dtype=dtype1)
+         x2 = knp.ones((1, 1, 3), dtype=dtype2)

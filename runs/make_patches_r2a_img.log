@@ -1,0 +1,24 @@
+13 tasks with a passing completion; 2 selected (splits=eval_queue, ops=hsv_to_rgb,rgb_to_grayscale)
+== hsv_to_rgb (image, queue:hsv_to_rgb, sample 0)
+  patched tree:
+    default_flag     numpy     16/18 passed, 2 skipped
+    default_flag     jax       16/18 passed, 2 skipped
+    default_flag     mlx       16/18 passed, 2 skipped
+    default_flag     openvino  16/18 passed, 2 skipped
+    forced_agnostic  numpy     16/18 passed, 2 skipped
+    forced_agnostic  jax       16/18 passed, 2 skipped
+    forced_agnostic  mlx       16/18 passed, 2 skipped
+    forced_agnostic  openvino  16/18 passed, 2 skipped
+  -> verified {'added': 122, 'removed': 12} []
+== rgb_to_grayscale (image, queue:rgb_to_grayscale, sample 0)
+  patched tree:
+    default_flag     numpy     14/16 passed, 2 skipped
+    default_flag     jax       14/16 passed, 2 skipped
+    default_flag     mlx       14/16 passed, 2 skipped
+    default_flag     openvino  14/16 passed, 2 skipped
+    forced_agnostic  numpy     14/16 passed, 2 skipped
+    forced_agnostic  jax       14/16 passed, 2 skipped
+    forced_agnostic  mlx       14/16 passed, 2 skipped
+    forced_agnostic  openvino  14/16 passed, 2 skipped
+  -> verified {'added': 65, 'removed': 11} []
+{"verified": 2}

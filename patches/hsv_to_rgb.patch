@@ -1,0 +1,218 @@
+diff --git a/.github/workflows/config/tf_free_ignored_tests.txt b/.github/workflows/config/tf_free_ignored_tests.txt
+index 6bb22127c..2a3217521 100644
+--- a/.github/workflows/config/tf_free_ignored_tests.txt
++++ b/.github/workflows/config/tf_free_ignored_tests.txt
+@@ -120,7 +120,8 @@ keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_extract_patches_(5, 5
+ keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_extract_patches_(5, 5)_none_1_valid
+ keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_extract_patches_(5, 5)_none_3_same
+ keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_extract_patches_(5, 5)_none_3_valid
+-keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_hsv_to_rgb
++keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_hsv_to_rgb_backend_agnostic
++keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_hsv_to_rgb_backend_specific
+ keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_map_coordinates_constant_padding
+ keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_pad_images0
+ keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_pad_images1
+diff --git a/keras/src/ops/image.py b/keras/src/ops/image.py
+index 1d4d9de50..68a5100d1 100644
+--- a/keras/src/ops/image.py
++++ b/keras/src/ops/image.py
+@@ -1,8 +1,10 @@
+ from keras.src import backend
+ from keras.src import ops
+ from keras.src.api_export import keras_export
++from keras.src.backend import config
+ from keras.src.backend.common import KerasTensor
+ from keras.src.backend.common import any_symbolic_tensors
++from keras.src.backend.common import dtypes
+ from keras.src.backend.common import is_float_dtype
+ from keras.src.backend.common import is_int_dtype
+ from keras.src.backend.common import standardize_data_format
+@@ -177,9 +179,7 @@ class HSVToRGB(Operation):
+         self.data_format = standardize_data_format(data_format)
+ 
+     def call(self, images):
+-        return backend.ops.image.hsv_to_rgb(
+-            images, data_format=self.data_format
+-        )
++        return _hsv_to_rgb(images, data_format=self.data_format)
+ 
+     def compute_output_spec(self, images):
+         images_shape = list(images.shape)
+@@ -248,7 +248,94 @@ def hsv_to_rgb(images, data_format=None):
+     """
+     if any_symbolic_tensors((images,)):
+         return HSVToRGB(data_format=data_format).symbolic_call(images)
+-    return backend.ops.image.hsv_to_rgb(images, data_format=data_format)
++    return _hsv_to_rgb(images, data_format=data_format)
++
++
++def _hsv_to_rgb(images, data_format=None):
++    if not config._use_backend_agnostic_ops() and hasattr(
++        backend.ops.image, "hsv_to_rgb"
++    ):
++        return backend.ops.image.hsv_to_rgb(images, data_format=data_format)
++    images = backend.ops.convert_to_tensor(images)
++    if not dtypes.is_float_dtype(images.dtype):
++        raise ValueError(
++            "Invalid images dtype: expected float dtype. "
++            f"Received: images.dtype={standardize_dtype(images.dtype)}"
++        )
++    data_format = standardize_data_format(data_format)
++    channels_axis = -1 if data_format == "channels_last" else -3
++    if len(images.shape) not in (3, 4):
++        raise ValueError(
++            "Invalid images rank: expected rank 3 (single image) "
++            "or rank 4 (batch of images). Received input with shape: "
++            f"images.shape={images.shape}"
++        )
++    hue, saturation, value = backend.ops.numpy.split(images, 3, channels_axis)
++    hue = backend.ops.numpy.squeeze(hue, channels_axis)
++    saturation = backend.ops.numpy.squeeze(saturation, channels_axis)
++    value = backend.ops.numpy.squeeze(value, channels_axis)
++
++    def hsv_planes_to_rgb_planes(hue, saturation, value):
++        dh = backend.ops.numpy.mod(
++            hue, backend.ops.cast(1.0, images.dtype)
++        ) * backend.ops.cast(6.0, images.dtype)
++        dr = backend.ops.numpy.clip(
++            backend.ops.numpy.abs(
++                backend.ops.numpy.subtract(
++                    dh, backend.ops.cast(3.0, images.dtype)
++                )
++            )
++            - backend.ops.cast(1.0, images.dtype),
++            backend.ops.cast(0.0, images.dtype),
++            backend.ops.cast(1.0, images.dtype),
++        )
++        dg = backend.ops.numpy.clip(
++            backend.ops.cast(2.0, images.dtype)
++            - backend.ops.numpy.abs(
++                backend.ops.numpy.subtract(
++                    dh, backend.ops.cast(2.0, images.dtype)
++                )
++            ),
++            backend.ops.cast(0.0, images.dtype),
++            backend.ops.cast(1.0, images.dtype),
++        )
++        db = backend.ops.numpy.clip(
++            backend.ops.cast(2.0, images.dtype)
++            - backend.ops.numpy.abs(
++                backend.ops.numpy.subtract(
++                    dh, backend.ops.cast(4.0, images.dtype)
++                )
++            ),
++            backend.ops.cast(0.0, images.dtype),
++            backend.ops.cast(1.0, images.dtype),
++        )
++        one_minus_s = backend.ops.numpy.subtract(
++            backend.ops.cast(1.0, images.dtype), saturation
++        )
++        red = backend.ops.numpy.multiply(
++            value,
++            backend.ops.numpy.add(
++                one_minus_s, backend.ops.numpy.multiply(saturation, dr)
++            ),
++        )
++        green = backend.ops.numpy.multiply(
++            value,
++            backend.ops.numpy.add(
++                one_minus_s, backend.ops.numpy.multiply(saturation, dg)
++            ),
++        )
++        blue = backend.ops.numpy.multiply(
++            value,
++            backend.ops.numpy.add(
++                one_minus_s, backend.ops.numpy.multiply(saturation, db)
++            ),
++        )
++        return red, green, blue
++
++    images = backend.ops.numpy.stack(
++        hsv_planes_to_rgb_planes(hue, saturation, value), axis=channels_axis
++    )
++    return images
+ 
+ 
+ class Resize(Operation):
+diff --git a/keras/src/ops/image_test.py b/keras/src/ops/image_test.py
+index 8fda33b9e..c18926a7c 100644
+--- a/keras/src/ops/image_test.py
++++ b/keras/src/ops/image_test.py
+@@ -19,6 +19,11 @@ from keras.src.ops import numpy as knp
+ from keras.src.testing.test_utils import named_product
+ from keras.src.utils.module_utils import tensorflow as tf
+ 
++BACKEND_AGNOSTIC_OPS = [
++    {"testcase_name": "backend_specific", "backend_agnostic_ops": False},
++    {"testcase_name": "backend_agnostic", "backend_agnostic_ops": True},
++]
++
+ 
+ def _bf16_exact(shape):
+     """Random float32 values exactly representable in bfloat16.
+@@ -1691,7 +1696,10 @@ class ImageOpsCorrectnessTest(testing.TestCase):
+         out = kimage.RGBToHSV()(x)
+         self.assertAllClose(out, ref_out.numpy())
+ 
+-    def test_hsv_to_rgb(self):
++    @parameterized.named_parameters(named_product(BACKEND_AGNOSTIC_OPS))
++    def test_hsv_to_rgb(self, backend_agnostic_ops):
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
+         # Test channels_last
+         x = np.random.random((50, 50, 3)).astype("float32")
+         out = kimage.hsv_to_rgb(x)
+@@ -3405,8 +3413,12 @@ class ImageOpsDtypeTest(testing.TestCase):
+             kimage.GaussianBlur().symbolic_call(images), expected_dtype
+         )
+ 
+-    @parameterized.named_parameters(named_product(dtype=FLOAT_DTYPES))
+-    def test_hsv_to_rgb(self, dtype):
++    @parameterized.named_parameters(
++        named_product(BACKEND_AGNOSTIC_OPS, dtype=FLOAT_DTYPES)
++    )
++    def test_hsv_to_rgb(self, backend_agnostic_ops, dtype):
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
+         images = knp.ones((10, 10, 3), dtype=dtype)
+         expected_dtype = dtype
+ 
+@@ -3624,7 +3636,10 @@ class ImageOpsBehaviorTests(testing.TestCase):
+         ):
+             kimage.rgb_to_hsv(invalid_image, data_format="channels_first")
+ 
+-    def test_hsv_to_rgb_invalid_channels(self):
++    @parameterized.named_parameters(named_product(BACKEND_AGNOSTIC_OPS))
++    def test_hsv_to_rgb_invalid_channels(self, backend_agnostic_ops):
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
+         invalid_image = np.random.uniform(size=(4, 4, 3)).astype("float32")
+         with self.assertRaises(Exception):
+             kimage.hsv_to_rgb(invalid_image, data_format="channels_first")
+@@ -3653,8 +3668,12 @@ class ImageOpsBehaviorTests(testing.TestCase):
+         ):
+             kimage.hsv_to_rgb(invalid_image, data_format="channels_first")
+ 
+-    @parameterized.named_parameters(named_product(rank=[2, 5]))
+-    def test_hsv_to_rgb_invalid_rank(self, rank):
++    @parameterized.named_parameters(
++        named_product(BACKEND_AGNOSTIC_OPS, rank=[2, 5])
++    )
++    def test_hsv_to_rgb_invalid_rank(self, backend_agnostic_ops, rank):
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
+         shape = [3] * rank
+         invalid_image = np.random.uniform(size=shape)
+         with self.assertRaisesRegex(
+@@ -3671,7 +3690,10 @@ class ImageOpsBehaviorTests(testing.TestCase):
+         ):
+             kimage.hsv_to_rgb(invalid_image)
+ 
+-    def test_hsv_to_rgb_invalid_dtype(self):
++    @parameterized.named_parameters(named_product(BACKEND_AGNOSTIC_OPS))
++    def test_hsv_to_rgb_invalid_dtype(self, backend_agnostic_ops):
++        config._set_use_backend_agnostic_ops(backend_agnostic_ops)
++        self.addCleanup(config._set_use_backend_agnostic_ops, False)
+         invalid_image = np.random.uniform(size=(10, 10, 3)).astype("int32")
+         with self.assertRaisesRegex(
+             ValueError, "Invalid images dtype: expected float dtype."

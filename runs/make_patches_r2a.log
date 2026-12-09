@@ -1,0 +1,79 @@
+13 tasks with a passing completion; 7 selected (splits=eval_queue, ops=all)
+== arccosh (numpy, queue:arccosh, sample 0)
+  patched tree:
+    default_flag     numpy     26/26 passed
+    default_flag     jax       26/26 passed
+    default_flag     mlx       26/26 passed
+    default_flag     openvino  26/26 passed
+    forced_agnostic  numpy     26/26 passed
+    forced_agnostic  jax       26/26 passed
+    forced_agnostic  mlx       26/26 passed
+    forced_agnostic  openvino  26/26 passed
+  -> verified {'added': 31, 'removed': 5} []
+== cdist (math, queue:cdist, sample 0)
+  patched tree:
+    default_flag     numpy     80/80 passed
+    default_flag     jax       80/80 passed
+    default_flag     mlx       80/80 passed
+    default_flag     openvino  80/80 passed
+    forced_agnostic  numpy     80/80 passed
+    forced_agnostic  jax       80/80 passed
+    forced_agnostic  mlx       80/80 passed
+    forced_agnostic  openvino  80/80 passed
+  -> verified {'added': 37, 'removed': 6} []
+== cross (numpy, queue:cross, sample 0)
+  patched tree:
+    default_flag     numpy     114/114 passed
+    default_flag     jax       114/114 passed
+    default_flag     mlx       114/114 passed
+    default_flag     openvino  114/114 passed
+    forced_agnostic  numpy     114/114 passed
+    forced_agnostic  jax       114/114 passed
+    forced_agnostic  mlx       114/114 passed
+    forced_agnostic  openvino  114/114 passed
+  -> verified {'added': 57, 'removed': 7} []
+== hsv_to_rgb (image, queue:hsv_to_rgb, sample 0)
+  patched tree:
+    default_flag     numpy     16/18 passed, 2 failed
+    default_flag     jax       16/18 passed, 2 failed
+    default_flag     mlx       16/18 passed, 2 failed
+    default_flag     openvino  16/18 passed, 2 failed
+    forced_agnostic  numpy     16/18 passed, 2 failed
+    forced_agnostic  jax       16/18 passed, 2 failed
+    forced_agnostic  mlx       16/18 passed, 2 failed
+    forced_agnostic  openvino  16/18 passed, 2 failed
+  -> failed {'added': 120, 'removed': 11} ['default_flag/numpy: 2 failed', 'default_flag/jax: 2 failed', 'default_flag/mlx: 2 failed']
+== rgb_to_grayscale (image, queue:rgb_to_grayscale, sample 0)
+  patched tree:
+    default_flag     numpy     14/16 passed, 2 failed
+    default_flag     jax       14/16 passed, 2 failed
+    default_flag     mlx       14/16 passed, 2 failed
+    default_flag     openvino  14/16 passed, 2 failed
+    forced_agnostic  numpy     14/16 passed, 2 failed
+    forced_agnostic  jax       14/16 passed, 2 failed
+    forced_agnostic  mlx       14/16 passed, 2 failed
+    forced_agnostic  openvino  14/16 passed, 2 failed
+  -> failed {'added': 63, 'removed': 10} ['default_flag/numpy: 2 failed', 'default_flag/jax: 2 failed', 'default_flag/mlx: 2 failed']
+== rsqrt (math, queue:rsqrt, sample 0)
+  patched tree:
+    default_flag     numpy     22/22 passed
+    default_flag     jax       22/22 passed
+    default_flag     mlx       22/22 passed
+    default_flag     openvino  22/22 passed
+    forced_agnostic  numpy     22/22 passed
+    forced_agnostic  jax       22/22 passed
+    forced_agnostic  mlx       22/22 passed
+    forced_agnostic  openvino  22/22 passed
+  -> verified {'added': 24, 'removed': 5} []
+== sinc (numpy, queue:sinc, sample 0)
+  patched tree:
+    default_flag     numpy     26/26 passed
+    default_flag     jax       26/26 passed
+    default_flag     mlx       26/26 passed
+    default_flag     openvino  26/26 passed
+    forced_agnostic  numpy     26/26 passed
+    forced_agnostic  jax       26/26 passed
+    forced_agnostic  mlx       26/26 passed
+    forced_agnostic  openvino  26/26 passed
+  -> failed {'added': 34, 'removed': 5} ['ruff not clean on keras/src/ops/numpy.py']
+{"verified": 4, "failed": 3}

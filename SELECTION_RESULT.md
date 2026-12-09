@@ -24,3 +24,13 @@ yet; run 2b's gains will be reported against it only.
 Answers checked as genuine before grading:
 - run 2a: 181 answers from Qwen3.5-4B + its adapter; only 4 of 181 identical to run 1's, so it is not run 1's adapter.
 - run 2b: 181 answers from Qwen3.5-9B + its adapter.
+
+## Addendum (after Keras-op grading): TensorFlow reference tests
+Three image-op correctness tests need TensorFlow and are skipped in our TF-free grading environment, as they are in Keras's TF-free CI. Re-running exactly those tests with TensorFlow installed shows that run 2a's `rgb_to_grayscale` is wrong (it drops the channel axis).
+
+| Count | Run 2a clean queue | Run 2a all Keras ops |
+|---|---:|---:|
+| Strict, reported as the headline | 6/32 | 12/53 |
+| TF-free | 7/32 | 13/53 |
+
+This does not affect the selection, which uses held-out pass@1 only. Under strict counting, run 2b scores higher on the clean queue (7/32); per protocol rule 4, this is reported and the selection stands.

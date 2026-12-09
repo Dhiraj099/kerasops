@@ -7,8 +7,7 @@
  "commit": "5c5480d819bbc0d9c300b1593c6e22b9f9b3337e",
  "grader": {
   "passed": true,
-  "category": "ok",
-  "graded_by": "keras_test_grader.py grade (numpy,jax,mlx,openvino, flag forced)"
+  "category": "ok"
  },
  "notes": [],
  "pytest_plugins": [],
@@ -259,7 +258,7 @@
  },
  "lines": {
   "keras/src/ops/math.py": {
-   "added": 15,
+   "added": 16,
    "removed": 2
   },
   "keras/src/ops/math_test.py": {
@@ -267,12 +266,13 @@
    "removed": 3
   },
   "total": {
-   "added": 23,
+   "added": 24,
    "removed": 5
   }
  },
  "applies_cleanly": true,
  "verdict": "verified",
  "verdict_reasons": [],
- "patch": "/home/claude/kops/patches/rsqrt.patch"
+ "patch": "patches/rsqrt.patch",
+ "provenance": "run 2a (40f3b0b4), the selected model; greedy pass@1 answer"
 }

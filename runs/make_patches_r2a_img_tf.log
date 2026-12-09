@@ -1,0 +1,42 @@
+13 tasks with a passing completion; 2 selected (splits=eval_queue, ops=hsv_to_rgb,rgb_to_grayscale)
+== hsv_to_rgb (image, queue:hsv_to_rgb, sample 0)
+  baseline (pristine tree):
+    default_flag     numpy     10/10 passed
+    default_flag     jax       10/10 passed
+    default_flag     mlx       10/10 passed
+    default_flag     openvino  10/10 passed
+    forced_agnostic  numpy     10/10 passed
+    forced_agnostic  jax       10/10 passed
+    forced_agnostic  mlx       10/10 passed
+    forced_agnostic  openvino  10/10 passed
+  patched tree:
+    default_flag     numpy     18/18 passed
+    default_flag     jax       18/18 passed
+    default_flag     mlx       18/18 passed
+    default_flag     openvino  18/18 passed
+    forced_agnostic  numpy     18/18 passed
+    forced_agnostic  jax       18/18 passed
+    forced_agnostic  mlx       18/18 passed
+    forced_agnostic  openvino  18/18 passed
+  -> verified {'added': 122, 'removed': 12} []
+== rgb_to_grayscale (image, queue:rgb_to_grayscale, sample 0)
+  baseline (pristine tree):
+    default_flag     numpy     9/9 passed
+    default_flag     jax       9/9 passed
+    default_flag     mlx       9/9 passed
+    default_flag     openvino  9/9 passed
+    forced_agnostic  numpy     9/9 passed
+    forced_agnostic  jax       9/9 passed
+    forced_agnostic  mlx       9/9 passed
+    forced_agnostic  openvino  9/9 passed
+  patched tree:
+    default_flag     numpy     15/16 passed, 1 failed
+    default_flag     jax       15/16 passed, 1 failed
+    default_flag     mlx       15/16 passed, 1 failed
+    default_flag     openvino  15/16 passed, 1 failed
+    forced_agnostic  numpy     14/16 passed, 2 failed
+    forced_agnostic  jax       14/16 passed, 2 failed
+    forced_agnostic  mlx       14/16 passed, 2 failed
+    forced_agnostic  openvino  14/16 passed, 2 failed
+  -> failed {'added': 65, 'removed': 11} ['default_flag/numpy: 1 failed', 'default_flag/jax: 1 failed', 'default_flag/mlx: 1 failed']
+{"verified": 1, "failed": 1}

@@ -1,5 +1,5 @@
 diff --git a/keras/src/ops/math.py b/keras/src/ops/math.py
-index 6598744b2..c0a9b275a 100644
+index 6598744b2..ba4593a88 100644
 --- a/keras/src/ops/math.py
 +++ b/keras/src/ops/math.py
 @@ -7,6 +7,7 @@ from keras.src.api_export import keras_export
@@ -10,7 +10,7 @@ index 6598744b2..c0a9b275a 100644
  from keras.src.backend.common.dtypes import canonicalize_dtype
  from keras.src.backend.common.dtypes import promote_to_float_dtype
  from keras.src.backend.common.dtypes import result_type
-@@ -1154,8 +1155,20 @@ def istft(
+@@ -1154,8 +1155,21 @@ def istft(
      )
  
  
@@ -20,9 +20,10 @@ index 6598744b2..c0a9b275a 100644
 +    ):
 +        return backend.ops.math.rsqrt(x)
 +    x = backend.ops.convert_to_tensor(x)
-+    x = backend.ops.cast(x, dtypes.promote_to_float_dtype(x.dtype))
++    dtype = dtypes.promote_to_float_dtype(x.dtype)
++    x = backend.ops.cast(x, dtype)
 +    return backend.ops.numpy.divide(
-+        backend.ops.numpy.ones_like(x), backend.ops.numpy.sqrt(x)
++        backend.ops.cast(1.0, dtype), backend.ops.numpy.sqrt(x)
 +    )
 +
 +
@@ -32,7 +33,7 @@ index 6598744b2..c0a9b275a 100644
      promote_to_float = True
  
  
-@@ -1177,7 +1190,7 @@ def rsqrt(x):
+@@ -1177,7 +1191,7 @@ def rsqrt(x):
      """
      if any_symbolic_tensors((x,)):
          return Rsqrt().symbolic_call(x)

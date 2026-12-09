@@ -1,0 +1,13 @@
+1 tasks with a passing completion; 1 selected (splits=eval_queue, ops=sinc)
+== sinc (numpy, queue:sinc, sample 0)
+  patched tree:
+    default_flag     numpy     26/26 passed
+    default_flag     jax       26/26 passed
+    default_flag     mlx       26/26 passed
+    default_flag     openvino  26/26 passed
+    forced_agnostic  numpy     26/26 passed
+    forced_agnostic  jax       26/26 passed
+    forced_agnostic  mlx       26/26 passed
+    forced_agnostic  openvino  26/26 passed
+  -> verified {'added': 33, 'removed': 5} []
+{"verified": 1}

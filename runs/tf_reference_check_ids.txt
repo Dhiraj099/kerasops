@@ -1,0 +1,3 @@
+keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_hsv_to_rgb
+keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_rgb_to_grayscale
+keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_rgb_to_hsv

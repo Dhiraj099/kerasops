@@ -38,24 +38,31 @@ Pinned to keras@5c5480d (2026-12-07), keras-mlx@ccf75b0, keras-openvino@89acd6a.
 | 2b | Qwen/Qwen3.5-9B | v3 (1,818) | 21dffc53-2890-4327-96ef-cdb83908e360 | state_v3_9b.json | succeeded 2026-12-09 10:05 IST, 3/3 rounds, best win rate 0.6383 (LoRA r16, 6 epochs, lr 1e-4) |
 
 ## Results: all runs (selected model: run 2a)
-Full tables: `runs/results_table_all.md`, `RUN_COMPARISON.md`. Selection record: `SELECTION_RESULT.md`. It was committed from the held-out results before any 2a/2b Keras-op result was graded.
+Full tables: `runs/results_table_all_strict.md` (headline), `runs/results_table_all.md` (TF-free count), `RUN_COMPARISON.md`.
+Selection record: `SELECTION_RESULT.md`. It was committed from the held-out results before any 2a/2b Keras-op result was graded.
+
+**Headline counts are strict.** Keras skips three image-op correctness tests when TensorFlow is not installed, because they use `tf.image` as the reference. Our grading environment has no TensorFlow (Keras's TF-free CI skips them too), so we re-ran exactly those tests with TensorFlow installed (`runs/tf_reference_check_*.jsonl`).
 
 | Split | Base 4B | Run 1 (4B, v2) | Run 2b (9B, v3) | **Run 2a (4B, v3), selected** |
 |---|---:|---:|---:|---:|
 | Held-out synthetic (selection metric) | 0/128 | 87/128 | 89/128 | **93/128 = 72.7%** |
-| Clean queue (headline) | 0/32 | 4/32 | 7/32 | **7/32 = 21.9%** |
+| Clean queue (headline) | 0/32 | 4/32 | 7/32 | 6/32 = 18.8% |
 | Exposed queue | 0/4 | 0/4 | 1/4 | 0/4 |
-| All queue | 0/36 | 4/36 | 8/36 | 7/36 |
+| All queue | 0/36 | 4/36 | 8/36 | 6/36 |
 | Recent gold | 1/17 | 3/17 | 4/17 | **6/17 = 35.3%** |
-| All 53 Keras ops | 1/53 | 7/53 | 12/53 | **13/53 = 24.5%** |
+| All 53 Keras ops | 1/53 | 7/53 | 12/53 | 12/53 = 22.6% |
 | Adaption win rate (tie-breaker only) | – | 0.6241 | 0.6383 | 0.6791 |
 
-- **Keras ops run 2a passes:**
-  - queue: `arccosh`, `cdist`, `cross`, `hsv_to_rgb`, `rgb_to_grayscale`, `rsqrt`, `sinc`
+- **The TF check changes one result.** Run 2a's `rgb_to_grayscale` passes every TF-free test but fails the `tf.image` reference test, because it drops the channel axis. Run 1's `rgb_to_grayscale` and run 2a's `hsv_to_rgb` pass it.
+- **The TF-free counts, as Keras's TF-free CI would report them,** are run 2a 7/32 clean queue and 13/53 all Keras ops. The other runs' numbers are unchanged.
+- **Small finding for Keras:** in TF-free CI, nothing checks `rgb_to_grayscale`'s output values or shape. Its only correctness test needs TensorFlow, and the shape tests go through the symbolic path.
+- **Keras ops run 2a passes (strict):**
+  - queue: `arccosh`, `cdist`, `cross`, `hsv_to_rgb`, `rsqrt`, `sinc`
   - recent gold: `divide_no_nan`, `empty_like`, `fabs`, `fliplr`, `flipud`, `gcd`
+- **Protocol rule 4:** run 2b scores higher than run 2a on the clean queue (7/32 vs 6/32) and all queue (8/36 vs 7/36 TF-free, 6/36 strict). This is reported and does not change the selection, which uses held-out pass@1 only. The two runs tie on all 53 Keras ops (12/53).
 - **Run 2b vs the 9B base:** run 2b's gain is reported only against the 9B base, whose generation is pending.
-- **9B vs 4B:** on the same v3 data, the 9B model did not beat the 4B on held-out (89 vs 93) or the clean queue (7 vs 7).
-- **Protocol rule 4:** run 2b scores 8/36 vs 7/36 on all queue ops via the exposed op `arctanh`. This is reported and does not change the selection.
+- **9B vs 4B:** on the same v3 data, the 9B model scores lower on held-out (89 vs 93).
+- **Patches:** `patches/` holds run 2a's 6 verified queue ops. `rgb_to_grayscale` is in `patches/not_released/`. See `patches/INDEX.md`.
 
 ## Results so far: base vs run 1 (graded 2026-12-09)
 Full table: `runs/results_table_r1.md` (JSON alongside). Grading: Keras's own tests on numpy, jax, mlx and openvino for the 53 Keras ops; 5 gates x 4 backends for the 128 held-out tasks. A task passes only if it passes everywhere.

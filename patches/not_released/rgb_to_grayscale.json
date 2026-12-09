@@ -1,0 +1,495 @@
+{
+ "op": "rgb_to_grayscale",
+ "module": "image",
+ "task_id": "queue:rgb_to_grayscale",
+ "split": "eval_queue",
+ "sample_id": 0,
+ "commit": "5c5480d819bbc0d9c300b1593c6e22b9f9b3337e",
+ "grader": {
+  "passed": true,
+  "category": "ok"
+ },
+ "notes": [
+  "renamed tests updated in .github/workflows/config/tf_free_ignored_tests.txt (they need TensorFlow as the reference and stay skipped in TF-free CI)"
+ ],
+ "pytest_plugins": [],
+ "gate1": {
+  "passed": true,
+  "category": "ok",
+  "details": [
+   "All Gate-1 contract checks passed.",
+   "Warning: static `.shape[...]`/`tuple(.shape)` use; fine for static dims, prefer `backend.ops.shape(x)` if the dim can be dynamic."
+  ]
+ },
+ "lint": {
+  "ruff": "ruff 0.17.3",
+  "pristine": {
+   "keras/src/ops/image.py": {
+    "check_ok": true,
+    "format_ok": true,
+    "output": ""
+   },
+   "keras/src/ops/image_test.py": {
+    "check_ok": true,
+    "format_ok": true,
+    "output": ""
+   }
+  },
+  "patched": {
+   "keras/src/ops/image.py": {
+    "check_ok": true,
+    "format_ok": true,
+    "output": ""
+   },
+   "keras/src/ops/image_test.py": {
+    "check_ok": true,
+    "format_ok": true,
+    "output": ""
+   }
+  }
+ },
+ "results": {
+  "baseline_pristine": {
+   "default_flag": {
+    "numpy": {
+     "passed": 9,
+     "failed": 0,
+     "skipped": 0,
+     "total": 9,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 9
+      }
+     },
+     "failures": [],
+     "k_matches_excluded": 0
+    },
+    "jax": {
+     "passed": 9,
+     "failed": 0,
+     "skipped": 0,
+     "total": 9,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 9
+      }
+     },
+     "failures": [],
+     "k_matches_excluded": 0
+    },
+    "mlx": {
+     "passed": 9,
+     "failed": 0,
+     "skipped": 0,
+     "total": 9,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 9
+      }
+     },
+     "failures": [],
+     "k_matches_excluded": 0
+    },
+    "openvino": {
+     "passed": 9,
+     "failed": 0,
+     "skipped": 0,
+     "total": 9,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 9
+      }
+     },
+     "failures": [],
+     "k_matches_excluded": 0
+    }
+   },
+   "forced_agnostic": {
+    "numpy": {
+     "passed": 9,
+     "failed": 0,
+     "skipped": 0,
+     "total": 9,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 9
+      }
+     },
+     "failures": [],
+     "k_matches_excluded": 0
+    },
+    "jax": {
+     "passed": 9,
+     "failed": 0,
+     "skipped": 0,
+     "total": 9,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 9
+      }
+     },
+     "failures": [],
+     "k_matches_excluded": 0
+    },
+    "mlx": {
+     "passed": 9,
+     "failed": 0,
+     "skipped": 0,
+     "total": 9,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 9
+      }
+     },
+     "failures": [],
+     "k_matches_excluded": 0
+    },
+    "openvino": {
+     "passed": 9,
+     "failed": 0,
+     "skipped": 0,
+     "total": 9,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 9
+      }
+     },
+     "failures": [],
+     "k_matches_excluded": 0
+    }
+   }
+  },
+  "patched": {
+   "default_flag": {
+    "numpy": {
+     "passed": 15,
+     "failed": 1,
+     "skipped": 0,
+     "total": 16,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 2
+      },
+      "backend_agnostic": {
+       "failed": 1,
+       "passed": 6
+      },
+      "backend_specific": {
+       "passed": 7
+      }
+     },
+     "failures": [
+      [
+       "ImageOpsCorrectnessTest::test_rgb_to_grayscale_backend_agnostic",
+       "AssertionError: Tuples differ: (50, 50) != (50, 50, 1)\n\nSecond tuple contains 1 additional elements.\nFirst extra element 2:\n1\n\n- (50, 50)\n+ (50, 50, 1)\n?        +++"
+      ]
+     ],
+     "k_matches_excluded": 0
+    },
+    "jax": {
+     "passed": 15,
+     "failed": 1,
+     "skipped": 0,
+     "total": 16,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 2
+      },
+      "backend_agnostic": {
+       "failed": 1,
+       "passed": 6
+      },
+      "backend_specific": {
+       "passed": 7
+      }
+     },
+     "failures": [
+      [
+       "ImageOpsCorrectnessTest::test_rgb_to_grayscale_backend_agnostic",
+       "AssertionError: Tuples differ: (50, 50) != (50, 50, 1)\n\nSecond tuple contains 1 additional elements.\nFirst extra element 2:\n1\n\n- (50, 50)\n+ (50, 50, 1)\n?        +++"
+      ]
+     ],
+     "k_matches_excluded": 0
+    },
+    "mlx": {
+     "passed": 15,
+     "failed": 1,
+     "skipped": 0,
+     "total": 16,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 2
+      },
+      "backend_agnostic": {
+       "failed": 1,
+       "passed": 6
+      },
+      "backend_specific": {
+       "passed": 7
+      }
+     },
+     "failures": [
+      [
+       "ImageOpsCorrectnessTest::test_rgb_to_grayscale_backend_agnostic",
+       "AssertionError: Tuples differ: (50, 50) != (50, 50, 1)\n\nSecond tuple contains 1 additional elements.\nFirst extra element 2:\n1\n\n- (50, 50)\n+ (50, 50, 1)\n?        +++"
+      ]
+     ],
+     "k_matches_excluded": 0
+    },
+    "openvino": {
+     "passed": 15,
+     "failed": 1,
+     "skipped": 0,
+     "total": 16,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 2
+      },
+      "backend_agnostic": {
+       "failed": 1,
+       "passed": 6
+      },
+      "backend_specific": {
+       "passed": 7
+      }
+     },
+     "failures": [
+      [
+       "ImageOpsCorrectnessTest::test_rgb_to_grayscale_backend_agnostic",
+       "AssertionError: Tuples differ: (50, 50) != (50, 50, 1)\n\nSecond tuple contains 1 additional elements.\nFirst extra element 2:\n1\n\n- (50, 50)\n+ (50, 50, 1)\n?        +++"
+      ]
+     ],
+     "k_matches_excluded": 0
+    }
+   },
+   "forced_agnostic": {
+    "numpy": {
+     "passed": 14,
+     "failed": 2,
+     "skipped": 0,
+     "total": 16,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 2
+      },
+      "backend_agnostic": {
+       "failed": 1,
+       "passed": 6
+      },
+      "backend_specific": {
+       "failed": 1,
+       "passed": 6
+      }
+     },
+     "failures": [
+      [
+       "ImageOpsCorrectnessTest::test_rgb_to_grayscale_backend_agnostic",
+       "AssertionError: Tuples differ: (50, 50) != (50, 50, 1)\n\nSecond tuple contains 1 additional elements.\nFirst extra element 2:\n1\n\n- (50, 50)\n+ (50, 50, 1)\n?        +++"
+      ],
+      [
+       "ImageOpsCorrectnessTest::test_rgb_to_grayscale_backend_specific",
+       "AssertionError: Tuples differ: (50, 50) != (50, 50, 1)\n\nSecond tuple contains 1 additional elements.\nFirst extra element 2:\n1\n\n- (50, 50)\n+ (50, 50, 1)\n?        +++"
+      ]
+     ],
+     "k_matches_excluded": 0
+    },
+    "jax": {
+     "passed": 14,
+     "failed": 2,
+     "skipped": 0,
+     "total": 16,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 2
+      },
+      "backend_agnostic": {
+       "failed": 1,
+       "passed": 6
+      },
+      "backend_specific": {
+       "failed": 1,
+       "passed": 6
+      }
+     },
+     "failures": [
+      [
+       "ImageOpsCorrectnessTest::test_rgb_to_grayscale_backend_agnostic",
+       "AssertionError: Tuples differ: (50, 50) != (50, 50, 1)\n\nSecond tuple contains 1 additional elements.\nFirst extra element 2:\n1\n\n- (50, 50)\n+ (50, 50, 1)\n?        +++"
+      ],
+      [
+       "ImageOpsCorrectnessTest::test_rgb_to_grayscale_backend_specific",
+       "AssertionError: Tuples differ: (50, 50) != (50, 50, 1)\n\nSecond tuple contains 1 additional elements.\nFirst extra element 2:\n1\n\n- (50, 50)\n+ (50, 50, 1)\n?        +++"
+      ]
+     ],
+     "k_matches_excluded": 0
+    },
+    "mlx": {
+     "passed": 14,
+     "failed": 2,
+     "skipped": 0,
+     "total": 16,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 2
+      },
+      "backend_agnostic": {
+       "failed": 1,
+       "passed": 6
+      },
+      "backend_specific": {
+       "failed": 1,
+       "passed": 6
+      }
+     },
+     "failures": [
+      [
+       "ImageOpsCorrectnessTest::test_rgb_to_grayscale_backend_agnostic",
+       "AssertionError: Tuples differ: (50, 50) != (50, 50, 1)\n\nSecond tuple contains 1 additional elements.\nFirst extra element 2:\n1\n\n- (50, 50)\n+ (50, 50, 1)\n?        +++"
+      ],
+      [
+       "ImageOpsCorrectnessTest::test_rgb_to_grayscale_backend_specific",
+       "AssertionError: Tuples differ: (50, 50) != (50, 50, 1)\n\nSecond tuple contains 1 additional elements.\nFirst extra element 2:\n1\n\n- (50, 50)\n+ (50, 50, 1)\n?        +++"
+      ]
+     ],
+     "k_matches_excluded": 0
+    },
+    "openvino": {
+     "passed": 14,
+     "failed": 2,
+     "skipped": 0,
+     "total": 16,
+     "run_error": null,
+     "by_variant": {
+      "unparameterized": {
+       "passed": 2
+      },
+      "backend_agnostic": {
+       "failed": 1,
+       "passed": 6
+      },
+      "backend_specific": {
+       "failed": 1,
+       "passed": 6
+      }
+     },
+     "failures": [
+      [
+       "ImageOpsCorrectnessTest::test_rgb_to_grayscale_backend_agnostic",
+       "AssertionError: Tuples differ: (50, 50) != (50, 50, 1)\n\nSecond tuple contains 1 additional elements.\nFirst extra element 2:\n1\n\n- (50, 50)\n+ (50, 50, 1)\n?        +++"
+      ],
+      [
+       "ImageOpsCorrectnessTest::test_rgb_to_grayscale_backend_specific",
+       "AssertionError: Tuples differ: (50, 50) != (50, 50, 1)\n\nSecond tuple contains 1 additional elements.\nFirst extra element 2:\n1\n\n- (50, 50)\n+ (50, 50, 1)\n?        +++"
+      ]
+     ],
+     "k_matches_excluded": 0
+    }
+   }
+  }
+ },
+ "repro": {},
+ "helper": {
+  "kind": "new_helper",
+  "notes": [],
+  "op_classes": [
+   "RGBToGrayscale"
+  ],
+  "rerouted": {
+   "rgb_to_grayscale": 1,
+   "RGBToGrayscale": 1
+  },
+  "placement": "after public function `rgb_to_grayscale`",
+  "imports_added": [
+   "from keras.src.backend import config",
+   "from keras.src.backend.common import dtypes"
+  ],
+  "undefined_names": [],
+  "other_native_references": []
+ },
+ "tests": {
+  "parameterized": [
+   {
+    "test": "ImageOpsCorrectnessTest::test_rgb_to_grayscale",
+    "how": "decorator_added"
+   },
+   {
+    "test": "ImageOpsDtypeTest::test_rgb_to_grayscale",
+    "how": "named_product_extended"
+   },
+   {
+    "test": "ImageOpsBehaviorTests::test_rgb_to_grayscale_invalid_rank",
+    "how": "named_product_extended"
+   },
+   {
+    "test": "ImageOpsBehaviorTests::test_rgb_to_grayscale_invalid_channels",
+    "how": "decorator_added"
+   }
+  ],
+  "unchanged": [
+   {
+    "test": "ImageOpsDynamicShapeTest::test_rgb_to_grayscale",
+    "reason": "symbolic shape test (flag has no effect)"
+   },
+   {
+    "test": "ImageOpsStaticShapeTest::test_rgb_to_grayscale",
+    "reason": "symbolic shape test (flag has no effect)"
+   }
+  ],
+  "constant_added": true,
+  "imports_added": [],
+  "exclusion_entries_renamed": [
+   "/home/claude/kops/patch_wt2/.github/workflows/config/tf_free_ignored_tests.txt: keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_rgb_to_grayscale"
+  ],
+  "tf_free_list_updated": [
+   "keras/src/ops/image_test.py::ImageOpsCorrectnessTest::test_rgb_to_grayscale"
+  ]
+ },
+ "lines": {
+  ".github/workflows/config/tf_free_ignored_tests.txt": {
+   "added": 2,
+   "removed": 1
+  },
+  "keras/src/ops/image.py": {
+   "added": 38,
+   "removed": 4
+  },
+  "keras/src/ops/image_test.py": {
+   "added": 25,
+   "removed": 6
+  },
+  "total": {
+   "added": 65,
+   "removed": 11
+  }
+ },
+ "applies_cleanly": true,
+ "verdict": "failed",
+ "verdict_reasons": [
+  "default_flag/numpy: 1 failed",
+  "default_flag/jax: 1 failed",
+  "default_flag/mlx: 1 failed",
+  "default_flag/openvino: 1 failed",
+  "forced_agnostic/numpy: 2 failed",
+  "forced_agnostic/jax: 2 failed",
+  "forced_agnostic/mlx: 2 failed",
+  "forced_agnostic/openvino: 2 failed"
+ ],
+ "patch": "/home/claude/kops/patches_r2a_tf/rgb_to_grayscale.patch",
+ "provenance": "run 2a (40f3b0b4)",
+ "why_not_released": "passes Keras's TF-free test set, but fails ImageOpsCorrectnessTest::test_rgb_to_grayscale (tf.image reference) on all 4 backends: it drops the channel axis, (50, 50) instead of (50, 50, 1)"
+}

@@ -553,6 +553,28 @@ def exclusion_hits(module, parameterized, lists):
     return hits
 
 
+def update_tf_free_list(wt, module, parameterized):
+    """Keras's TF-free CI skips tests by exact node id. A test we parameterize with a decorator gets
+    `_backend_agnostic` / `_backend_specific` suffixes, so its entry is replaced by the two new ids."""
+    path = Path(wt, ".github/workflows/config/tf_free_ignored_tests.txt")
+    if not path.exists():
+        return []
+    lines = path.read_text().splitlines(keepends=True)
+    changed, out = [], []
+    for line in lines:
+        e = line.strip()
+        hit = next((t for t in parameterized if t.get("how") == "decorator_added"
+                    and e == f"keras/src/ops/{module}_test.py::{t['test']}"), None)
+        if hit:
+            out += [f"{e}_backend_agnostic\n", f"{e}_backend_specific\n"]
+            changed.append(e)
+        else:
+            out.append(line)
+    if changed:
+        path.write_text("".join(out))
+    return changed
+
+
 # ------------------------------------------------------------------ git
 def reset_worktree(wt, commit):
     sh(["git", "-C", wt, "reset", "-q", "--hard", commit], check=True)
@@ -640,9 +662,15 @@ def process(task, comp, grade, a, head):
         new_test, tinfo = parameterize_tests(test_src, op, op_names)
         Path(wt, test_rel).write_text(new_test)
     tinfo["exclusion_entries_renamed"] = exclusion_hits(module, tinfo["parameterized"], a._exclusions)
-    if tinfo["exclusion_entries_renamed"]:
+    tinfo["tf_free_list_updated"] = update_tf_free_list(wt, module, tinfo["parameterized"])
+    left = [h for h in tinfo["exclusion_entries_renamed"] if "tf_free_ignored_tests.txt" not in h
+            or not tinfo["tf_free_list_updated"]]
+    if left:
         rec["notes"].append("parameterizing renames tests listed in backend exclusion lists; "
                             "update those lists together with this patch")
+    if tinfo["tf_free_list_updated"]:
+        rec["notes"].append("renamed tests updated in .github/workflows/config/tf_free_ignored_tests.txt "
+                            "(they need TensorFlow as the reference and stay skipped in TF-free CI)")
     rec["tests"] = tinfo
     # ---- format (only when the pristine file is clean, so untouched lines never move)
     rec["lint"]["patched"] = {}
