@@ -33,17 +33,33 @@ Every `pass@1` score requires passing all Keras unit tests across `numpy`, `jax`
 | All Keras ops (53) | 0/53 (0.0%) | 12/53 (22.6%) [+22.6 pp] |
 | Adaption LLM-judge win rate (tie-breaker only) | — | 0.6383 |
 
+### Run 3 (`Qwen/Qwen3.5-4B`, v4, 2,298 rows; selected under Addendum 2 — matched to Base 4B)
+
+AutoScientist: LoRA `r=32`, `alpha=64`, 3 epochs, lr `1.5e-4`, 2/3 rounds, win rate `0.6602`. Selected over Run 2a on held-out v2 (`91/103` vs `88/103`, exact McNemar `p = 0.63`; `SELECTION_RESULT_2.md`), recorded before any Run 3 Keras-op grading.
+
+| Split (Tasks) | Base 4B | Run 3 [Δ vs. Base 4B] | genuine |
+|---|---:|---:|---:|
+| **Held-out v2 (103, selection metric)** | 8/103 (7.8%) | **91/103 (88.3%) [+80.6 pp]** | – |
+| Held-out v1 (128, diagnostic) | 0/128 (0.0%) | 91/128 (71.1%) [+71.1 pp] | – |
+| **Clean queue (32, headline)** | 0/32 (0.0%) | **5/32 (15.6%) [+15.6 pp]** | 5/32 |
+| Exposed queue (4) | 0/4 | 1/4 (`arctanh`) | 0/4 |
+| All queue (36) | 0/36 | 6/36 (16.7%) | 5/36 |
+| Recent gold (17) | 1/17 (5.9%) | 4/17 (23.5%) [+17.6 pp] | 3/17 |
+| All Keras ops (53) | 1/53 (1.9%) | 10/53 (18.9%) [+17.0 pp] | 8/53 |
+
+TF-free counts equal the strict counts for Run 3 (its `rgb_to_grayscale` passes the `tf.image` reference test). Descriptive: mean per-op NumPy Keras test pass rate `57.0%`; 23 ops pass at least 90% of their NumPy tests (13 near-misses). **Rule 4:** Run 3 is below Runs 2a and 2b on the Keras ops (strict 10 vs 12 and 12; genuine 8 vs 9 and 11); this is reported and does not change the pre-registered selection.
+
 ### Failure causes on the 53 Keras ops (every run, per the protocol's reporting rules)
 
-| Cause | Base 4B | Run 1 | Run 2a | Base 9B | Run 2b |
-|---|---:|---:|---:|---:|---:|
-| passed | 1 | 7 | 12 | 0 | 12 |
-| invented API path | 16 | 5 | 5 | 27 | 7 |
-| forbidden import | 13 | 0 | 0 | 3 | 0 |
-| cut off (rambling) | 21 | 0 | 1 | 20 | 1 |
-| undefined name | 0 | 0 | 2 | 0 | 4 |
-| contract (Gate 1) | 0 | 1 | 0 | 0 | 0 |
-| wrong logic | 2 | 40 | 33 | 3 | 29 |
+| Cause | Base 4B | Run 1 | Run 2a | Base 9B | Run 2b | Run 3 |
+|---|---:|---:|---:|---:|---:|---:|
+| passed | 1 | 7 | 12 | 0 | 12 | 10 |
+| invented API path | 16 | 5 | 5 | 27 | 7 | 3 |
+| forbidden import | 13 | 0 | 0 | 3 | 0 | 0 |
+| cut off (rambling) | 21 | 0 | 1 | 20 | 1 | 1 |
+| undefined name | 0 | 0 | 2 | 0 | 4 | 3 |
+| contract (Gate 1) | 0 | 1 | 0 | 0 | 0 | 1 |
+| wrong logic | 2 | 40 | 33 | 3 | 29 | 35 |
 
 ### Scaling & Selection
 

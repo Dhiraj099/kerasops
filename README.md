@@ -38,7 +38,26 @@ Pinned to keras@5c5480d (2026-12-07), keras-mlx@ccf75b0, keras-openvino@89acd6a.
 | 2b | Qwen/Qwen3.5-9B | v3 (1,818) | 21dffc53-2890-4327-96ef-cdb83908e360 | state_v3_9b.json | succeeded 2026-12-09 10:05 IST, 3/3 rounds, best win rate 0.6383 (LoRA r16, 6 epochs, lr 1e-4) |
 | 3 | Qwen/Qwen3.5-4B | v4 (2,298) | ac601297-09c4-4d1e-a620-27028f0a2935 | state_v4_4b.json | succeeded 2026-12-09 23:20 IST, stopped after 2/3 rounds, best win rate 0.6602 (LoRA r32, 3 epochs, lr 1.5e-4; target 0.7; dataset 317c408e-efeb-47d2-aabd-4a69dadcbf59); final training run per addendum 2. Win rates are on each run's own split, so selection vs run 2a uses held-out v2 only |
 
-## Results: all runs (selected model: run 2a)
+## Final results (selected model: run 3, per addendum 2)
+Selection record: `SELECTION_RESULT_2.md`. Run 3 was chosen over run 2a on held-out v2 (91/103 vs 88/103, exact McNemar p = 0.63), committed before any run 3 Keras-op result was graded. Keras-op counts are strict (TF-free selection plus the 3 TF-referenced image tests); "genuine" also requires that the fallback does its own computation (`runs/passthrough_audit.md`). Paired tests: `runs/results_heldout_v2_table.md`.
+
+| Split | Base 4B | Base 9B | Run 1 (4B, v2) | Run 2b (9B, v3) | Run 2a (4B, v3) | **Run 3 (4B, v4), selected** |
+|---|---:|---:|---:|---:|---:|---:|
+| Held-out v2 (103, selection metric) | 8 | 0 | 94 | 86 | 88 | **91 = 88.3%** (+80.6 pp vs base 4B) |
+| Held-out v1 (128, diagnostic) | 0 | 0 | 87 | 89 | 93 | 91 = 71.1% |
+| Clean queue (32, headline): strict / genuine | 0 / 0 | 0 / 0 | 4 / 4 | 7 / 7 | 6 / 5 | **5 / 5 = 15.6%** |
+| Exposed queue (4) | 0 / 0 | 0 / 0 | 0 / 0 | 1 / 1 | 0 / 0 | 1 / 0 |
+| All queue (36) | 0 / 0 | 0 / 0 | 4 / 4 | 8 / 8 | 6 / 5 | 6 / 5 |
+| Recent gold (17) | 1 / 1 | 0 / 0 | 3 / 2 | 4 / 3 | 6 / 4 | 4 / 3 |
+| All 53 Keras ops: strict / genuine | 1 / 1 | 0 / 0 | 7 / 6 | 12 / 11 | 12 / 9 | **10 / 8 = 18.9% / 15.1%** |
+| Adaption win rate (tie-break only) | – | – | 0.6241 | 0.6383 | 0.6791 | 0.6602 |
+
+- **Rule 4 (reported, not acted on):** run 3 scores below runs 2a and 2b on the real Keras ops (strict 10/53 vs 12/53; genuine 8 vs 9 and 11; clean queue 5 vs 6 and 7). Selection used held-out v2 only, as pre-registered, and the trained runs do not differ significantly on either held-out set.
+- **Run 3's Keras-op passes (strict):** queue `arccosh`, `arctanh`*, `cdist`, `rgb_to_grayscale`, `rsqrt`, `sinc`; recent gold `divide_no_nan`, `exp2`, `fabs`, `gcd`* (\* fallback calls the native op). Its `rgb_to_grayscale` also passes the `tf.image` reference test (run 2a's did not).
+- **verified@8** (system-level, addendum 2 §5): running on Kaggle for run 3 and the base 4B control.
+- **Adaptive Data:** pilot study and the pre-registered decision not to train on it: `ADAPTIVE_DATA_STUDY.md`, addendum 3.
+
+## Results before addendum 2: all runs (run 2a was selected under the original protocol)
 Full tables: `runs/results_table_all_strict.md` (headline), `runs/results_table_all.md` (TF-free count), `RUN_COMPARISON.md`.
 Selection record: `SELECTION_RESULT.md`. It was committed from the held-out results before any 2a/2b Keras-op result was graded.
 
