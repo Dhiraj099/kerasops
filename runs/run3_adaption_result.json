@@ -5,7 +5,7 @@
  "dataset": "data/adaption_sft_v4.csv (2,298 rows)",
  "model": "Qwen/Qwen3.5-4B",
  "training_method": "instruction",
- "status": "running",
+ "status": "succeeded",
  "launched_ist": "2026-12-09 22:28",
  "launch_settings": {
   "data_format": "chat",
@@ -22,5 +22,14 @@
   "lora_r": 16,
   "lora_alpha": 32,
   "note": "pre-search recommendation shown by prepare; the run searches 3 iterations"
- }
+ },
+ "best_win_rate": 0.6602,
+ "target_win_rate": 0.7,
+ "iterations_completed": 2,
+ "max_iterations": 3,
+ "created_at_utc": "2026-12-09 16:58:47",
+ "completed_at_utc": "2026-12-09 17:50:11",
+ "completed_ist": "2026-12-09 23:20",
+ "download_available": true,
+ "note": "AutoScientist stopped after 2 of 3 iterations. Win rates come from each run's own data split, so they are not comparable across runs; selection between run 2a and run 3 uses held-out v2 only (addendum 2, section 3)."
 }
