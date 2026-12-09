@@ -801,6 +801,7 @@ def main():
     a = p.parse_args()
     a.backends = a.backends.split(",")
     a.worktree = str(Path(a.worktree).resolve())
+    a.out = str(Path(a.out).resolve())  # `git -C <worktree> apply --check` resolves relative paths inside the worktree
     Path(a.out).mkdir(parents=True, exist_ok=True)
     a._repro = {}
     for spec in a.repro:
