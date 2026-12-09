@@ -35,13 +35,18 @@ def build(a):
     train = set()
     if Path(a.train).exists():
         train = {json.loads(l)["op_name"] for l in open(a.train)}
+    exclude = set()
+    if getattr(a, "exclude", None):
+        ex = json.load(open(a.exclude))
+        exclude = {n for k, v in ex.items() if isinstance(v, dict) for n in v}
     out, skipped = [], []
     for t in tasks:
-        if t["name"] in BANNED or t["name"] in train or (verified is not None and t["name"] not in verified):
+        if (t["name"] in BANNED or t["name"] in train or t["name"] in exclude
+                or (verified is not None and t["name"] not in verified)):
             skipped.append(t["name"]); continue
         ex = OpExample(t["name"], t["module"], t["signature"], t["docstring"], t["spec"], t["code"],
-                       "heldout", "eval_heldout", reference_impl=reference_function(t))
-        row = {"task_id": f"heldout:{t['name']}", "op": t["name"], "split": "eval_heldout",
+                       "heldout", a.split, reference_impl=reference_function(t))
+        row = {"task_id": f"{a.id_prefix}:{t['name']}", "op": t["name"], "split": a.split,
                "prompt": build_prompt(ex), "reference_completion_code": t["code"]}
         row.update({k: t[k] for k in GRADE_FIELDS})
         out.append(row)
@@ -77,7 +82,7 @@ def grade(a):
         cats[cat] += 1
         n_pass += passed
         tid, sid = job["attempt"].split("#")
-        out.write(json.dumps({"task_id": tid, "op": job["name"], "split": "eval_heldout", "sample_id": sid,
+        out.write(json.dumps({"task_id": tid, "op": job["name"], "split": tasks[tid].get("split", "eval_heldout"), "sample_id": sid,
                               "passed": passed, "category": cat,
                               "backends": {b: {"passed": r["passed"], "category": r["failure_category"],
                                                "details": r["details"][:2]} for b, r in res.items()}}) + "\n")
@@ -93,6 +98,9 @@ def main():
     b.add_argument("--verified-rows", default=str(HERE.parent / "data" / "synth_rows_heldout.jsonl"))
     b.add_argument("--train", default=str(HERE.parent / "data" / "sft_full_v2.jsonl"))
     b.add_argument("--out", default=str(HERE.parent / "data" / "tasks_heldout.jsonl"))
+    b.add_argument("--exclude", default=None, help="JSON file whose dict values name tasks to leave out")
+    b.add_argument("--split", default="eval_heldout")
+    b.add_argument("--id-prefix", default="heldout")
     g = sub.add_parser("grade")
     g.add_argument("--tasks", required=True)
     g.add_argument("--completions", required=True)
