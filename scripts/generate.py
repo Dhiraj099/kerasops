@@ -49,6 +49,19 @@ def main():
         print(f"adapter loaded: {n_lora:,} LoRA params, {nonzero_B} non-zero lora_B tensors "
               f"(0 means the keys did NOT load -> run fix_adaption_qwen_adapter.py)")
         assert nonzero_B > 0, "LoRA weights did not load (all lora_B are zero)"
+        # A partial load (some keys renamed wrongly) would still pass the check above, so compare
+        # with the adapter file: every non-zero text-model lora_B tensor in the file must be live.
+        import os
+        from safetensors import safe_open
+        sf = os.path.join(a.adapter, "adapter_model.safetensors")
+        if os.path.exists(sf):
+            with safe_open(sf, "pt") as fh:
+                file_B = [k for k in fh.keys() if "lora_B" in k and not any(v in k for v in ("visual", "vision"))]
+                file_nonzero = sum(int(fh.get_tensor(k).abs().sum() > 0) for k in file_B)
+            print(f"adapter file: {len(file_B)} text lora_B tensors, {file_nonzero} non-zero; "
+                  f"loaded into model: {nonzero_B} non-zero")
+            assert nonzero_B >= file_nonzero, (
+                f"only {nonzero_B}/{file_nonzero} lora_B tensors loaded: key names do not match the model")
         del n_before
     model.eval()
 
