@@ -7,13 +7,13 @@ Three steps, so you can check the price in the app before anything is billed:
 
   python adaption_run.py prepare --csv data/adaption_sft.csv    # upload (raw) + checks; no training
   #   -> open the app, look at the dataset and the AutoScientist order summary / price
-  python adaption_run.py launch --voucher AdaptYourWorld        # starts run 1 (billed unless the voucher covers it)
+  python adaption_run.py launch --voucher <YOUR_VOUCHER_CODE>        # starts run 1 (billed unless the voucher covers it)
   python adaption_run.py status                                 # quick progress check (rounds done, win rate)
   python adaption_run.py wait                                   # waits (up to 12 h), prints results, downloads the adapter
 
 A 9B run on the same dataset (separate state file):
   python adaption_run.py prepare --csv data/adaption_sft_v3.csv --state state_9b.json --model Qwen/Qwen3.5-9B
-  python adaption_run.py launch --state state_9b.json --model Qwen/Qwen3.5-9B --voucher AdaptYourWorld
+  python adaption_run.py launch --state state_9b.json --model Qwen/Qwen3.5-9B --voucher <YOUR_VOUCHER_CODE>
 
 Run 2 (warm start from run 1's adapter, pushed UNMODIFIED to a Hugging Face repo):
   python adaption_run.py prepare --csv data/adaption_sft_v2.csv --state state_run2.json

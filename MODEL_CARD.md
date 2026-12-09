@@ -119,7 +119,7 @@ Our `verified@8` verifier uncovered a subtle blind spot in test-based grading of
 ```bash
 # 1. Train on Adaption AutoScientist (raw mode, SFT LoRA; run 3 on v4 = 2,298 rows)
 python scripts/adaption_run.py prepare --csv data/adaption_sft_v4.csv --expect-rows 2298 --state state_v4_4b.json
-python scripts/adaption_run.py launch --voucher AdaptYourWorld --state state_v4_4b.json
+python scripts/adaption_run.py launch --voucher <YOUR_VOUCHER_CODE> --state state_v4_4b.json
 python scripts/adaption_run.py wait --state state_v4_4b.json --out adapter_r3.tar.bin
 
 # 2. Generate on Kaggle (T4 x2): the adapter-key fix, model/rank checks and HF upload are built in
