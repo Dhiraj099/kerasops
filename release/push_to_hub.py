@@ -22,9 +22,12 @@ DATASET_FILES = [
     "data/tasks_eval_v2.jsonl", "data/tasks_eval.jsonl", "data/tasks_eval_new.jsonl", "data/tasks_heldout.jsonl",
     "data/gold_all.jsonl", "data/train_gold.jsonl", "data/gold_specs.json", "data/collected_ids.txt",
     "data/dataset_report_v2.json",
+    "data/adaption_sft_v3.csv", "data/sft_full_v3.jsonl", "data/dataset_report_v3.json", "data/tasks_r1_all.jsonl",
+    "data/visualize_v2.csv",
 ]
 CODE_DIRS = ["scripts", "release"]
-NOTEBOOKS = ["kaggle_generate.ipynb", "kaggle_reproduce.ipynb"]
+NOTEBOOKS = ["kaggle_generate.ipynb", "kaggle_generate_r1.ipynb", "kaggle_generate_r2a.ipynb", "kaggle_generate_r2b.ipynb",
+             "kaggle_generate_base9b.ipynb", "kaggle_reproduce.ipynb", "kaggle_release_adapter.ipynb"]
 
 
 def stage_dataset(tmp):
@@ -42,13 +45,18 @@ def stage_dataset(tmp):
     import glob
     run_files = sorted(set(glob.glob(str(ROOT / "runs/completions_*.jsonl")) + glob.glob(str(ROOT / "runs/results_*.jsonl"))
                            + glob.glob(str(ROOT / "runs/results_table*")) + glob.glob(str(ROOT / "runs/baseline_*.json"))
+                           + glob.glob(str(ROOT / "runs/run*_adaption_result.json")) + glob.glob(str(ROOT / "runs/*error_analysis.md"))
                            + [str(ROOT / "runs/oracle_results.jsonl")]))
     for f in [str(Path(x).relative_to(ROOT)) for x in run_files if "selftest" not in x and "sanity" not in x and "rsqrt_check" not in x and "gold3" not in x]:
         p = ROOT / f
         if p.exists():
             (out / f).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, out / f)
-    for f in ["SELECTION_PROTOCOL.md", "RESULTS_TABLE_TEMPLATE.md", "MODEL_CARD.md", "LICENSE"]:
+    for d in ["explorer", "patches"]:
+        if (ROOT / d).exists():
+            shutil.copytree(ROOT / d, out / d, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"), dirs_exist_ok=True)
+    for f in ["SELECTION_PROTOCOL.md", "SELECTION_RESULT.md", "RUN_COMPARISON.md", "RESULTS_TABLE_TEMPLATE.md",
+              "MODEL_CARD.md", "KAGGLE_MODEL_DESCRIPTION.md", "LICENSE"]:
         if (ROOT / f).exists():
             shutil.copy2(ROOT / f, out / f)
     shutil.copy2(ROOT / "DATASET_CARD.md", out / "README.md")
