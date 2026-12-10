@@ -32,7 +32,8 @@
   format, built-in reasoning and a different default LoRA recipe (r 4 on q_proj and v_proj). So the
   protocol's condition, that only the base model changes, cannot hold for it.
 
-- **Dec 10, 19:40 IST: Phase 2 closed, not run.** Decided by Dhiraj after review by Claude and Gemini:
+- **Dec 10, 19:40 IST: Phase 2 closed, not run.** Both Claude and Gemini recommended this; Dhiraj to
+  confirm:
   - No larger model accepts the verified data as it is, except gpt-oss-20b. For gpt-oss-20b the
     one-variable design cannot hold, and fine-tuning it on completions without reasoning would likely
     suppress its reasoning.
