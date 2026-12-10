@@ -74,3 +74,8 @@ Run 2b is named once, in the rule-4 bullet under each results table:
      - **Claude (AI assistant):** code, the grading harness, the verifier and the analysis.
      - **Gemini (AI assistant):** synthetic task catalogs, document drafts and reviews.
    - Per-patch provenance is in `patches/INDEX.md`.
+6. **Compute (add one line to README, MODEL_CARD, HACKCULTURE_SUBMISSION).** Training ran on Adaption
+   AutoScientist. All generation ran on free Kaggle T4 x2 (fp16; T4 has no bf16), as Addendum 4 pre-registers.
+   Grading runs on CPU. So every number can be reproduced at zero cost by anyone with a Kaggle account. Do not
+   move repair rounds to other GPUs: attempt 0 (verified@8) was generated on T4, and changing hardware mid-protocol
+   changes numerics.
