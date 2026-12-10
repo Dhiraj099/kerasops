@@ -1,0 +1,816 @@
+{
+ "models": {
+  "Base 4B": {
+   "ops": {
+    "clean queue (32)": {
+     "tasks": 32,
+     "tf_free": 0,
+     "strict": 0,
+     "genuine": 0
+    },
+    "exposed queue (4)": {
+     "tasks": 4,
+     "tf_free": 0,
+     "strict": 0,
+     "genuine": 0
+    },
+    "all queue (36)": {
+     "tasks": 36,
+     "tf_free": 0,
+     "strict": 0,
+     "genuine": 0
+    },
+    "recent gold (17)": {
+     "tasks": 17,
+     "tf_free": 1,
+     "strict": 1,
+     "genuine": 1
+    },
+    "all 53": {
+     "tasks": 53,
+     "tf_free": 1,
+     "strict": 1,
+     "genuine": 1
+    }
+   },
+   "passthrough_passes": [],
+   "strict_passes": [
+    "gold:fabs"
+   ],
+   "heldout_v1": [
+    0,
+    128
+   ],
+   "heldout_v2": [
+    8,
+    103
+   ]
+  },
+  "Run 1": {
+   "ops": {
+    "clean queue (32)": {
+     "tasks": 32,
+     "tf_free": 4,
+     "strict": 4,
+     "genuine": 4
+    },
+    "exposed queue (4)": {
+     "tasks": 4,
+     "tf_free": 0,
+     "strict": 0,
+     "genuine": 0
+    },
+    "all queue (36)": {
+     "tasks": 36,
+     "tf_free": 4,
+     "strict": 4,
+     "genuine": 4
+    },
+    "recent gold (17)": {
+     "tasks": 17,
+     "tf_free": 3,
+     "strict": 3,
+     "genuine": 2
+    },
+    "all 53": {
+     "tasks": 53,
+     "tf_free": 7,
+     "strict": 7,
+     "genuine": 6
+    }
+   },
+   "passthrough_passes": [
+    "gold:empty_like"
+   ],
+   "strict_passes": [
+    "gold:divide_no_nan",
+    "gold:empty_like",
+    "gold:fabs",
+    "queue:cdist",
+    "queue:rgb_to_grayscale",
+    "queue:rsqrt",
+    "queue:sinc"
+   ],
+   "heldout_v1": [
+    87,
+    128
+   ],
+   "heldout_v2": [
+    94,
+    103
+   ]
+  },
+  "Run 2a": {
+   "ops": {
+    "clean queue (32)": {
+     "tasks": 32,
+     "tf_free": 7,
+     "strict": 6,
+     "genuine": 5
+    },
+    "exposed queue (4)": {
+     "tasks": 4,
+     "tf_free": 0,
+     "strict": 0,
+     "genuine": 0
+    },
+    "all queue (36)": {
+     "tasks": 36,
+     "tf_free": 7,
+     "strict": 6,
+     "genuine": 5
+    },
+    "recent gold (17)": {
+     "tasks": 17,
+     "tf_free": 6,
+     "strict": 6,
+     "genuine": 4
+    },
+    "all 53": {
+     "tasks": 53,
+     "tf_free": 13,
+     "strict": 12,
+     "genuine": 9
+    }
+   },
+   "passthrough_passes": [
+    "gold:empty_like",
+    "gold:gcd",
+    "queue:cross"
+   ],
+   "strict_passes": [
+    "gold:divide_no_nan",
+    "gold:empty_like",
+    "gold:fabs",
+    "gold:fliplr",
+    "gold:flipud",
+    "gold:gcd",
+    "queue:arccosh",
+    "queue:cdist",
+    "queue:cross",
+    "queue:hsv_to_rgb",
+    "queue:rsqrt",
+    "queue:sinc"
+   ],
+   "heldout_v1": [
+    93,
+    128
+   ],
+   "heldout_v2": [
+    88,
+    103
+   ]
+  },
+  "Run 3": {
+   "ops": {
+    "clean queue (32)": {
+     "tasks": 32,
+     "tf_free": 5,
+     "strict": 5,
+     "genuine": 5
+    },
+    "exposed queue (4)": {
+     "tasks": 4,
+     "tf_free": 1,
+     "strict": 1,
+     "genuine": 0
+    },
+    "all queue (36)": {
+     "tasks": 36,
+     "tf_free": 6,
+     "strict": 6,
+     "genuine": 5
+    },
+    "recent gold (17)": {
+     "tasks": 17,
+     "tf_free": 4,
+     "strict": 4,
+     "genuine": 3
+    },
+    "all 53": {
+     "tasks": 53,
+     "tf_free": 10,
+     "strict": 10,
+     "genuine": 8
+    }
+   },
+   "passthrough_passes": [
+    "gold:gcd",
+    "queue:arctanh"
+   ],
+   "strict_passes": [
+    "gold:divide_no_nan",
+    "gold:exp2",
+    "gold:fabs",
+    "gold:gcd",
+    "queue:arccosh",
+    "queue:arctanh",
+    "queue:cdist",
+    "queue:rgb_to_grayscale",
+    "queue:rsqrt",
+    "queue:sinc"
+   ],
+   "heldout_v1": [
+    91,
+    128
+   ],
+   "heldout_v2": [
+    91,
+    103
+   ]
+  },
+  "Base 9B": {
+   "ops": {
+    "clean queue (32)": {
+     "tasks": 32,
+     "tf_free": 0,
+     "strict": 0,
+     "genuine": 0
+    },
+    "exposed queue (4)": {
+     "tasks": 4,
+     "tf_free": 0,
+     "strict": 0,
+     "genuine": 0
+    },
+    "all queue (36)": {
+     "tasks": 36,
+     "tf_free": 0,
+     "strict": 0,
+     "genuine": 0
+    },
+    "recent gold (17)": {
+     "tasks": 17,
+     "tf_free": 0,
+     "strict": 0,
+     "genuine": 0
+    },
+    "all 53": {
+     "tasks": 53,
+     "tf_free": 0,
+     "strict": 0,
+     "genuine": 0
+    }
+   },
+   "passthrough_passes": [],
+   "strict_passes": [],
+   "heldout_v1": [
+    0,
+    128
+   ],
+   "heldout_v2": [
+    0,
+    103
+   ]
+  },
+  "Run 2b": {
+   "ops": {
+    "clean queue (32)": {
+     "tasks": 32,
+     "tf_free": 7,
+     "strict": 7,
+     "genuine": 7
+    },
+    "exposed queue (4)": {
+     "tasks": 4,
+     "tf_free": 1,
+     "strict": 1,
+     "genuine": 1
+    },
+    "all queue (36)": {
+     "tasks": 36,
+     "tf_free": 8,
+     "strict": 8,
+     "genuine": 8
+    },
+    "recent gold (17)": {
+     "tasks": 17,
+     "tf_free": 4,
+     "strict": 4,
+     "genuine": 3
+    },
+    "all 53": {
+     "tasks": 53,
+     "tf_free": 12,
+     "strict": 12,
+     "genuine": 11
+    }
+   },
+   "passthrough_passes": [
+    "gold:gcd"
+   ],
+   "strict_passes": [
+    "gold:divide_no_nan",
+    "gold:empty_like",
+    "gold:fabs",
+    "gold:gcd",
+    "queue:arccosh",
+    "queue:arcsinh",
+    "queue:arctanh",
+    "queue:erfc",
+    "queue:lcm",
+    "queue:rsqrt",
+    "queue:sinc",
+    "queue:vdot"
+   ],
+   "heldout_v1": [
+    89,
+    128
+   ],
+   "heldout_v2": [
+    86,
+    103
+   ]
+  }
+ },
+ "verified_at_k": {
+  "r3": {
+   "accepted": 18,
+   "accepted_pass_keras": 13,
+   "passthrough_among_accepted": 0,
+   "verified_at_k": {
+    "1": {
+     "clean_queue": {
+      "tasks": 32,
+      "strict": 3,
+      "genuine": 3
+     },
+     "exposed_queue": {
+      "tasks": 4,
+      "strict": 0,
+      "genuine": 0
+     },
+     "all_queue": {
+      "tasks": 36,
+      "strict": 3,
+      "genuine": 3
+     },
+     "recent_gold": {
+      "tasks": 17,
+      "strict": 3,
+      "genuine": 3
+     },
+     "all_53": {
+      "tasks": 53,
+      "strict": 6,
+      "genuine": 6
+     }
+    },
+    "2": {
+     "clean_queue": {
+      "tasks": 32,
+      "strict": 6,
+      "genuine": 6
+     },
+     "exposed_queue": {
+      "tasks": 4,
+      "strict": 0,
+      "genuine": 0
+     },
+     "all_queue": {
+      "tasks": 36,
+      "strict": 6,
+      "genuine": 6
+     },
+     "recent_gold": {
+      "tasks": 17,
+      "strict": 4,
+      "genuine": 4
+     },
+     "all_53": {
+      "tasks": 53,
+      "strict": 10,
+      "genuine": 10
+     }
+    },
+    "4": {
+     "clean_queue": {
+      "tasks": 32,
+      "strict": 7,
+      "genuine": 7
+     },
+     "exposed_queue": {
+      "tasks": 4,
+      "strict": 1,
+      "genuine": 1
+     },
+     "all_queue": {
+      "tasks": 36,
+      "strict": 8,
+      "genuine": 8
+     },
+     "recent_gold": {
+      "tasks": 17,
+      "strict": 4,
+      "genuine": 4
+     },
+     "all_53": {
+      "tasks": 53,
+      "strict": 12,
+      "genuine": 12
+     }
+    },
+    "8": {
+     "clean_queue": {
+      "tasks": 32,
+      "strict": 8,
+      "genuine": 8
+     },
+     "exposed_queue": {
+      "tasks": 4,
+      "strict": 1,
+      "genuine": 1
+     },
+     "all_queue": {
+      "tasks": 36,
+      "strict": 9,
+      "genuine": 9
+     },
+     "recent_gold": {
+      "tasks": 17,
+      "strict": 4,
+      "genuine": 4
+     },
+     "all_53": {
+      "tasks": 53,
+      "strict": 13,
+      "genuine": 13
+     }
+    }
+   },
+   "passing_ops": [
+    "gold:divide_no_nan",
+    "gold:empty_like",
+    "gold:exp2",
+    "gold:fabs",
+    "queue:arcsinh",
+    "queue:cdist",
+    "queue:count_nonzero",
+    "queue:erfc",
+    "queue:logsumexp",
+    "queue:rgb_to_grayscale",
+    "queue:rsqrt",
+    "queue:sinc",
+    "queue:tri"
+   ],
+   "accepted_but_fail_keras": {
+    "gold:flipud": "test_failure",
+    "gold:hypot": "test_failure",
+    "queue:ldexp": "test_failure",
+    "queue:logaddexp": "test_failure",
+    "queue:vdot": "test_failure"
+   }
+  },
+  "base4b": {
+   "accepted": 1,
+   "accepted_pass_keras": 1,
+   "passthrough_among_accepted": 0,
+   "verified_at_k": {
+    "1": {
+     "clean_queue": {
+      "tasks": 32,
+      "strict": 0,
+      "genuine": 0
+     },
+     "exposed_queue": {
+      "tasks": 4,
+      "strict": 0,
+      "genuine": 0
+     },
+     "all_queue": {
+      "tasks": 36,
+      "strict": 0,
+      "genuine": 0
+     },
+     "recent_gold": {
+      "tasks": 17,
+      "strict": 1,
+      "genuine": 1
+     },
+     "all_53": {
+      "tasks": 53,
+      "strict": 1,
+      "genuine": 1
+     }
+    },
+    "2": {
+     "clean_queue": {
+      "tasks": 32,
+      "strict": 0,
+      "genuine": 0
+     },
+     "exposed_queue": {
+      "tasks": 4,
+      "strict": 0,
+      "genuine": 0
+     },
+     "all_queue": {
+      "tasks": 36,
+      "strict": 0,
+      "genuine": 0
+     },
+     "recent_gold": {
+      "tasks": 17,
+      "strict": 1,
+      "genuine": 1
+     },
+     "all_53": {
+      "tasks": 53,
+      "strict": 1,
+      "genuine": 1
+     }
+    },
+    "4": {
+     "clean_queue": {
+      "tasks": 32,
+      "strict": 0,
+      "genuine": 0
+     },
+     "exposed_queue": {
+      "tasks": 4,
+      "strict": 0,
+      "genuine": 0
+     },
+     "all_queue": {
+      "tasks": 36,
+      "strict": 0,
+      "genuine": 0
+     },
+     "recent_gold": {
+      "tasks": 17,
+      "strict": 1,
+      "genuine": 1
+     },
+     "all_53": {
+      "tasks": 53,
+      "strict": 1,
+      "genuine": 1
+     }
+    },
+    "8": {
+     "clean_queue": {
+      "tasks": 32,
+      "strict": 0,
+      "genuine": 0
+     },
+     "exposed_queue": {
+      "tasks": 4,
+      "strict": 0,
+      "genuine": 0
+     },
+     "all_queue": {
+      "tasks": 36,
+      "strict": 0,
+      "genuine": 0
+     },
+     "recent_gold": {
+      "tasks": 17,
+      "strict": 1,
+      "genuine": 1
+     },
+     "all_53": {
+      "tasks": 53,
+      "strict": 1,
+      "genuine": 1
+     }
+    }
+   },
+   "passing_ops": [
+    "gold:fabs"
+   ],
+   "accepted_but_fail_keras": {}
+  }
+ },
+ "repair_at_k": {
+  "r3": {
+   "repair_at_k": {
+    "1": {
+     "clean_queue": {
+      "tasks": 32,
+      "strict": 3,
+      "genuine": 3
+     },
+     "exposed_queue": {
+      "tasks": 4,
+      "strict": 0,
+      "genuine": 0
+     },
+     "all_queue": {
+      "tasks": 36,
+      "strict": 3,
+      "genuine": 3
+     },
+     "recent_gold": {
+      "tasks": 17,
+      "strict": 3,
+      "genuine": 3
+     },
+     "all_53": {
+      "tasks": 53,
+      "strict": 6,
+      "genuine": 6
+     }
+    },
+    "2": {
+     "clean_queue": {
+      "tasks": 32,
+      "strict": 3,
+      "genuine": 3
+     },
+     "exposed_queue": {
+      "tasks": 4,
+      "strict": 0,
+      "genuine": 0
+     },
+     "all_queue": {
+      "tasks": 36,
+      "strict": 3,
+      "genuine": 3
+     },
+     "recent_gold": {
+      "tasks": 17,
+      "strict": 4,
+      "genuine": 4
+     },
+     "all_53": {
+      "tasks": 53,
+      "strict": 7,
+      "genuine": 7
+     }
+    },
+    "3": {
+     "clean_queue": {
+      "tasks": 32,
+      "strict": 3,
+      "genuine": 3
+     },
+     "exposed_queue": {
+      "tasks": 4,
+      "strict": 0,
+      "genuine": 0
+     },
+     "all_queue": {
+      "tasks": 36,
+      "strict": 3,
+      "genuine": 3
+     },
+     "recent_gold": {
+      "tasks": 17,
+      "strict": 4,
+      "genuine": 4
+     },
+     "all_53": {
+      "tasks": 53,
+      "strict": 7,
+      "genuine": 7
+     }
+    },
+    "4": {
+     "clean_queue": {
+      "tasks": 32,
+      "strict": 3,
+      "genuine": 3
+     },
+     "exposed_queue": {
+      "tasks": 4,
+      "strict": 0,
+      "genuine": 0
+     },
+     "all_queue": {
+      "tasks": 36,
+      "strict": 3,
+      "genuine": 3
+     },
+     "recent_gold": {
+      "tasks": 17,
+      "strict": 4,
+      "genuine": 4
+     },
+     "all_53": {
+      "tasks": 53,
+      "strict": 7,
+      "genuine": 7
+     }
+    }
+   },
+   "accepted": 11,
+   "accepted_pass_keras": 7,
+   "precision": "7/11"
+  },
+  "base4b": {
+   "repair_at_k": {
+    "1": {
+     "clean_queue": {
+      "tasks": 32,
+      "strict": 0,
+      "genuine": 0
+     },
+     "exposed_queue": {
+      "tasks": 4,
+      "strict": 0,
+      "genuine": 0
+     },
+     "all_queue": {
+      "tasks": 36,
+      "strict": 0,
+      "genuine": 0
+     },
+     "recent_gold": {
+      "tasks": 17,
+      "strict": 1,
+      "genuine": 1
+     },
+     "all_53": {
+      "tasks": 53,
+      "strict": 1,
+      "genuine": 1
+     }
+    },
+    "2": {
+     "clean_queue": {
+      "tasks": 32,
+      "strict": 0,
+      "genuine": 0
+     },
+     "exposed_queue": {
+      "tasks": 4,
+      "strict": 0,
+      "genuine": 0
+     },
+     "all_queue": {
+      "tasks": 36,
+      "strict": 0,
+      "genuine": 0
+     },
+     "recent_gold": {
+      "tasks": 17,
+      "strict": 1,
+      "genuine": 1
+     },
+     "all_53": {
+      "tasks": 53,
+      "strict": 1,
+      "genuine": 1
+     }
+    },
+    "3": {
+     "clean_queue": {
+      "tasks": 32,
+      "strict": 0,
+      "genuine": 0
+     },
+     "exposed_queue": {
+      "tasks": 4,
+      "strict": 0,
+      "genuine": 0
+     },
+     "all_queue": {
+      "tasks": 36,
+      "strict": 0,
+      "genuine": 0
+     },
+     "recent_gold": {
+      "tasks": 17,
+      "strict": 1,
+      "genuine": 1
+     },
+     "all_53": {
+      "tasks": 53,
+      "strict": 1,
+      "genuine": 1
+     }
+    },
+    "4": {
+     "clean_queue": {
+      "tasks": 32,
+      "strict": 1,
+      "genuine": 1
+     },
+     "exposed_queue": {
+      "tasks": 4,
+      "strict": 0,
+      "genuine": 0
+     },
+     "all_queue": {
+      "tasks": 36,
+      "strict": 1,
+      "genuine": 1
+     },
+     "recent_gold": {
+      "tasks": 17,
+      "strict": 1,
+      "genuine": 1
+     },
+     "all_53": {
+      "tasks": 53,
+      "strict": 2,
+      "genuine": 2
+     }
+    }
+   },
+   "accepted": 2,
+   "accepted_pass_keras": 2,
+   "precision": "2/2"
+  }
+ }
+}
