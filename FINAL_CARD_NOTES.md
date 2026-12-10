@@ -102,3 +102,14 @@ Run 2b is named once, in the rule-4 bullet under each results table:
      (median difflib ratio; 10th percentile 0.61). This fits run 3 repeating its code under repair@4.
    - **Next version:** a real-API task pool; repair rows from real model failures; fewer near-copy repairs;
      verified self-samples. Not used for run 4, which keeps v4 by protocol.
+9. **CORRECTION: `squareplus` is a known upstream bug, not a new discovery.**
+   - keras-team/keras#23702 (open since Sep 21, 2026) already says the backend-agnostic `_squareplus` fallback
+     casts its result to the input dtype and needs the float cast.
+   - PR #24163 (merged Nov 11) promoted int/bool in the native backends and in `compute_output_spec`, but left
+     the fallback's cast. The fallback is unchanged on master (checked Dec 10).
+   - Cards must say: "independently reproduced a known open bug (#23702) in merged Keras code; our patch
+     takes the agnostic-path tests from 5/13 to 24/24". Never "we found a new bug". Do not file a duplicate
+     issue. Optionally, Dhiraj comments on #23702 with the repro and the patch.
+   - OpenVINO `max`/`min` ignoring NaN: not found in keras-openvino issues (#100 does not cover reductions;
+     PR #54 fixed elementwise `maximum`/`minimum`). Re-test on the latest keras-openvino before any issue is
+     filed (Dhiraj files it himself if he wants).
