@@ -67,7 +67,7 @@ TF-free counts equal the strict counts for Run 3 (its `rgb_to_grayscale` passes 
 - **Model scaling (4B → 9B on v3):** Run 2b achieves `89/128 (69.5%)` held-out (`+69.5 pp` over Base 9B) and `7/32 (21.9%)` clean-queue (`+21.9 pp` over Base 9B), compared with Run 2a's `93/128 (72.7%)` held-out (`+72.7 pp` over Base 4B) and `6/32 (18.8%)` clean-queue (`+18.8 pp` over Base 4B). On the same v3 data, the 9B model scores lower on held-out and one op higher on the clean queue.
 - **Descriptive, not pre-registered:** Mean per-op NumPy Keras test pass rate across all 53 ops, with the number of ops passing at least 90% of their NumPy tests (in brackets: of those, still failing somewhere, i.e. near-misses): Base 4B `8.0%`, 1 (0) → Run 1 `56.7%`, 21 (14) → Run 2a `59.2%`, 23 (11); Base 9B `6.8%`, 0 (0) → Run 2b `56.7%`, 21 (9). Like the 4B base, the 9B base mostly invents API paths (27 ops) or runs out of tokens (20 ops).
 
-**Model selection (per pre-registered `SELECTION_PROTOCOL.md`):** **Run 2a** is selected as the final released adapter based on the highest held-out synthetic `pass@1` (`93/128 = 72.7%`, ahead of Run 2b `89/128` and Run 1 `87/128`; no tie-breaker needed), without using the clean-queue headline for selection. The selection was recorded (`SELECTION_RESULT.md`) before any Run 2a/2b Keras-op result was graded. Per protocol rule 4: Run 2b scores higher than Run 2a on the clean queue (`7/32` vs. `6/32`, strict counting) and on all 36 queue ops (`8/36` vs. `6/36`); this is reported and does not change the selection. The two runs tie on all 53 Keras ops (`12/53`). Headline Keras-op counts are strict: three `tf.image`-referenced correctness tests that Keras skips without TensorFlow were re-run with TensorFlow, and Run 2a's `rgb_to_grayscale` fails one (it drops the channel axis); the TF-free counts are given in brackets. Released patches (`patches/`) come from Run 2a only.
+**Model selection, phase 1 (per `SELECTION_PROTOCOL.md`; superseded by Addendum 2, which selected Run 3, see above):** **Run 2a** was selected based on the highest held-out synthetic `pass@1` (`93/128 = 72.7%`, ahead of Run 2b `89/128` and Run 1 `87/128`; no tie-breaker needed), without using the clean-queue headline for selection. The selection was recorded (`SELECTION_RESULT.md`) before any Run 2a/2b Keras-op result was graded. Per protocol rule 4: Run 2b scores higher than Run 2a on the clean queue (`7/32` vs. `6/32`, strict counting) and on all 36 queue ops (`8/36` vs. `6/36`); this is reported and does not change the selection. The two runs tie on all 53 Keras ops (`12/53`). Headline Keras-op counts are strict: three `tf.image`-referenced correctness tests that Keras skips without TensorFlow were re-run with TensorFlow, and Run 2a's `rgb_to_grayscale` fails one (it drops the channel axis); the TF-free counts are given in brackets. Run 2a's patches from that phase are archived in `patches/run2a/`; the released patches are run 3's.
 
 ### Native-passthrough audit (added 2026-12-09, after selection)
 
@@ -76,3 +76,18 @@ The verified@8 verifier's lint found answers that pass Keras's tests while their
 ### Release Note: Adapter-Loading Safety Guard
 
 During Kaggle generation, the first `r2b` attempt picked up Run 1's 4B adapter; PEFT halted immediately on a tensor shape mismatch and produced no outputs. The generation notebooks now select adapters explicitly by run name and verify both the target base model and LoRA rank before loading (in addition to asserting `TAG`/`MODEL` agreement and verifying that every non-zero `lora_B` tensor loads).
+
+### System results for Run 3 (added 2026-12-10; never used for selection)
+
+- **verified@8** (`SELECTION_PROTOCOL_ADDENDUM_2.md` section 5): Run 3 reaches 13/53 on all 53 ops, all
+  genuine. That is 8/32 on the clean queue, 1/4 exposed and 4/17 recent gold. 13 of the 18 accepted answers pass
+  Keras's tests. Base 4B gets 1/53.
+- **repair@4** (`SELECTION_PROTOCOL_ADDENDUM_4.md`; `REPAIR_RESULT.md`): Run 3 reaches 7/53 (clean queue 3/32),
+  and Base 4B 2/53.
+- **Every number,** recomputed from the raw files: `docs/NUMBERS.md`.
+
+### Phase 2 (27B), refused by the platform
+
+`PHASE2_SCALING_PROTOCOL.md` pre-registered Qwen3.6-27B on Run 3's exact data. AutoScientist refused it before
+any run was created: 27–35B models need at least 10,000 rows (`PHASE2_LOG.md`).
+

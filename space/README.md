@@ -52,6 +52,10 @@ Keras-op results were graded (`SELECTION_RESULT_2.md`). Keras-op cells are stric
 Run 3's two non-genuine passes are `gcd` and `arctanh` (the fallback calls the native op). On the Keras ops,
 run 3 scores below runs 2a and 2b (12 strict each); reported, not acted on, because selection uses held-out v2.
 
+**System result (verified@8):** a separate verifier (`scripts/op_verifier.py` in the dataset repo), frozen before
+any sample and never running Keras's tests, picks the first of 8 answers it accepts. That takes run 3 to 13/53, all genuine (clean queue 8/32), and 13 of the 18 answers it accepted pass
+Keras's tests. It is never used to choose the model.
+
 ## Data (`data/`)
 
 - `tasks_eval_v2.jsonl`, `collected_ids.txt`: the 53 eval tasks and Keras's test ids at the pinned commit.

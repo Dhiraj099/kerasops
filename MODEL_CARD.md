@@ -17,128 +17,239 @@ tags:
 pipeline_tag: text-generation
 ---
 
-# Keras 3 Backend-Agnostic Op Writer (`Qwen3.5` LoRA SFT)
+# KerasOps: Keras 3 backend-agnostic op writer (Qwen3.5-4B LoRA)
 
-A LoRA adapter for `Qwen/Qwen3.5-4B` fine-tuned via [Adaption AutoScientist](https://docs.adaptionlabs.ai/autoscientist/running-autoscientist/) to generate backend-agnostic private helper functions (`def _<op_name>(...):`) for [Keras 3](https://github.com/keras-team/keras/issues/24167) (`keras/src/ops/`).
+A LoRA adapter for `Qwen/Qwen3.5-4B`, trained with
+[Adaption AutoScientist](https://docs.adaptionlabs.ai/autoscientist/running-autoscientist/). It writes the
+private backend-agnostic fallback helper (`def _<op>(...)`) for a Keras 3 op, built only from other Keras ops.
+That fallback is what a new backend needs when it doesn't implement the op natively
+([keras-team/keras#24167](https://github.com/keras-team/keras/issues/24167)).
 
-- **Selected final model repository:** `Bond789/kerasops-qwen3.5-4b-lora` (selected run: `[R3]` — Run 2a vs. Run 3 decided by held-out v2 `pass@1`)
-- **Dataset & protocol repository:** [`Bond789/kerasops-backend-agnostic-ops`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)
+**How it is graded.** Each answer is spliced into Keras (keras@5c5480d), and **Keras's own test suite** runs on
+4 backends: numpy, jax, mlx and openvino. An op passes only if every collected test passes on all 4 backends.
 
-Every generated helper is evaluated directly inside Keras 3's own unit test suite across **4 backends** (`numpy`, `jax`, `mlx`, `openvino`) with `KERAS_USE_BACKEND_AGNOSTIC_OPS=1` (strictly, including TensorFlow-referenced image tests re-run with TensorFlow installed), plus a static AST/convention lint gate (Gate 1) and two held-out applied-science benchmarks (**held-out v1: 128 tasks**; **held-out v2: 103 tasks**). A Keras op passes only if **every** collected Keras test passes on all 4 backends plus Gate 1.
+| | Held-out v2 (103 synthetic ops) | Clean Keras op queue (32) | All 53 Keras ops |
+|---|---:|---:|---:|
+| Base Qwen3.5-4B | 8 (7.8%) | 0 | 1 |
+| **This model (run 3), one greedy answer** | **91 (88.3%)** | **5 (15.6%)** | **10 (18.9%); 8 genuine** |
+| This model + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%), all genuine** |
 
-## Pre-Registered Model-Selection Rule
+- **Repository:** `Bond789/kerasops-qwen3.5-4b-lora` (AutoScientist run `ac601297-09c4-4d1e-a620-27028f0a2935`).
+- **Data, code and every graded result:**
+  [`Bond789/kerasops-backend-agnostic-ops`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops).
+  Every number here is recomputed from the raw files in `docs/NUMBERS.md`.
+- **"Strict"** Keras-op counts include the 3 TensorFlow-referenced image tests, which TensorFlow-free CI skips.
+  **"Genuine"** also requires that the fallback do its own computation rather than call the native op
+  (see Findings).
 
-> **Selection rule ([`SELECTION_PROTOCOL.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/SELECTION_PROTOCOL.md) & [`SELECTION_PROTOCOL_ADDENDUM_2.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/SELECTION_PROTOCOL_ADDENDUM_2.md)):**
-> - **Phase 1 (`SELECTION_PROTOCOL.md`, committed ~09:08 IST 2026-12-09 before Run 1 finished):** Among Runs 1, 2a, and 2b, Run 2a was selected by **held-out v1 `pass@1`** (`93/128` vs. `87/128` and `89/128`; `SELECTION_RESULT.md`, committed before any 2a/2b Keras-op result was graded).
-> - **Phase 2 (`SELECTION_PROTOCOL_ADDENDUM_2.md` §3, final selection):** Because held-out v1's error analysis shaped the v4 dataset, v1 is retired to **diagnostic** status. The final released model is chosen between **Run 2a and Run 3 only** by **held-out v2 `pass@1` (103 tasks, 5 gates × 4 backends)**, with Adaption win rate only as tie-breaker. Final selection: **`[R3]`**.
-> - All 6 models (`Base 4B`, `Base 9B`, `Run 1`, `Run 2a`, `Run 2b`, `Run 3`) are reported on every split. The **32-op clean-queue headline is never used for selection** (avoids selecting on the test set).
+## Model details
+- **Base:** `Qwen/Qwen3.5-4B`. **Adapter:** LoRA r 32, alpha 64, dropout 0.05, on q/k/v/o/gate/up/down.
+  3 epochs, learning rate 1.5e-4 (cosine), loss on answers only.
+- **Who chose the settings:** we fixed LoRA (not full fine-tuning) and loss on answers only. AutoScientist
+  chose everything else, including the LoRA shape, epochs and learning rate. It stopped after 2 of 3 rounds,
+  with an LLM-judge win rate of 0.6602. That win rate is Adaption's own judge on a split of our training data: it is not
+  accuracy, and it is not comparable across runs.
+- **Training data:** `adaption_sft_v4.csv`, 2,298 rows from 679 tasks. Every task passed 5 checks on 4 backends
+  (`DATASET_CARD.md`). No augmentation; reasoning off.
+- **Decoding used for every result:** chat template with thinking off; greedy; at most 1,536 new tokens.
 
-## Training Runs & Hyperparameters (Adaption AutoScientist)
+## How the model was selected (pre-registered)
+- **`SELECTION_PROTOCOL.md`** was committed before any trained model was evaluated. It chose run 2a among
+  runs 1, 2a and 2b on held-out v1 (`SELECTION_RESULT.md`).
+- **Addendum 2** then retired held-out v1 to diagnostic use, because its error analysis had shaped the v4 data.
+  The final choice became run 2a vs run 3, on **held-out v2** only.
+- **Result:** run 3 won, 91/103 against 88/103 (exact McNemar p = 0.63). This was recorded in
+  `SELECTION_RESULT_2.md` before any run 3 Keras-op result existed.
+- **Rule 4:** on the 53 real Keras ops, run 3 scores below runs 2a and 2b:
+  - strict 10 vs 12 and 12;
+  - genuine 8 vs 9 and 11;
+  - clean queue 5 vs 6 and 7.
 
-All runs use SFT LoRA in raw chat mode (`original_prompt` / `original_completion`), augmentation OFF (`0`), and reasoning training OFF. All hyperparameters were chosen automatically by **Adaption AutoScientist** (not manually tuned by us).
+  No pair of trained runs differs significantly on either held-out set (p = 0.12–0.87). The gap is reported and
+  not acted on, so that we never select on the test set.
 
-| Run | Base Model | Dataset | Rows | Adaption Run ID | Result (AutoScientist) |
-| --- | --- | --- | ---: | --- | --- |
-| **Run 1** | `Qwen/Qwen3.5-4B` | v2 (`adaption_sft_v2.csv`) | 1,494 | `da0f12cb-b9f5-4d6d-9d61-7b368e87760a` | 3/3 rounds; win rate **0.6241** (LoRA `r=32`, `alpha=64`, `dropout=0.05` on `q/k/v/o/gate/up/down`, 3 ep, lr `5e-5` cosine, batch 8, loss on answers only) |
-| **Run 2a** | `Qwen/Qwen3.5-4B` | v3 (`adaption_sft_v3.csv`) | 1,818 | `40f3b0b4-8f63-4a84-95b4-469abb7f5c2d` | 3/3 rounds; win rate **0.6791** (LoRA `r=32`, 3 ep, lr `1e-4`); Phase 1 winner |
-| **Run 2b** | `Qwen/Qwen3.5-9B` | v3 (`adaption_sft_v3.csv`) | 1,818 | `21dffc53-2890-4327-96ef-cdb83908e360` | 3/3 rounds; win rate **0.6383** (LoRA `r=16`, 6 ep, lr `1e-4`) |
-| **Run 3** | `Qwen/Qwen3.5-4B` | v4 (`adaption_sft_v4.csv`) | 2,298 | `ac601297-09c4-4d1e-a620-27028f0a2935` | 2/3 rounds; win rate **0.6602** (LoRA `r=32`, 3 ep, lr `1.5e-4`; target `0.7`); final training run per Addendum 2 |
+## Results: one greedy answer per task, all models
+Deltas are against each model's own base. Keras-op cells are strict / genuine; the TF-free count is noted where
+it differs.
 
-- **Adaption win rate note:** Win rates come from Adaption's LLM judge on each run's own internal split of our training data—they are **not accuracy**, are not directly comparable across different datasets, and are used **only as a tie-breaker**. Our evaluation measure is **`pass@1` under the real Keras test suite** and held-out execution benchmarks.
-- **Adapter loading verification:** `scripts/test_adapter_path.py` checks the adapter key-remapping fix end to end on a tiny Qwen3.5 model, `scripts/generate.py` refuses to run if the adapter only partly loads, and notebooks select the adapter by run name and verify its base model and LoRA rank before loading.
+| Split | Base 4B | Run 1 (4B, v2) | Run 2a (4B, v3) | **Run 3 (4B, v4)** | Base 9B | Run 2b (9B, v3) |
+|---|---:|---:|---:|---:|---:|---:|
+| **Held-out v2 (103)** | 8 | 94 | 88 | **91 (+83 tasks)** | 0 | 86 |
+| Held-out v1 (128, diagnostic) | 0 | 87 | 93 | **91** | 0 | 89 |
+| **Clean queue (32)** | 0 / 0 | 4 / 4 | 6 / 5 (TF-free 7) | **5 / 5** | 0 / 0 | 7 / 7 |
+| Exposed queue (4) | 0 / 0 | 0 / 0 | 0 / 0 | 1 / 0 | 0 / 0 | 1 / 1 |
+| Recent gold (17) | 1 / 1 | 3 / 2 | 6 / 4 | 4 / 3 | 0 / 0 | 4 / 3 |
+| **All 53 Keras ops** | 1 / 1 | 7 / 6 | 12 / 9 (TF-free 13) | **10 / 8** | 0 / 0 | 12 / 11 |
 
-## Results (Greedy `pass@1`, All Models)
+- **Run 3's passes:**
+  - clean queue: `arccosh`, `cdist`, `rgb_to_grayscale`, `rsqrt`, `sinc`;
+  - recent gold: `divide_no_nan`, `exp2`, `fabs`, plus `gcd`, which is a passthrough;
+  - exposed: `arctanh`, also a passthrough.
+- **Splits:**
+  - *Clean queue:* 32 Keras ops with no merged helper at keras@5c5480d and no near-duplicate in training.
+    `logsumexp`, `tril` and `triu` share part of a technique with training functions; they are kept, with
+    that note.
+  - *Exposed:* `logaddexp`, `logaddexp2`, `arctanh`, `tri`.
+  - *Recent gold:* 17 ops whose helpers were merged after the training cut-off.
+  - *Held-out v2:* 103 synthetic ops, frozen in git before any v4 row existed, graded by 5 gates on 4 backends.
+- **Held-out v2 looks easier than v1,** and the runs reorder between the two sets. No pair of trained runs
+  differs significantly (`runs/results_heldout_v2_table.md`).
+- **Descriptive (not pre-registered):** run 3's mean per-op NumPy Keras-test pass rate is 57.0% (base 4B: 8.0%).
+  23 ops pass at least 90% of their NumPy tests, 13 of them near-misses.
 
-*Greedy decoding (`temperature=0.0`, `enable_thinking=False`, `max_new_tokens=1536`). Pinned environment: `keras@5c5480d`, `keras-mlx@ccf75b0`, `keras-openvino@89acd6a`. **Headline Keras-op counts are strict** (TF-free CI tests plus the 3 TensorFlow-referenced image correctness tests re-run with TensorFlow). **Genuine counts** (passes strict Keras tests AND does its own computation without calling the native op) and **TF-free counts** are shown alongside, never instead. Deltas are matched to each model's own base (`4B` vs. `Base 4B`; `9B` vs. `Base 9B`).*
+**Why the remaining ops fail** (53 Keras ops, greedy; `RUN_COMPARISON.md`):
 
-### 4B Model Family (Matched to `Base 4B`)
+| Cause | Base 4B | Run 3 |
+|---|---:|---:|
+| passed | 1 | 10 |
+| invented API path | 16 | 3 |
+| forbidden import | 13 | 0 |
+| cut off (ran out of tokens) | 21 | 1 |
+| undefined name | 0 | 3 |
+| contract (Gate 1) | 0 | 1 |
+| wrong logic | 2 | 35 |
 
-| Split | Tasks | Base 4B | Run 1 (4B, v2) | Run 2a (4B, v3) | Run 3 (4B, v4) | Selected (`[R3]`) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Held-out v2 (Addendum 2 selection)** | **103** | 8/103 (7.8%) | 94/103 (91.3%, +83.5 pp) | 88/103 (85.4%, +77.7 pp) | `[R3]` | `[R3]` |
-| Held-out v1 (diagnostic) | 128 | 0/128 (0.0%) | 87/128 (68.0%, +68.0 pp) | 93/128 (72.7%, +72.7 pp) | `[R3]` | `[R3]` |
-| **`eval_queue_clean` (headline, strict)*** | **32** | 0/32 (0.0%) · gen 0/32 | 4/32 (12.5%) · gen 4/32 | 6/32 (18.8%) · TF-free 7/32 · gen 5/32 | `[R3]` | `[R3]` |
-| — `eval_queue_exposed` (`logaddexp`, `logaddexp2`, `arctanh`, `tri`) | 4 | 0/4 (0.0%) · gen 0/4 | 0/4 (0.0%) · gen 0/4 | 0/4 (0.0%) · gen 0/4 | `[R3]` | `[R3]` |
-| `eval_queue` (all queue, strict) | 36 | 0/36 (0.0%) · gen 0/36 | 4/36 (11.1%) · gen 4/36 | 6/36 (16.7%) · TF-free 7/36 · gen 5/36 | `[R3]` | `[R3]` |
-| `eval_recent_gold` (separate, strict)† | 17 | 1/17 (5.9%) · gen 1/17 | 3/17 (17.6%) · gen 2/17 | 6/17 (35.3%) · gen 4/17 | `[R3]` | `[R3]` |
-| **All 53 Keras ops (strict)** | **53** | 1/53 (1.9%) · gen 1/53 | 7/53 (13.2%) · gen 6/53 | 12/53 (22.6%) · TF-free 13/53 · gen 9/53 | `[R3]` | `[R3]` |
-| Adaption LLM-judge win rate (tie-breaker only) | — | — | 0.6241 | 0.6791 | 0.6602 | `[R3]` |
+Training removes most of the base model's Keras-internals failures (invented API paths, forbidden imports,
+running out of tokens). What remains is mostly wrong logic on real-API rules (axes, offsets, indexing modes),
+which the mostly synthetic training data covers thinly.
 
-### 9B Model Family (Matched to `Base 9B`)
+## System results (never the headline, never used for selection)
+**verified@8** (`SELECTION_PROTOCOL_ADDENDUM_2.md` section 5; `VERIFIED8_IMPLEMENTATION.md`):
+- **Method:** draw 8 answers (slot 0 greedy; slots 1–7 at temperature 0.7, top_p 0.95, top_k off, seeds 1–7).
+  Keep the first one our frozen verifier accepts, and grade it once with Keras's tests. If none is accepted, the
+  system abstains, which counts as a fail.
+- **The verifier** (`scripts/op_verifier.py`, `scripts/verifier_specs.py`) was committed before any sample. It
+  never reads or runs Keras's tests. Gate 1 lints the code (including the passthrough check), and Gates 2–5
+  compare values, gradients, dtypes and JIT against each backend's native op.
 
-| Split | Tasks | Base 9B | Run 2b (9B, v3) | Δ vs. Base 9B |
-| --- | ---: | ---: | ---: | ---: |
-| **Held-out v2 (103)** | **103** | 0/103 (0.0%) | 86/103 (83.5%) | +83.5 pp |
-| Held-out v1 (128, diagnostic) | 128 | 0/128 (0.0%) | 89/128 (69.5%) | +69.5 pp |
-| **`eval_queue_clean` (headline, strict)*** | **32** | 0/32 (0.0%) · gen 0/32 | 7/32 (21.9%) · gen 7/32 | +21.9 pp |
-| — `eval_queue_exposed` | 4 | 0/4 (0.0%) · gen 0/4 | 1/4 (25.0%) · gen 1/4 | +25.0 pp |
-| `eval_queue` (all queue, strict) | 36 | 0/36 (0.0%) · gen 0/36 | 8/36 (22.2%) · gen 8/36 | +22.2 pp |
-| `eval_recent_gold` (separate, strict)† | 17 | 0/17 (0.0%) · gen 0/17 | 4/17 (23.5%) · gen 3/17 | +23.5 pp |
-| **All 53 Keras ops (strict)** | **53** | 0/53 (0.0%) · gen 0/53 | 12/53 (22.6%) · gen 11/53 | +22.6 pp |
-| Adaption LLM-judge win rate (tie-breaker only) | — | — | 0.6383 | — |
+| k | Clean queue (32) | Exposed (4) | Recent gold (17) | All 53 |
+|---:|---:|---:|---:|---:|
+| 1 | 3 | 0 | 3 | 6 |
+| 2 | 6 | 0 | 4 | 10 |
+| 4 | 7 | 1 | 4 | 12 |
+| **8** | **8** | **1** | **4** | **13** |
 
-*\*Includes `logsumexp`, `tril`, and `triu` (partial overlaps, disclosed). Never used for model selection. †Reported separately due to `hamming`/`hanning` overlap with `blackman`. Note: `Base 9B` is now fully graded (`0/128` held-out v1, `0/103` held-out v2, `0/53` Keras ops: `27` invented API paths, `20` cut off, `3` forbidden imports, `3` wrong logic); an earlier mislabeled Kaggle run (`runs/*base4b_repeat*`) had left `MODEL` at 4B and reproduced Base 4B (`99/181` outputs byte-identical).*
+- **All 13 passes are genuine.** 13 of the 18 answers the verifier accepted pass Keras's tests. With the same
+  system, base 4B scores 1/53.
+- **Calibration, before any sample:**
+  - 17/17 merged Keras helpers were accepted;
+  - 54/55 mutated helpers were rejected. The survivor computes the same values: it is an equivalent program.
+- **Retrospective, on 318 greedy answers from all 6 models:** the verifier accepted 40, and 29 of those pass
+  Keras's tests. It agrees with Keras's tests on 294/318. Its 11 false accepts are concentrated on a few ops: `hypot` (4), `ldexp` (3),
+  `vdot` (2), `logaddexp` and `logaddexp2` (`VERIFIER_KNOWN_LIMITATIONS.md`).
 
-### Honest Reporting on Held-Out v2 & Statistical Significance (`runs/results_heldout_v2_table.md`)
-- **v2 looks easier than v1:** Run 1 rises from `68.0%` (`87/128`) on v1 to `91.3%` (`94/103`) on v2, and Base 4B rises from `0/128` (`0.0%`) to `8/103` (`7.8%`).
-- **Rank reversal and statistical noise:** Runs 1 and 2a flip order between v1 (`87` vs. `93`) and v2 (`94` vs. `88`), and **no pair of trained runs differs significantly on either set** (exact two-sided McNemar test: on v1, `r2a vs r1` `11/5 p=0.21`, `r2a vs r2b` `17/13 p=0.58`, `r1 vs r2b` `17/19 p=0.87`; on v2, `r2a vs r1` `6/12 p=0.24`, `r2a vs r2b` `12/10 p=0.83`, `r1 vs r2b` `14/6 p=0.12`).
-- **Protocol rule 4:** Run 1's lead on held-out v2 (`94/103` vs. Run 2a's `88/103`) and Run 2b's higher clean-queue score (`7/32` vs. Run 2a's `6/32` strict / `5/32` genuine) are reported transparently and **not acted on**: Run 1 is not a candidate under Addendum 2 (selection is strictly Run 2a vs. Run 3 on held-out v2).
+**repair@4** (`SELECTION_PROTOCOL_ADDENDUM_4.md`; `REPAIR_RESULT.md`): when the verifier rejects an answer,
+its error report goes back to the model, for up to 3 rounds.
+- **Result:** run 3 gets 7/53 (clean queue 3/32), all genuine, and 7 of 11 accepted answers pass. Base 4B gets
+  2/53. For run 3, repair adds one op, while sampling adds seven.
+- **Why:** run 3 mostly hands back the same code: 30 of 43 answers in round 1 were unchanged. Its repair
+  training rows fixed small, planted bugs, in which the broken code is 93% identical to the fix.
+- **Why repair@4 is below one greedy answer:** the system abstains whenever the verifier says no. The verifier
+  rejects 4 of run 3's 10 greedy passes:
+  - `gcd` and `arctanh` are passthroughs, so rejecting them is correct;
+  - `arccosh` and `rgb_to_grayscale` are false negatives.
 
-### Finding: Native-Passthrough Blind Spot in Test-Based Grading (`runs/passthrough_audit.md`)
-Our `verified@8` verifier uncovered a subtle blind spot in test-based grading of Keras backend-agnostic fallbacks. Keras's unit tests force the backend-agnostic path on (`KERAS_USE_BACKEND_AGNOSTIC_OPS=1`), but every backend used to run those tests (`numpy`, `jax`, `mlx`, `openvino`) also provides the native op. Consequently, a generated "fallback" that simply calls `backend.ops.numpy.<op>(...)` passes every Keras unit test while implementing nothing—and would fail on the exact hardware backend that lacks the native op. Our verifier's `native_passthrough` lint caught five such greedy passes across our earlier runs: Run 1 `empty_like`; Run 2b `gcd`; and Run 2a `empty_like`, `gcd`, and `cross` (`cross` pads 2-vectors itself and then calls native `cross`). Above, we report both strict Keras-test counts and genuine counts (passes strict Keras tests AND does its own computation). Selection is unaffected because held-out synthetic ops have no native op to call. Run 2a's `cross` patch has been **withdrawn** (`patches/not_released/cross.patch`), and `scripts/make_patches.py` now refuses native-passthrough answers.
+## Findings
+- **Test-based grading has a blind spot.** Keras's tests force the fallback path on, but every test backend
+  also has the native op. So a "fallback" that just calls `backend.ops.numpy.<op>` passes every test while
+  implementing nothing, and it would fail on exactly the backend that needs it.
+  - The verifier's passthrough check caught these greedy passes: run 1 `empty_like`; run 2a `empty_like`, `gcd`,
+    `cross`; run 2b `gcd`; run 3 `gcd`, `arctanh` (`runs/passthrough_audit.md`).
+  - We report genuine counts beside strict ones, withdrew run 2a's `cross` patch, and `make_patches.py` refuses
+    passthroughs.
+- **An open Keras bug, reproduced independently.** With the agnostic path on, `keras.ops.squareplus` returns
+  integer inputs as truncated integers, while the native path returns floats. This is tracked upstream in
+  [keras-team/keras#23702](https://github.com/keras-team/keras/issues/23702), and the fallback is still
+  unfixed on master (checked Dec 10). Our patch takes the forced-agnostic tests from 5/13 to 24/24 on all
+  4 backends (`patches/squareplus.patch`, `scripts/repro_squareplus.py`). Claude wrote the patch; it is not
+  model output.
+- **OpenVINO differs from the other backends.** On keras-openvino@89acd6a, `keras.ops.max` and `keras.ops.min`
+  ignore NaN: `max([1, nan, 3])` is 3.0, while numpy, jax and mlx give NaN.
+- **A CI gap.** TensorFlow-free CI skips 3 image-op correctness tests that use `tf.image` as the reference. We
+  re-run them with TensorFlow, which is why our Keras-op counts are called strict.
 
-### Failure Causes & Descriptive Diagnostics (`RUN_COMPARISON.md`)
-- **Failure causes on 53 Keras ops (`Base 4B / Run 1 / Run 2a / Base 9B / Run 2b / Run 3`):** passed (strict) `1 / 7 / 12 / 0 / 12 / [R3]`; invented API paths `16 / 5 / 5 / 27 / 7 / [R3]`; forbidden imports `13 / 0 / 0 / 3 / 0 / [R3]`; cut off `21 / 0 / 1 / 20 / 1 / [R3]`; undefined names `0 / 0 / 2 / 0 / 4 / [R3]`; contract (Gate 1) `0 / 1 / 0 / 0 / 0 / [R3]`; wrong logic `2 / 40 / 33 / 3 / 29 / [R3]`.
-- **Descriptive, not pre-registered:** Mean per-op NumPy Keras test pass rate (`≥90%` / near-misses): Base 4B `8.0%` (`1` / `0`) → Run 1 `56.7%` (`21` / `14`) → Run 2a `59.2%` (`23` / `11`); Base 9B `6.8%` (`0` / `0`) → Run 2b `56.7%` (`21` / `9`); Run 3 `[R3]`.
+## Verified Keras patches (`patches/INDEX.md`)
+`scripts/make_patches.py` inserted run 3's greedy answers **unedited** and parameterized the ops' tests over
+both paths. Each patch is ruff-clean and passes every test for its op on all 4 backends, with the agnostic flag
+at its default and forced on, with TensorFlow installed:
 
-## System-Level Result: Verified Sampling (`verified@8`)
+| Patch | Tests passed |
+|---|---|
+| `arccosh` | 26/26 |
+| `cdist` | 80/80 |
+| `rgb_to_grayscale` | 16/16 |
+| `rsqrt` | 22/22 |
+| `sinc` | 26/26 |
+| `squareplus` fix (written by Claude) | 24/24 |
 
-> **Important:** `verified@8` is a **system-level result**, **never the headline** and **never used for model selection** (greedy `pass@1` remains the primary model metric; `SELECTION_PROTOCOL_ADDENDUM_2.md` §5).
+Run 2a's earlier patches are archived in `patches/run2a/`.
 
-- **Method (`VERIFIED8_IMPLEMENTATION.md`):** On the 53 real Keras ops, generate `k=8` candidates (slot 0 greedy; slots 1–7 at `T=0.7`, `top_p=0.95`, `top_k=0`, seeds `1..7`, max 1,536 tokens). A frozen verifier (`scripts/op_verifier.py`, `scripts/verifier_specs.py`, committed before any sample was generated) checks candidates in slot order `0..7` using Gate 1 lint (incl. splice + `native_passthrough`) and Gates 2–5 on `numpy`, `jax`, `mlx`, and `openvino` against each backend's native op—**never reading or running Keras's unit tests**. The first candidate passing all gates on all 4 backends is graded once strictly by Keras's tests; abstention counts as fail.
-- **Calibration (before any sample; `runs/verifier_calibration_summary.json`):** **17/17** merged `eval_recent_gold` helpers accepted; **54/55** mutated helpers rejected (the single survivor, `exp2` without float promotion, is an equivalent program).
-- **Retrospective check (265 greedy answers, verifier unchanged; `runs/verifier_retro_summary.json`):** Precision **23/30 (77%)**, recall `23/32`, agreement **249/265** (7 accepted-but-fails-Keras across `hypot`, `ldexp`, `vdot`, `logaddexp2`; 9 passes-Keras-but-rejected: 5 `native_passthrough` + 4 stricter checks).
-- **Results (`verified@k` for `k ∈ {1, 2, 4, 8}`, selected adapter & Base 4B control):** **`[R3]`** (pending).
-
-## Verified Keras Patches & Upstream Findings (`patches/INDEX.md`)
-
-`scripts/make_patches.py` produces idiomatic, ruff-clean Keras patches verified across all 4 backends (flag default and forced on):
-- **Released Run 2a patches (5 ops, greedy `pass@1`; pending `[R3]` if Run 3 is selected):** `arccosh` (`26/26`), `cdist` (`80/80`), `hsv_to_rgb` (`16/18` TF-free, also verified with TensorFlow), `rsqrt` (`22/22`), `sinc` (`26/26`, one unused variable removed for ruff F841).
-- **Withdrawn / not released (`patches/not_released/`):** Run 2a's `rgb_to_grayscale` (failed TF-reference test: drops channel axis) and `cross` (withdrawn: `native_passthrough`).
-- **`squareplus` bug fix (`patches/squareplus.patch`, hand-written):** Fixes integer-input truncation bug in `keras@5c5480d` (`24/24` on all 4 backends vs. `5/13` forced-agnostic baseline; `repro_squareplus.py` exits `1 → 0`).
-- **OpenVINO `max`/`min` finding:** Native `keras.ops.max`/`min` on `keras-openvino@89acd6a` ignore `NaN` (`max([1, nan, 3]) == 3.0` vs. `NaN` on NumPy/JAX/MLX).
+## Scaling: what we tried and what it needs
+- **Same data, larger model.** Run 2b (9B, v3) against run 2a (4B, v3) is a same-data pair. The 9B was one op
+  higher on the clean queue and two genuine ops higher on all 53, and lower on held-out.
+- **27B.** A pre-registered 27B run on run 3's exact data (`PHASE2_SCALING_PROTOCOL.md`) was refused by
+  AutoScientist before any run was created. Qwen3.6-27B, Qwen3.6-35B-A3B, Gemma-4-31B and Nemotron-30B all need
+  at least 10,000 training rows; our verified dataset has 2,298 (`PHASE2_LOG.md`). Growing the verified data,
+  especially tasks built on real library functions, is the next step.
 
 ## Limitations
-- **Mixed-dtype promotion & asymmetric boundaries in held-out:** Gate 4 gives every input the same dtype, and outside `domain="any"` Gate 2 checks all-zeros as the only boundary point.
-- **Remaining Keras op errors are mostly semantic:** Fine-tuning eliminates forbidden imports and nearly all cut-offs, leaving `33` of `41` Run 2a Keras-op failures in wrong logic.
-- **Verifier spec coverage:** The frozen `verified@8` verifier has `23/30` retrospective precision; edge cases missed by its docstring-derived specs are cataloged in `VERIFIER_KNOWN_LIMITATIONS.md`.
-- Specialized strictly for Keras 3 backend-agnostic op fallback helpers under `keras/src/ops/`; generated code should always be verified against the Keras test suite before upstream use.
+- **Real-op accuracy is modest:** 10/53 strict with one greedy answer. Always run Keras's test suite on a
+  generated helper before using it upstream, and check that it does not just call the native op.
+- **Synthetic vs real:** 88% on held-out synthetic tasks, 19% on real Keras ops. The training tasks are mostly
+  invented compositions. Real-API rules are under-represented (`DATASET_CARD.md`).
+- **Repair:** the model rarely fixes its own code from an error report (repair@4 above).
+- **Held-out gates:** Gate 4 gives every input the same dtype, so mixed-dtype promotion is under-tested. Outside
+  `domain="any"`, Gate 2 checks all-zeros as the only boundary point.
+- **Verifier coverage:** the frozen verifier has known false accepts and false rejects
+  (`VERIFIER_KNOWN_LIMITATIONS.md`).
+- **Scope:** Keras 3 backend-agnostic helpers under `keras/src/ops/` only.
+
+## Use
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from peft import PeftModel
+base = AutoModelForCausalLM.from_pretrained("Qwen/Qwen3.5-4B", torch_dtype="auto", device_map="auto")
+model = PeftModel.from_pretrained(base, "Bond789/kerasops-qwen3.5-4b-lora")   # key-fixed run 3 adapter
+tok = AutoTokenizer.from_pretrained("Qwen/Qwen3.5-4B")
+# Prompts follow scripts/dataset_schema_and_dpo.build_prompt; every eval task in data/*.jsonl carries its prompt.
+# Decode with the chat template, enable_thinking=False, greedy, max_new_tokens=1536.
+```
+- **Adapter keys:** Adaption exports Qwen3.5 adapters with VLM parameter names.
+  `scripts/fix_adaption_qwen_adapter.py` remaps them, and the released adapter is already fixed.
+  `scripts/generate.py` refuses to run if an adapter only partly loads.
 
 ## Reproduce
+Everything runs on free Kaggle GPUs (generation) and CPU (grading). Training ran on Adaption.
 
 ```bash
-# 1. Train on Adaption AutoScientist (raw mode, SFT LoRA; run 3 on v4 = 2,298 rows)
+# 1. Train on Adaption AutoScientist (raw mode, SFT LoRA; run 3 = v4, 2,298 rows)
 python scripts/adaption_run.py prepare --csv data/adaption_sft_v4.csv --expect-rows 2298 --state state_v4_4b.json
-python scripts/adaption_run.py launch --voucher <YOUR_VOUCHER_CODE> --state state_v4_4b.json
+python scripts/adaption_run.py launch --state state_v4_4b.json --voucher <YOUR_VOUCHER_CODE>
 python scripts/adaption_run.py wait --state state_v4_4b.json --out adapter_r3.tar.bin
 
-# 2. Generate on Kaggle (T4 x2): the adapter-key fix, model/rank checks and HF upload are built in
-#    kaggle_batch_r3.ipynb (Keras ops + held-out v1 + held-out v2), kaggle_batch_hv2_4b/9b.ipynb,
-#    kaggle_verified8.ipynb (verified@8 sampling); locally: scripts/test_adapter_path.py checks the key fix
+# 2. Generate on Kaggle (kaggle_batch_r3.ipynb: Keras ops + held-out v1 + v2; kaggle_verified8.ipynb; kaggle_repair.ipynb)
 python scripts/generate.py --tasks data/tasks_r3_all.jsonl --out runs/completions_r3.jsonl \
   --adapter /kaggle/working/fixed_adapter_r3 --batch-size 4
 
-# 3. Grade: held-out v2 first (selection), then the Keras ops (strict) and held-out v1
+# 3. Grade: held-out v2 (selection), then the Keras ops (strict) and held-out v1
 scripts/grade_hv2.sh runs_r3.zip r3_hv2 r3
-python scripts/select_addendum2.py --r2a runs/results_r2a_hv2.jsonl --r3 runs/results_r3_hv2.jsonl
-scripts/grade_r3_phase_b.sh          # Keras tests on numpy/jax/mlx/openvino + TF reference tests + held-out v1 + verifier
-python scripts/passthrough_audit.py --tasks data/tasks_eval_v2.jsonl --out runs/passthrough_audit \
-  --model "Run 3:runs/results_r3_ops_strict.jsonl:runs/completions_r3.jsonl"
+scripts/grade_r3_phase_b.sh
 
-# 4. verified@8 (system-level): verify all 8 slots, select the first verified, grade it with Keras's tests
-python scripts/op_verifier.py verify --tasks data/tasks_eval_v2.jsonl --completions runs/completions_v8_<tag>.jsonl \
-  --repo verify_wt --out runs/verifier_v8_<tag>.jsonl
-python scripts/op_verifier.py select --verifier runs/verifier_v8_<tag>.jsonl \
-  --completions runs/completions_v8_<tag>.jsonl --out runs/completions_v8_<tag>_selected.jsonl
+# 4. System results
+python scripts/op_verifier.py verify --tasks data/tasks_eval_v2.jsonl --completions runs/completions_v8_r3.jsonl \
+  --repo verify_wt --out runs/verifier_v8_r3.jsonl
+python scripts/repair_loop.py report --selected runs/completions_repair_r3_selected.jsonl \
+  --results runs/results_repair_r3_ops_strict.jsonl --passthrough --out runs/repair_report_r3.json
+
+# 5. Every number on this card
+python scripts/final_numbers.py
 ```
+`kaggle_reproduce.ipynb` is the one-click version, about 25 minutes on a free Kaggle T4. It downloads the
+released adapter, regenerates run 3's answers for the 32 clean-queue ops (or all 53), and grades them with
+Keras's tests on numpy and jax. The full 4-backend grading runs on any CPU machine. Greedy generation repeats:
+in a separate session, run 3's answers came out byte for byte the same on all 53 ops.
 
+## Authorship and tools
+[AUTHORSHIP]
+
+Pinned: keras@5c5480d, keras-mlx@ccf75b0, keras-openvino@89acd6a. License: Apache-2.0.

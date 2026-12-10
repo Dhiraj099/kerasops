@@ -128,3 +128,22 @@ In the retrospective check on the 265 greedy answers (`runs/verifier_retro_summa
 | 51 | `rgb_to_hsv` (`image`) | None (all inputs in `[0, 1]`, float only) | 3-D `channels_first`; explicit `data_format="channels_last"`; pure green `(0,1,0)` and pure blue `(0,0,1)` | Hue mathematically undefined at gray/black (`r == g == b`) |
 | 52 | `hsv_to_rgb` (`image`) | None (`h=1.0` valid boundary in `[0, 1]`) | 3-D `channels_first`; explicit `data_format="channels_last"`; all 6 hue sectors explicitly in `edge` | Wrapping `h=1.0` sector convention (consistent across test backends) |
 | 53 | `gaussian_blur` (`image`) | None | 3-D `channels_first`; `kernel_size=(1, 1)`; explicit `data_format="channels_last"` | Border padding mode is undocumented in docstring (oracle enforces native backend padding) |
+
+---
+
+## Addendum (Claude, Dec 10): false accepts after run 3 and verified@8
+
+The review above covers the 265 answers from 5 models. With run 3's greedy answers added (318 answers from 6
+models; `runs/verifier_retro_summary.json`), the verifier accepted 40 answers, and 29 of those pass Keras's tests.
+Its 11 false accepts fall on 5 ops:
+
+| Op | False accepts | Runs |
+|---|---:|---|
+| `hypot` | 4 | runs 1, 2a, 2b, 3 |
+| `ldexp` | 3 | runs 1, 2a, 3 |
+| `vdot` | 2 | runs 2a, 3 |
+| `logaddexp2` | 1 | run 2b |
+| `logaddexp` | 1 | run 3; same spec gaps as `logaddexp2` (section 2(b), row 12) |
+
+In verified@8, 5 of the 18 accepted answers fail Keras's tests: `flipud`, `hypot`, `ldexp`, `logaddexp` and
+`vdot`. `flipud` is the only op not listed above. The specs stay frozen; these are disclosed, not fixed.

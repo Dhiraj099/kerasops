@@ -21,7 +21,7 @@ size_categories:
 A curated, 4-backend-verified SFT dataset (**v2: 1,494 rows**; **v3: 1,818 rows**; **v4: 2,298 rows**) and evaluation suite (**53 Keras ops** + **128-task held-out v1** + **103-task held-out v2**) for training and evaluating models that write backend-agnostic private op helpers (`def _<op_name>(...):`) for [Keras 3](https://github.com/keras-team/keras/issues/24167).
 
 - **Dataset repository:** [`Bond789/kerasops-backend-agnostic-ops`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)
-- **Selected final model repository:** `Bond789/kerasops-qwen3.5-4b-lora` (selected run: `[R3]` — Run 2a vs. Run 3 decided by held-out v2 `pass@1`)
+- **Model trained on v4 (run 3, selected under a pre-registered rule):** [`Bond789/kerasops-qwen3.5-4b-lora`](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora)
 
 Every synthetic training task and held-out task passed 5 automated verification gates across **4 real Keras 3 backends** (`numpy`, `jax`, `mlx`, `openvino`) on `keras@5c5480d`.
 
@@ -58,35 +58,97 @@ Facet view for Adaption Visualize: `data/visualize_v4.csv` (charts in `visualize
 - **Held-out v2 (`data/tasks_heldout_v2.jsonl`, 103 tasks):** Written to held-out v1's recipe and domain mix (physics, chemistry, finance, statistics, signal processing, geometry, biology; ~30% singular-point tasks) and verified on all 4 backends (25 candidates removed for training-concept overlap, v1 variants, code overlap, or verification failure; `data/heldout_v2_exclusions.json`). Not described as blind-authored because the authors had read v1's error analysis; the safeguard is order and recipe.
 - **Freeze timeline:** Held-out v2 was frozen in git at `21:54:49 IST` (`8ab2329`, `tasks_heldout_v2.jsonl` sha256 `e1bd4c6c…b9384`); Gemini's v4 batch arrived `~22:13`; the first v4 rows were written `22:14:47`; the identical held-out v2 bytes were committed to Hugging Face `~22:20`.
 
-## Pre-Registered Model-Selection Rule & Benchmark Results
+## Benchmark results (greedy pass@1; every number recomputed in `docs/NUMBERS.md`)
 
-> **Model selection ([`SELECTION_PROTOCOL.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/SELECTION_PROTOCOL.md) & [`SELECTION_PROTOCOL_ADDENDUM_2.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/SELECTION_PROTOCOL_ADDENDUM_2.md)):** Phase 1 selected Run 2a by held-out v1 `pass@1` (`93/128`, `SELECTION_RESULT.md`). Under Addendum 2 §3, held-out v1 is diagnostic and **held-out v2 (103 tasks)** selects between **Run 2a and Run 3 only** (`[R3]`). All models are reported on every split; the **32-op clean-queue headline is never used for selection** (avoids selecting on the test set).
+Keras-op cells are **strict / genuine**:
+- **Strict** includes the 3 TensorFlow-referenced image tests that TensorFlow-free CI skips.
+- **Genuine** also requires that the fallback do its own computation instead of calling the native op.
 
-**Headline Keras-op counts are strict** (TF-free tests plus the 3 TF-referenced image correctness tests re-run with TensorFlow). **Genuine counts** (passes strict Keras tests AND does its own computation, excluding `native_passthrough` fallbacks) and **TF-free counts** are shown alongside, never instead:
+| Split | Base 4B | Run 1 (4B, v2) | Run 2a (4B, v3) | **Run 3 (4B, v4, selected)** | Base 9B | Run 2b (9B, v3) |
+|---|---:|---:|---:|---:|---:|---:|
+| **Held-out v2 (103)** | 8 | 94 | 88 | **91** | 0 | 86 |
+| Held-out v1 (128, diagnostic) | 0 | 87 | 93 | 91 | 0 | 89 |
+| **Clean queue (32)** | 0 / 0 | 4 / 4 | 6 / 5 | **5 / 5** | 0 / 0 | 7 / 7 |
+| Exposed queue (4) | 0 / 0 | 0 / 0 | 0 / 0 | 1 / 0 | 0 / 0 | 1 / 1 |
+| Recent gold (17) | 1 / 1 | 3 / 2 | 6 / 4 | 4 / 3 | 0 / 0 | 4 / 3 |
+| **All 53 Keras ops** | 1 / 1 | 7 / 6 | 12 / 9 | **10 / 8** | 0 / 0 | 12 / 11 |
 
-- **Held-out v2 (`data/tasks_heldout_v2.jsonl`, 103 tasks, Addendum 2 selection):** Base 4B `8/103 (7.8%)`, Run 1 `94/103 (91.3%, +83.5 pp)`, Run 2a `88/103 (85.4%, +77.7 pp)`, Base 9B `0/103 (0.0%)`, Run 2b `86/103 (83.5%, +83.5 pp)`, Run 3 `[R3]`.
-  - *Honest reporting (`runs/results_heldout_v2_table.md`):* v2 looks easier than v1 (Run 1 `68.0% → 91.3%`; Base 4B `0/128 → 8/103`), Runs 1 and 2a flip order between v1 and v2, and no pair differs significantly on either set (exact two-sided McNemar `p` in `0.12–0.87`). Run 1's lead on v2 is reported and not acted on (not a candidate under Addendum 2).
-- **Held-out v1 (`data/tasks_heldout.jsonl`, 128 tasks, diagnostic; max code-token overlap `0.46` against v2 training when it was built, `0.57` against v3 training under the current `scripts/overlap_check.py` metric):** Base 4B `0/128 (0.0%)`, Run 1 `87/128 (68.0%)`, Run 2a `93/128 (72.7%)`, Base 9B `0/128 (0.0%)`, Run 2b `89/128 (69.5%)`, Run 3 `[R3]`.
-- **Clean queue (`eval_queue_clean`, 32 ops, headline; `logsumexp`, `tril`, `triu` kept with partial-overlap disclosure):** Base 4B `0/32` (gen `0/32`), Run 1 `4/32` (gen `4/32`), Run 2a `6/32 (18.8%)` (TF-free `7/32`; gen `5/32`), Base 9B `0/32` (gen `0/32`), Run 2b `7/32 (21.9%)` (gen `7/32`), Run 3 `[R3]`.
-- **All queue (`eval_queue`, 36 ops, incl. 4 exposed: `logaddexp`, `logaddexp2`, `arctanh`, `tri`):** Base 4B `0/36` (gen `0/36`), Run 1 `4/36` (gen `4/36`), Run 2a `6/36 (16.7%)` (TF-free `7/36`; gen `5/36`), Base 9B `0/36` (gen `0/36`), Run 2b `8/36 (22.2%)` (gen `8/36`), Run 3 `[R3]`.
-- **Recent gold (`eval_recent_gold`, 17 ops, separate):** Base 4B `1/17` (gen `1/17`), Run 1 `3/17` (gen `2/17`), Run 2a `6/17 (35.3%)` (gen `4/17`), Base 9B `0/17` (gen `0/17`), Run 2b `4/17 (23.5%)` (gen `3/17`), Run 3 `[R3]`.
-- **All 53 Keras ops:** Base 4B `1/53` (gen `1/53`), Run 1 `7/53` (gen `6/53`), Run 2a `12/53 (22.6%)` (TF-free `13/53`; gen `9/53`), Base 9B `0/53` (gen `0/53`), Run 2b `12/53 (22.6%)` (gen `11/53`), Run 3 `[R3]`.
-- **Descriptive, not pre-registered:** Mean per-op NumPy Keras test pass rate (`≥90%` / near-misses): Base 4B `8.0%` (`1/0`), Run 1 `56.7%` (`21/14`), Run 2a `59.2%` (`23/11`), Base 9B `6.8%` (`0/0`), Run 2b `56.7%` (`21/9`), Run 3 `[R3]`.
+- **Selection (pre-registered).** `SELECTION_PROTOCOL.md` chose run 2a on held-out v1 (`SELECTION_RESULT.md`).
+  Addendum 2 then made held-out v1 diagnostic, because its error analysis shaped v4, and chose between runs 2a
+  and 3 on held-out v2 only. Run 3 won 91 vs 88 (exact McNemar p = 0.63), recorded in `SELECTION_RESULT_2.md`
+  before any run 3 Keras-op result existed.
+- **Rule 4.** Run 3 is below runs 2a and 2b on the real Keras ops. This is reported and not acted on. No pair
+  of trained runs differs significantly on either held-out set (p = 0.12–0.87;
+  `runs/results_heldout_v2_table.md`).
+- **System results** are never the headline and never used for selection:
+  - **verified@8** (first of 8 answers that our verifier accepts): run 3 reaches 13/53, all genuine (clean
+    queue 8/32); 13 of the 18 accepted answers pass. Base 4B gets 1/53.
+  - **repair@4** (the verifier's report sent back for up to 3 rounds): run 3 reaches 7/53 (`REPAIR_RESULT.md`).
+- **The verifier behind both** (`scripts/op_verifier.py`, `scripts/verifier_specs.py`) was committed before any
+  sample and never reads Keras's tests. It accepted 17/17 merged Keras helpers and rejected 54/55 mutants.
 
-## Native-Passthrough Finding & `verified@8` Verifier
+## Data quality: what we measured (Dec 10, on `data/sft_full_v4.jsonl`)
+**Strengths:**
+- 2,298 rows, with 0 duplicate prompts.
+- None of the 53 Keras eval ops, held-out v1 or held-out v2 appears among the training ops.
+- Every task passed 5 gates on 4 backends before any row was written.
 
-Our `verified@8` verifier uncovered a blind spot in test-based grading (`runs/passthrough_audit.md`): Keras's tests force the backend-agnostic path on, but every test backend also provides the native op, so a "fallback" calling `backend.ops.numpy.<op>(...)` passes Keras's tests while implementing nothing. Five greedy answers were flagged (`Run 1`: `empty_like`; `Run 2b`: `gcd`; `Run 2a`: `empty_like`, `gcd`, `cross`), motivating the genuine counts alongside strict counts above and the withdrawal of Run 2a's `cross` patch.
+**Weakness 1: mostly invented ops.** Of the 679 distinct ops, a name check finds only about 40 real
+library-style functions (`nanmean`, `cov`, `fmod`, ...). Real Keras material adds 72 rows from 36 commits. The
+rest are invented compositions such as `cube_abs_over_sum_sq`.
+- Real-API rules (axes, offsets, indexing modes, `tensordot` axes) are under-represented.
+- That is where run 3's real-op failures are: 35 of 43 are wrong logic. It also fits 88% on held-out synthetic
+  tasks against 19% on real ops.
 
-The frozen `verified@8` verifier (`scripts/op_verifier.py`, `scripts/verifier_specs.py`, `VERIFIED8_IMPLEMENTATION.md`) never reads Keras's unit tests, calibrated at **17/17** merged helpers accepted and **54/55** mutants rejected, and achieved **23/30 (77%)** precision and **249/265** agreement on the 265 retrospective greedy answers. `verified@8` results (`[R3]`) are reported strictly as a **system-level result**, never as the headline and never for selection.
+**Weakness 2: repair rows are near-copies.** 940 rows (41%) are repairs of a single planted mutation.
+- The broken code is 93% identical to the fix (median difflib ratio; 10th percentile 0.61).
+- This fits run 3 repeating its code under repair@4.
+
+**The next version** would add:
+- a pool of tasks built on real numpy and scipy functions;
+- repair rows built from the model's own real failures;
+- fewer near-copy repairs;
+- verified answers sampled from the model.
+
+**Size is the scaling limit.** A pre-registered 27B run on this exact data was refused by AutoScientist:
+27–35B models need at least 10,000 rows (`PHASE2_LOG.md`). Reaching that without lowering the verification bar
+needs roughly 2,270 more verified tasks.
+
+## Adaptive Data pilot (`ADAPTIVE_DATA_STUDY.md`)
+- **What we ran:** a 300-row pilot, pre-registered with a stop gate (`SELECTION_PROTOCOL_ADDENDUM_3.md`).
+- **Adaption's grade:** rose from D to A (summary) and from B to A (detailed).
+- **What our verifier found:** 107 of 281 checkable rewrites (38%) pass 4-backend verification. Of the 174
+  rejected, 148 call `backend.ops.*` functions that do not exist. Our own blueprint text may have encouraged this
+  (see the study's fairness note).
+- **Outcome:** the gate stopped us from training on it.
+- **Released:** `data/adaptive_pilot_831aaf21.jsonl` (all 300 rows) and `data/adaptive_pilot_verified.jsonl`
+  (the 107 verified rewrites).
+
+## Native-passthrough finding
+Keras's tests force the backend-agnostic path on, but every test backend also has the native op. So a
+"fallback" that calls `backend.ops.numpy.<op>(...)` passes Keras's tests while implementing nothing.
+- **Flagged greedy passes** (`runs/passthrough_audit.md`): run 1 `empty_like`; run 2a `empty_like`, `gcd`,
+  `cross`; run 2b `gcd`; run 3 `gcd`, `arctanh`.
+- **What we do about it:** genuine counts are reported beside strict ones, and the patch builder refuses
+  passthroughs.
 
 ## Limitations
+- **Mixed-dtype promotion is under-tested in held-out.** Gate 4 gives every input the same dtype, so reading the
+  dtype only from the first argument is not caught (24 of 32 such multi-input run 1 answers passed).
+- **Mixed boundary points are not tested in held-out.** Outside `domain="any"`, Gate 2 tests all-zeros as the
+  only boundary point, so asymmetric boundaries such as `a=0, b>0` go untested.
+- **Held-out v2 appears easier than v1.** Run 1 goes from 68.0% to 91.3%, and base 4B from 0/128 to 8/103.
+- **Synthetic tasks inherit the gates' blind spots.** They are Gemini-authored to our recipes and verified by
+  our gates (`VERIFIER_KNOWN_LIMITATIONS.md` covers the verified@8 specs).
 
-- **Mixed-dtype promotion is under-tested in held-out:** Gate 4 gives every input the same dtype, so reading dtype only from the first argument is not caught (`24` of `32` such multi-input Run-1 answers passed).
-- **Mixed boundary points are not tested in held-out:** Outside `domain="any"`, Gate 2 tests all-zeros as the only boundary point, leaving asymmetric boundaries such as `a=0, b>0` untested.
-- **Held-out v2 appears easier than v1** (Run 1: `68.0%` → `91.3%`; Base 4B: `0/128` → `8/103`), and no pair of trained runs differs significantly on either set (`runs/results_heldout_v2_table.md`).
-- **Test-based grading has a blind spot:** a fallback that calls the native op passes Keras's tests on every backend that has the op; we report "genuine" counts alongside (`runs/passthrough_audit.md`).
-- **Synthetic tasks are Gemini-authored to our recipes and verified by our gates**, so they inherit the gates' blind spots (`VERIFIER_KNOWN_LIMITATIONS.md` for the verified@8 specs).
+## Verified patches and other findings (`patches/INDEX.md`)
+- **Run 3's 5 clean-queue passes, inserted unedited:** `arccosh` (26/26), `cdist` (80/80),
+  `rgb_to_grayscale` (16/16), `rsqrt` (22/22), `sinc` (26/26). Each passes on all 4 backends, with the agnostic
+  flag at its default and forced on.
+- **`squareplus`:** an open Keras bug ([keras-team/keras#23702](https://github.com/keras-team/keras/issues/23702)),
+  reproduced independently. Claude's patch takes the forced-agnostic tests from 5/13 to 24/24.
+- **OpenVINO:** on keras-openvino@89acd6a, `keras.ops.max` and `keras.ops.min` ignore NaN, unlike numpy, jax
+  and mlx. This dropped 16 synthetic tasks during verification.
+- **Earlier release:** run 2a's patches are archived in `patches/run2a/`.
 
-## Verified Patches & Verifier Findings (`patches/INDEX.md`)
-- **Released Run 2a patches (5 ops + `squareplus` fix):** `arccosh` (`26/26`), `cdist` (`80/80`), `hsv_to_rgb` (`16/18` TF-free, also verified with TF), `rsqrt` (`22/22`), `sinc` (`26/26`), plus hand-written `squareplus` fix (`24/24` vs. `5/13` forced-agnostic baseline; `repro_squareplus.py` exits `1 → 0`). `rgb_to_grayscale` (TF-reference failure) and `cross` (withdrawn: `native_passthrough`) are in `patches/not_released/`.
-- **OpenVINO `max`/`min` finding:** Native `keras.ops.max`/`min` on `keras-openvino@89acd6a` ignore `NaN`.
+**Authorship and tools.** [AUTHORSHIP]

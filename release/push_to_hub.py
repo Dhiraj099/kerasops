@@ -31,7 +31,11 @@ DATASET_FILES = [
     "runs/tf_reference_check_ids.txt",
     "data/adaptive_pilot_831aaf21.jsonl", "data/adaptive_pilot_verified.jsonl",
     "runs/adaptive_pilot_check.jsonl", "runs/adaptive_pilot_check.summary.json", "runs/adaptive_pilot_evaluation_831aaf21.json",
+    "runs/verified8_report.json", "runs/repair_report_r3.json", "runs/repair_report_base4b.json",
+    "runs/completions_v8_r3_selected.summary.json", "runs/completions_v8_base4b_selected.summary.json",
+    "runs/completions_repair_r3_selected.summary.json", "runs/completions_repair_base4b_selected.summary.json",
 ]
+DATA_DIRS = ["data/repair"]   # repair@4 prompts, every round
 CODE_DIRS = ["scripts", "release"]
 NOTEBOOKS = ["kaggle_generate.ipynb", "kaggle_generate_r1.ipynb", "kaggle_generate_r2a.ipynb", "kaggle_generate_r2b.ipynb",
              "kaggle_generate_base9b.ipynb", "kaggle_reproduce.ipynb", "kaggle_release_adapter.ipynb",
@@ -48,6 +52,9 @@ def stage_dataset(tmp):
             shutil.copy2(p, out / f)
     for d in CODE_DIRS:
         shutil.copytree(ROOT / d, out / d, ignore=shutil.ignore_patterns("__pycache__", "zz_*", "*.pyc"))
+    for d in DATA_DIRS:
+        if (ROOT / d).exists():
+            shutil.copytree(ROOT / d, out / d, dirs_exist_ok=True)
     for nb in NOTEBOOKS:
         if (ROOT / nb).exists():
             shutil.copy2(ROOT / nb, out / nb)
@@ -69,7 +76,8 @@ def stage_dataset(tmp):
               "RUN_COMPARISON.md", "RESULTS_TABLE_TEMPLATE.md", "HACKCULTURE_SUBMISSION.md",
               "VERIFIED8_IMPLEMENTATION.md", "VERIFIER_KNOWN_LIMITATIONS.md",
               "SELECTION_PROTOCOL_ADDENDUM_3.md", "ADAPTIVE_DATA_STUDY.md", "SELECTION_PROTOCOL_ADDENDUM_4.md",
-              "MODEL_CARD.md", "KAGGLE_MODEL_DESCRIPTION.md", "LICENSE"]:
+              "MODEL_CARD.md", "KAGGLE_MODEL_DESCRIPTION.md", "LICENSE",
+              "REPAIR_RESULT.md", "PHASE2_SCALING_PROTOCOL.md", "PHASE2_LOG.md"]:
         if (ROOT / f).exists():
             shutil.copy2(ROOT / f, out / f)
     if (ROOT / "docs").exists():

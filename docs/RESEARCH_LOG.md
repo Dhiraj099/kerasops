@@ -20,7 +20,7 @@ Pinned to keras@5c5480d (2026-12-07), keras-mlx@ccf75b0, keras-openvino@89acd6a.
 | `kaggle_baseline.ipynb` | One-click baseline: generate, then grade |
 | `scripts/synth_build.py`, `synth_catalog_seed.py` | Synthetic task verifier (5 gates x 4 backends) and row builder, with bug mutations for repair rows |
 | `scripts/mine_gold.py`, `build_tasks.py` | Rebuild the data from a Keras checkout |
-| `scripts/repro_squareplus.py` | Repro of a real bug in merged Keras code (below) |
+| `scripts/repro_squareplus.py` | Repro of an open bug in merged Keras code (keras-team/keras#23702; below) |
 | `gemini_diff/*.diff` | Changes to Gemini's scripts, for review |
 
 ## Verified today
@@ -187,6 +187,8 @@ Graded here on numpy, jax, mlx, openvino with the fixed grader (`runs/results_ba
 5. `keras_test_grader.py`: Gemini's reroute check found a real hole. 5 queue ops (`lcm`, `ldexp`, `logaddexp2`, `nan_to_num`, `rsqrt`) store the native op as `call_fn = backend.ops.<m>.<op>`, which was not rerouted (some tests would have hit the native op). 3 gold ops (`exp2`, `gcd`, `divide_no_nan`) bind `call_fn = _<op>` at import, which would have made every candidate fail at import. Both now use late-bound lambdas, and the grader reports `UNROUTED_REFERENCES` if any native reference is left.
 
 ## Real bug found in merged Keras code: `squareplus`
+> **Update (Dec 10):** this bug was already reported upstream, in keras-team/keras#23702 (open since Sep 21, 2026), which names the `_squareplus` fallback's cast. We reproduced it independently; we did not discover it. PR #24163 (merged Nov 11) fixed the native backends but not the fallback.
+
 With the agnostic path on, `keras.ops.squareplus(int32 [1,2,3])` returns int32 `[1,2,3]`; the native path returns float32 `[1.618, 2.414, 3.303]`. `_squareplus` casts the result back to `x.dtype`, and `test_squareplus` (dtype) is not parameterized with `BACKEND_AGNOSTIC_OPS`, so CI never runs the fallback on ints. Fix: promote with `dtypes.promote_to_float_dtype` like the numpy backend, and parameterize the dtype test. Needs an approved issue first (PR validation converts PRs without one to draft).
 
 ## Changes to Gemini's scripts (see `gemini_diff/`)

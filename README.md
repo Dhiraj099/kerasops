@@ -1,70 +1,95 @@
 # KerasOps: a small model that writes Keras 3 backend-agnostic op fallbacks, graded by Keras's own tests
 
 **The problem.** Every new ML backend for Keras 3 (Apple MLX, Intel OpenVINO, new accelerators) has to
-implement hundreds of ops by hand. The alternative is that each op gets a *backend-agnostic fallback*
+implement hundreds of ops by hand. The alternative is for each op to get a *backend-agnostic fallback*,
 built only from other Keras ops ([keras-team/keras#24167](https://github.com/keras-team/keras/issues/24167)).
-Writing those fallbacks is exacting work: a private helper, a dispatch guard, dtype promotion, and
-gradient-safe edge cases. Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** open ops right.
+Writing one takes care: a private helper, a dispatch guard, dtype promotion, and edge cases that keep gradients
+safe. Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** open ops right.
 
-**What we built.** A Qwen3.5-4B LoRA trained with Adaption AutoScientist on 2,298 rows. Every row was
-executed and checked on 4 real backends: numpy, jax, mlx and openvino. Every result below comes from
-splicing the model's answer into Keras and running **Keras's own test suite** on all 4 backends.
+**What we built.** A Qwen3.5-4B LoRA trained with Adaption AutoScientist on 2,298 rows. Every row was executed
+and checked on 4 real backends: numpy, jax, mlx and openvino. Each result below comes from splicing the
+model's answer into Keras and running **Keras's own test suite** on all 4 backends.
 
-| | Held-out v2 (103 synthetic ops) | Clean Keras op queue (32): strict / genuine | All 53 Keras ops: strict / genuine |
+| | Held-out v2 (103 synthetic ops) | Clean Keras op queue (32) | All 53 Keras ops |
 |---|---:|---:|---:|
-| Base Qwen3.5-4B | 8 (7.8%) | 0 / 0 | 1 / 1 |
-| **Run 3 (selected), greedy pass@1** | **91 (88.3%)** | **5 / 5 (15.6%)** | **10 / 8** |
-| Run 3 + verified@8 *(system result)* | – | [V8] | [V8] |
-| Run 3 + verifier-guided repair@4 *(system result)* | – | [RP] | [RP] |
+| Base Qwen3.5-4B | 8 (7.8%) | 0 | 1 |
+| **Run 3 (selected), one greedy answer** | **91 (88.3%)** | **5 (15.6%)** | **10 (8 genuine)** |
+| Run 3 + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%, all genuine)** |
 
-- **"Strict"** includes Keras's TF-referenced image tests.
-- **"Genuine"** also requires that the fallback does its own computation and does not just call the native
-  op. Keras's tests can't tell the difference (see the findings below).
-- **System results** use our verifier, which never sees Keras's tests, to choose or repair the model's own
-  attempts. They are shown separately and never used for model selection.
-- **Run 3 was selected on held-out v2 by a rule pre-registered in git** before its Keras results existed.
-  Runs 2a and 2b score a little higher on the real ops (12/53 strict), and we report that rather than
-  switch (`SELECTION_RESULT_2.md`).
+- **Keras-op counts are strict.** They include Keras's TensorFlow-referenced image tests.
+- **"Genuine"** also requires that the fallback do its own computation instead of calling the native op.
+  Keras's tests can't tell the difference; see the findings below.
+- **verified@8 is a system result,** shown separately and never used to choose the model. It draws 8 answers
+  and keeps the first one our verifier accepts. The verifier never sees Keras's tests. 13 of the 18 answers it
+  accepted pass Keras's tests. The base model with the same system gets 1/53.
+- **Run 3 was selected on held-out v2, by a rule committed in git before its Keras results existed.** Runs 2a
+  and 2b score a little higher on the real ops (12/53 strict), and we report that rather than switch
+  (`SELECTION_RESULT_2.md`).
 
 ## What the work produced
-- **5 zero-edit Keras patches** (`patches/`): `arccosh`, `cdist`, `rgb_to_grayscale`, `rsqrt`, `sinc`. Each
-  is the model's own answer, ruff-clean, and passes every test for its op on all 4 backends.
-- **A real bug in merged Keras code:** with the agnostic path on, `keras.ops.squareplus` returns integer inputs
-  truncated to ints, while the native path returns floats. Its dtype test never runs the fallback. Our fix
-  takes it from 5/13 tests to 24/24 (`patches/squareplus.patch`, `scripts/repro_squareplus.py`).
-- **OpenVINO's `max`/`min` ignore NaN,** unlike the other backends.
-- **A blind spot in test-based grading:** a "fallback" that just calls the native op passes all of Keras's
-  tests, because every test backend has the native op. Our verifier catches it (`runs/passthrough_audit.md`).
-- **A CI gap:** 3 image-op correctness tests are skipped in TensorFlow-free runs. We grade with them included.
+- **5 zero-edit Keras patches** (`patches/`): `arccosh`, `cdist`, `rgb_to_grayscale`, `rsqrt` and `sinc`. Each
+  is the model's own answer, inserted unedited. Each is ruff-clean and passes every test for its op on all
+  4 backends, with the agnostic flag at its default and forced on.
+- **A blind spot in test-based grading.** A "fallback" that just calls the native op passes all of Keras's tests,
+  because every test backend has the native op. Our verifier catches it (`runs/passthrough_audit.md`).
+- **An open Keras bug, reproduced independently and patched.** With the agnostic path on,
+  `keras.ops.squareplus` truncates integer inputs, while the native path returns floats. This is tracked
+  upstream in [keras-team/keras#23702](https://github.com/keras-team/keras/issues/23702), and the fallback is
+  still unfixed on master. Our patch takes the affected tests from 5/13 to 24/24 (`patches/squareplus.patch`).
+  It was written by Claude, not by the model.
+- **OpenVINO's `max`/`min` ignore NaN,** unlike the other three backends.
+- **A CI gap.** Three image-op correctness tests are skipped in TensorFlow-free runs. We grade with them
+  included.
+
+## What did not work, and what it shows
+- **Self-repair.** In repair@4, the verifier's error report goes back to the model, for up to 3 rounds. It added
+  only one op: 7/53, against verified@8's 13/53 (`REPAIR_RESULT.md`). Run 3 mostly repeats its code when shown
+  an error. The training data predicts this: its repair rows fix small, planted bugs, and in them the broken
+  code is 93% identical to the fix.
+- **Scaling up.** We pre-registered a 27B run on the same data (`PHASE2_SCALING_PROTOCOL.md`). AutoScientist
+  refused before any run was created, because 27–35B models need at least 10,000 training rows. Ours has
+  2,298 verified rows. The next step is more verified data, especially tasks built on real library functions
+  (`PHASE2_LOG.md`).
+- **Synthetic vs real ops.** Run 3 solves 88% of held-out synthetic tasks but 19% of real Keras ops. 35 of its
+  43 real-op failures are wrong logic, mostly on real-API rules (axes, offsets, indexing modes) that the
+  mostly synthetic training data covers thinly (`DATASET_CARD.md`).
 
 ## How Adaption was used
-- **AutoScientist:** 4 controlled SFT LoRA runs (4B and 9B; data v2 → v3 → v4). AutoScientist chose all the
-  hyperparameters (`runs/run*_adaption_result.json`).
+- **AutoScientist:** 4 controlled SFT LoRA runs (4B and 9B; data v2 → v3 → v4), with all hyperparameters
+  chosen by AutoScientist (`runs/run*_adaption_result.json`). A fifth, at 27B, was refused for dataset size.
 - **Visualize:** 6 charts of the training data, each checked against the CSV (`visualize/`).
-- **Adaptive Data:** a pre-registered 300-row pilot. Adaption's grade for the data rose from D to A, and 107
-  of the rewrites pass our 4-backend verifier (38%). Our pre-committed gate stopped training on it.
+- **Adaptive Data:** a pre-registered 300-row pilot. Adaption's grade for the data rose from D to A, but only
+  107 of 281 rewrites (38%) pass our 4-backend verifier. Our pre-committed gate stopped us from training on it.
   Findings and released rows: `ADAPTIVE_DATA_STUDY.md`.
+
+**Compute.** Training ran on Adaption. All generation ran on free Kaggle GPUs, and grading runs on any CPU
+machine, so every number can be reproduced at no cost. Greedy generation is repeatable: in a separate session,
+run 3's answers came out byte for byte the same on all 53 ops.
 
 **Splits.**
 - **Clean queue:** 32 Keras ops with no merged backend-agnostic helper at keras@5c5480d and no near-duplicate
-  in the training data. `logsumexp`, `tril` and `triu` share part of a technique with training functions and
+  in the training data. `logsumexp`, `tril` and `triu` share part of a technique with training functions; they
   are kept, with that note.
 - **Exposed:** `logaddexp`, `logaddexp2`, `arctanh` and `tri`, reported separately.
 - **Recent gold:** 17 ops whose helpers were merged after the training cut-off.
-- **Held-out v2:** 103 synthetic ops written and frozen before the run 3 data was built, graded by 5 gates on
+- **Held-out v2:** 103 synthetic ops, written and frozen before the run 3 data was built, graded by 5 gates on
   4 backends.
 
 ## Links
-- Model (LoRA adapter): https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora · Kaggle: [KAGGLE_MODEL_URL]
-- Dataset, code, all results: https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops
-- Verifier Space (paste a helper, get Keras's verdict): [SPACE_URL]
-- One-click reproduction on Kaggle: `kaggle_reproduce.ipynb` · Results explorer: `explorer/index.html`
+- **Model (LoRA adapter):** https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora · Kaggle: [KAGGLE_MODEL_URL]
+- **Dataset, code and all results:** https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops
+- **Verifier Space** (paste a helper; it runs Keras's tests on numpy and jax on CPU, plus the passthrough check):
+  https://huggingface.co/spaces/Bond789/kerasops-verifier
+- **One-click reproduction on Kaggle:** `kaggle_reproduce.ipynb` (about 25 minutes on a free T4: regenerates run 3's
+  answers and grades them with Keras's tests on numpy and jax). **Results explorer:** `explorer/index.html`.
+- **Every number on this page,** recomputed from the raw graded files: `docs/NUMBERS.md`
+  (`scripts/final_numbers.py`).
 
 ## Reproduce
 See the **Reproduce** section of `MODEL_CARD.md`. In short:
 1. Generate with `scripts/generate.py` (Kaggle T4).
 2. Grade with `scripts/keras_test_grader.py` and `scripts/heldout_eval.py`.
-3. Count with `scripts/strict_merge.py` and `scripts/passthrough_audit.py`.
+3. Count with `scripts/strict_merge.py`, `scripts/passthrough_audit.py` and `scripts/final_numbers.py`.
 
 ## Use the model
 ```python
@@ -82,23 +107,28 @@ prompt = json.loads(open("data/tasks_eval_v2.jsonl").readline())["prompt"]  # an
 ## Repository map
 | Path | Contents |
 |---|---|
-| `data/` | training data v2-v4 (`adaption_sft_v4.csv`, `sft_full_v4.jsonl`), eval tasks (`tasks_eval_v2.jsonl`, `tasks_heldout.jsonl`, `tasks_heldout_v2.jsonl`), mined Keras gold helpers, Adaptive Data pilot rows |
+| `data/` | training data v2–v4 (`adaption_sft_v4.csv`, `sft_full_v4.jsonl`), eval tasks (`tasks_eval_v2.jsonl`, `tasks_heldout.jsonl`, `tasks_heldout_v2.jsonl`), mined Keras gold helpers, Adaptive Data pilot rows, repair prompts |
 | `scripts/` | verification gates, Keras-test grader, verified@8 verifier, repair loop, data builders, task catalogs, Adaption launchers |
 | `runs/` | every completion and graded result, audits, run records |
 | `patches/` | run 3's verified Keras patches and the `squareplus` fix (`patches/INDEX.md`) |
-| `visualize/` | Adaption Visualize charts (each checked) |
-| `explorer/` | interactive results explorer (single HTML file) |
+| `visualize/` | Adaption Visualize charts, each checked |
+| `explorer/` | interactive results explorer (a single HTML file) |
 | `space/` | KerasOps Verifier (Hugging Face Space, CPU) |
+| `docs/` | `NUMBERS.md` (every number, recomputed), `RESEARCH_LOG.md` (the full history), release checklist |
 | `kaggle_*.ipynb` | generation, release, verified@8, repair and one-click reproduction notebooks |
-| `release/` | Hugging Face / Kaggle upload scripts |
+| `release/` | Hugging Face and Kaggle upload scripts |
 
 ## Integrity
-- **Every selection rule is committed before the results it governs:**
-  `SELECTION_PROTOCOL.md`, then addenda 2, 3 and 4, with the outcomes recorded in `SELECTION_RESULT.md` and
-  `SELECTION_RESULT_2.md`.
-- **Negative results are reported:** run 3 trailing on Keras ops; the withdrawn `cross` patch; the
-  Adaptive Data gate.
-- **Full history:** `docs/RESEARCH_LOG.md`, `RUN_COMPARISON.md`.
+- **Every rule is committed before the results it governs:** `SELECTION_PROTOCOL.md`, then addenda 2, 3 and 4
+  and `PHASE2_SCALING_PROTOCOL.md`. The outcomes are recorded in `SELECTION_RESULT.md`, `SELECTION_RESULT_2.md`,
+  `REPAIR_RESULT.md` and `PHASE2_LOG.md`.
+- **Negative results are reported:**
+  - run 3 trailing runs 2a and 2b on Keras ops;
+  - the withdrawn `cross` patch;
+  - the Adaptive Data gate;
+  - repair@4;
+  - the refused 27B run.
+- **Full history:** `docs/RESEARCH_LOG.md` and `RUN_COMPARISON.md`.
 
 **Authorship and tools.** [AUTHORSHIP]
 
