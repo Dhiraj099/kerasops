@@ -2,15 +2,12 @@
 
 Order matters: results → final cards → audit → private upload → check → public → submit.
 
-1. **verified@8 results.** Download `runs_v8_r3.zip` and `runs_v8_base4b.zip` from HF `runs_raw/` and send
-   them to Claude. Claude verifies all 8 slots and grades the accepted answers.
-2. **repair@4, 3 rounds** (addendum 4). For each round:
-   - Claude sends `repair_r3_roundN_prompts.jsonl` and `repair_base4b_roundN_prompts.jsonl`.
-   - Upload them as a new version of the Kaggle dataset `repair-prompts`.
-   - Run `kaggle_repair.ipynb` with `ROUND = N` (T4 x2, Internet, `HF_TOKEN`).
-   - Send Claude `runs_repair_r3_roundN.zip` and `runs_repair_base4b_roundN.zip`.
-3. **Final cards.** Claude fills every placeholder (`[V8]`, `[RP]`, `[R3]`, `[AUTHORSHIP]`, links). An
-   independent agent and Gemini audit every number and link. Claude then sends the final kops zip.
+1. **verified@8 results.** Done (Dec 10): run 3 13/53, base 4B 1/53.
+2. **repair@4, 3 rounds** (addendum 4). Done (Dec 10): run 3 7/53, base 4B 2/53 (`REPAIR_RESULT.md`).
+   The round-1 zips were not uploaded by the notebook (no `HF_TOKEN`); the same files are in `runs/` and ship
+   with the dataset.
+3. **Final cards.** Done (Dec 10) except `[AUTHORSHIP]` (Dhiraj's wording) and `[KAGGLE_MODEL_URL]` (after
+   step 4). An independent agent and Gemini audit every number and link. Claude then sends the final kops zip.
 4. **Model (HF + Kaggle).** On Kaggle, upload the final zip as a dataset and attach it with `adapter-r3`.
    Run `kaggle_release_adapter.ipynb` (`TAG = 'r3'`). For the Kaggle Model, set
    `KAGGLE_HANDLE = '<kaggle-username>/kerasops-qwen3.5-4b/transformers/lora'` and paste
@@ -26,9 +23,10 @@ Order matters: results → final cards → audit → private upload → check �
    - `git push -u origin main --tags`
 8. **Go public** (submission day). Rerun `kaggle_publish.ipynb` with `MAKE_PUBLIC = True`. It refuses if a
    placeholder is left. Set the Kaggle model and notebook to Public.
-9. **Clean-room check, logged out / incognito:**
+9. **Clean-room check, after everything is public (Dec 13–14), logged out / incognito:**
    - every link in README, MODEL_CARD and DATASET_CARD;
    - the Space with run 3's `sinc` (passes) and run 2a's `cross` (flagged not genuine);
-   - `kaggle_reproduce.ipynb` in a fresh session.
-10. **Submit on HackCulture:** the brief description (`FINAL_CARD_NOTES.md` §C, with the final numbers), the
+   - `kaggle_reproduce.ipynb` in a fresh session with **no secrets attached and no private inputs**: it must
+     download everything from the public HF repos and run end-to-end.
+10. **Submit on HackCulture:** the brief description (`HACKCULTURE_SUBMISSION.md`, "Brief description"), the
     Kaggle link and the HF link, plus GitHub and Space as extra URLs.
