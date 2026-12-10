@@ -49,7 +49,7 @@ Keras-op results were graded (`SELECTION_RESULT_2.md`). Keras-op cells are stric
 | Recent gold (17) | 1 / 1 | 4 / 3 |
 | All 53 Keras ops | 1 / 1 | **10 / 8 = 18.9% / 15.1%** |
 
-Run 3's two non-genuine passes are `gcd` and `arctanh` (the fallback calls the native op). On the Keras ops,
+Run 3's two non-genuine passes are `gcd` and `arctanh` (the fallback calls the native op). Two more of its passes are not right even though they pass Keras's tests: `arccosh` uses log2 instead of the natural log (Keras's only arccosh test uses inputs ≤ 1), and `rgb_to_grayscale` returns float32 for integer images (Keras's dtype test is float-only). The Examples tab shows the recorded Keras verdicts. On the Keras ops,
 run 3 scores below runs 2a and 2b (12 strict each); reported, not acted on, because selection uses held-out v2.
 
 **System result (verified@8):** a separate verifier (`scripts/op_verifier.py` in the dataset repo), frozen before

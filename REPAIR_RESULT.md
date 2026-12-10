@@ -63,8 +63,13 @@ report (0/3, 0/1).
    10 greedy strict passes, the verifier rejected 4:
    - `gcd` and `arctanh` call the native op (native passthroughs). They are not genuine, so refusing them is
      correct.
-   - `arccosh` and `rgb_to_grayscale` pass Keras's tests but were rejected (verifier false negatives; see
-     `VERIFIER_KNOWN_LIMITATIONS.md`).
+   - `arccosh` and `rgb_to_grayscale` pass Keras's tests but were rejected. *Corrected Dec 10, after an
+     independent audit; this line first called both rejections false negatives.* Both rejections are
+     defensible:
+     - `arccosh` is mathematically wrong (log2 instead of the natural log). Keras's only arccosh test uses
+       inputs ≤ 1, so it cannot tell.
+     - `rgb_to_grayscale` returns float32 for integer images, where the native op keeps the input dtype.
+       Keras's dtype test is float-only.
 
    It accepted 4 greedy answers that fail Keras's tests: `hypot`, `ldexp`, `logaddexp`, `vdot`.
 4. **Reproducibility.** Verified@8 slot 0 (a separate Kaggle session) matched run 3's original greedy answers

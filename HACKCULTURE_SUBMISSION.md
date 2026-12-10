@@ -7,18 +7,19 @@
 KerasOps is a small open-weights model that writes Keras 3 backend-agnostic op fallbacks. A new ML backend
 (MLX, OpenVINO, new accelerators) needs this code instead of implementing hundreds of ops by hand.
 
-We fine-tuned Qwen3.5-4B with Adaption AutoScientist on 2,298 rows, every one executed and verified on 4 backends
-(numpy, jax, mlx, openvino). Each result splices the model's answer into Keras and runs Keras's own test suite
-on all 4.
+We fine-tuned Qwen3.5-4B with Adaption AutoScientist on 2,298 rows. Every synthetic task was executed and
+verified on 4 backends (numpy, jax, mlx, openvino). On the real Keras ops, each result splices the model's
+answer into Keras and runs Keras's own test suite on all 4.
 
 From base to ours:
 - held-out tasks: 8 → 91 of 103;
 - clean Keras op queue: 0 → 5 of 32;
 - all 53 Keras ops: 1 → 10, or 13 (all genuine) when our test-blind verifier picks from 8 samples.
 
-Five answers ship as zero-edit Keras patches. We also found that test-based grading can't tell a real fallback
-from one that calls the native op. We reproduced an open Keras bug (#23702) and patched it, and found that
-OpenVINO's max/min ignore NaN.
+Three answers ship as Keras patches that pass both Keras's tests and our verifier. We found that Keras's tests
+can pass a wrong fallback: one that just calls the native op, or an arccosh built on log2, which our verifier
+caught. We also reproduced an open Keras bug (#23702) and patched it, and found that OpenVINO's max/min ignore
+NaN.
 
 Model selection was pre-registered in git. Negative results are reported: self-repair, the Adaptive Data gate
 and a refused 27B run. Open weights, data, a verifier Space and one-click Kaggle reproduction.
@@ -40,9 +41,13 @@ Untuned `Qwen/Qwen3.5-4B` gets 0 of 32 open ops and 1 of 53 overall. It fails on
 | | Held-out v2 (103 synthetic ops) | Clean Keras op queue (32) | All 53 Keras ops |
 |---|---:|---:|---:|
 | Base Qwen3.5-4B | 8 (7.8%) | 0 | 1 |
-| **Run 3 (selected), one greedy answer** | **91 (88.3%)** | **5 (15.6%)** | **10 (18.9%); 8 genuine** |
+| **Run 3 (selected), one greedy answer** | **91 (88.3%)** | **5 (15.6%)**¹ | **10 (18.9%); 8 genuine**¹ |
 | Run 3 + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%), all genuine** |
 
+- **Held-out tasks are graded by our 5 checks on 4 backends,** because synthetic ops have no Keras tests.
+- **¹ Two passes are not right.** `arccosh` (log2 instead of the natural log) and `rgb_to_grayscale` (float32 for
+  integer images) pass Keras's tests but are wrong. Our verifier rejects both. The counts are the pre-registered
+  test-based ones.
 - **Strict:** Keras-op counts include the 3 TensorFlow-referenced image tests that TensorFlow-free CI skips.
 - **Genuine:** the fallback also does its own computation instead of calling the native op.
 - **verified@8:** the first of 8 answers that our frozen verifier accepts. The verifier never sees Keras's tests;
@@ -52,32 +57,40 @@ Untuned `Qwen/Qwen3.5-4B` gets 0 of 32 open ops and 1 of 53 overall. It fails on
   We report that and do not switch (rule 4).
 
 ## How we used Adaption
-- **AutoScientist:** 4 controlled SFT LoRA runs (4B and 9B; data v2 → v3 → v4), with hyperparameters chosen by
-  AutoScientist. A fifth, a pre-registered 27B run on the same data, was refused before it started: 27–35B models
-  need at least 10,000 rows, and ours has 2,298 verified rows. We report this as our measured scaling limit.
-- **Visualize:** 6 charts of how the data grew from v2 to v4, each number checked against the CSV
-  (`visualize/`).
+- **AutoScientist:** 4 SFT LoRA runs (4B and 9B; data v2 → v3 → v4). We fixed LoRA and loss on answers only;
+  AutoScientist chose the rest, differently per run.
+  - A fifth, a pre-registered 27B run on the same data, was refused before it started: 27–35B models need at least
+    10,000 rows, and ours has 2,298.
+  - The one larger model accepted, gpt-oss-20b, is a different family, so we did not run it.
+- **Visualize:** 5 charts of the training data (its growth from v2 to v4, and code features by family and kind)
+  and a row lookup, each number checked against the CSV (`visualize/`).
 - **Adaptive Data:** a pre-registered 300-row pilot with a stop gate. Adaption's grade for the data rose from D
   to A, but only 107 of 281 rewrites (38%) passed our 4-backend execution check, so the gate stopped us from
   training on it. The study and the 107 verified rewrites are released (`ADAPTIVE_DATA_STUDY.md`).
 
 ## Findings
-1. **Test-based grading has a blind spot.** Keras's tests force the fallback path on, but every test backend
-   also has the native op. So a "fallback" that calls `backend.ops.numpy.<op>` passes every test while
-   implementing nothing. Our verifier flags these (`runs/passthrough_audit.md`). We report genuine counts
-   everywhere, withdrew one earlier patch (`cross`), and the patch builder refuses passthroughs.
+1. **Keras's tests can pass a wrong fallback, in two ways.**
+   - Every test backend also has the native op, so a "fallback" that calls `backend.ops.numpy.<op>` passes every
+     test while implementing nothing.
+   - Run 3's `arccosh` uses log2 instead of the natural log (44% too large), yet passes, because the only arccosh
+     correctness test uses inputs ≤ 1.
+
+   Our verifier, which never sees Keras's tests, catches both (`runs/passthrough_audit.md`). We report genuine
+   counts, withdrew three patches (`cross`, `arccosh`, `rgb_to_grayscale`), and release a model-written patch
+   only if it passes Keras's tests and our verifier.
 2. **An open Keras bug, reproduced independently.** With the agnostic path on, `squareplus` truncates integer
    inputs. It is tracked upstream in [keras-team/keras#23702](https://github.com/keras-team/keras/issues/23702),
-   and the fallback is still unfixed on master. Our patch, written by Claude, takes the affected tests from 5/13
-   to 24/24 on all 4 backends.
+   and the fallback is still unfixed on master. Our patch, written by Claude, passes all 13 existing tests with
+   the agnostic path forced on, where the merged code passes 5. It passes 24/24 once the tests are
+   parameterized. The buggy helper is also one of our 36 gold training rows.
 3. **OpenVINO's `max`/`min` ignore NaN** (`max([1, nan, 3])` is 3.0), unlike numpy, jax and mlx.
 4. **Self-repair barely helps a 4B model.** Sending the verifier's error report back for up to 3 rounds
-   (repair@4) reaches 7/53 against verified@8's 13/53, because the model mostly repeats its code. Our data
-   predicts this: its repair rows fix planted one-line bugs and are 93% identical to the fix
-   (`REPAIR_RESULT.md`).
-5. **Synthetic vs real.** 88% on held-out synthetic tasks against 19% on real Keras ops. 35 of the 43 real-op
-   failures are wrong logic on real-API rules that the mostly synthetic training data covers thinly. That points
-   to the next dataset (`DATASET_CARD.md`).
+   (repair@4) reaches 7/53 against verified@8's 13/53, because the model mostly repeats its code
+   (`REPAIR_RESULT.md`). Our data predicts this: its repair rows fix a single planted mutation, and the broken
+   code is a median 93% similar to the fix (dataset card).
+5. **Synthetic vs real.** 88% on held-out synthetic tasks against 19% on real Keras ops. Of the 43 real-op
+   failures, 16 are shape, axis or indexing errors and 12 are numeric mismatches. The mostly synthetic training
+   data covers these real-API rules thinly, which points to the next dataset (dataset card).
 
 ## Evidence for each judging criterion
 - **Improvement over baseline:**
@@ -86,17 +99,17 @@ Untuned `Qwen/Qwen3.5-4B` gets 0 of 32 open ops and 1 of 53 overall. It fails on
   - all 53 Keras ops: 1 → 10 strict, or 13 with verified@8;
   - mean per-op NumPy Keras-test pass rate: 8.0% → 57.0%.
 - **Quality and originality of the dataset:**
-  - every one of 679 tasks passed 5 gates on 4 real backends before any row was written;
+  - every synthetic task (643 of 679) passed 5 gates on 4 real backends before any of its rows was written;
   - leakage-checked against every eval and held-out op;
-  - its strengths and weaknesses measured and published (`DATASET_CARD.md`).
+  - its strengths and weaknesses measured and published ([dataset card](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)).
 - **Real-world impact:**
-  - 5 zero-edit Keras patches;
+  - 3 Keras patches that pass both Keras's tests and our verifier;
   - an upstream bug reproduced and patched;
-  - a grading blind spot and a CI gap documented;
+  - two grading blind spots (native passthrough; Keras's arccosh test) and a CI gap documented;
   - an OpenVINO divergence found;
   - a public verifier anyone can paste a helper into.
 - **Technical use of Adaption:**
-  - AutoScientist across 4 runs and 2 model sizes, with a 27B attempt;
+  - AutoScientist across 4 runs and 2 model sizes, with a pre-registered 27B attempt;
   - Visualize to inspect data growth;
   - Adaptive Data with a pre-registered execution gate.
 - **Open release quality:**
@@ -110,11 +123,13 @@ Untuned `Qwen/Qwen3.5-4B` gets 0 of 32 open ops and 1 of 53 overall. It fails on
   (`SELECTION_PROTOCOL.md`; addenda 2, 3 and 4; `PHASE2_SCALING_PROTOCOL.md`).
 - **Negative results are reported, not hidden:**
   - run 3 trails runs 2a and 2b on the real ops;
-  - a withdrawn patch;
+  - three withdrawn patches;
   - the Adaptive Data gate;
   - repair@4;
   - the refused 27B run.
 - **Compute:** training ran on Adaption; generation ran on free Kaggle GPUs; grading runs on any CPU machine.
+- **Every number** is recomputed from the raw graded files:
+  https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md
 
 ## Links
 - **Model (LoRA, open weights):** https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora · Kaggle: [KAGGLE_MODEL_URL]
@@ -122,4 +137,4 @@ Untuned `Qwen/Qwen3.5-4B` gets 0 of 32 open ops and 1 of 53 overall. It fails on
 - **Verifier Space:** https://huggingface.co/spaces/Bond789/kerasops-verifier
 - **One-click reproduction:** `kaggle_reproduce.ipynb` (about 25 minutes on a free Kaggle T4).
 
-**Authorship and tools.** [AUTHORSHIP]
+**Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor): project conception, problem framing (`keras#24167`), experimental and verification design (grading against Keras's unit tests across 4 backends, synthetic verification gates, pre-registered selection protocols), all engineering and go/no-go decisions, Adaption and Kaggle execution, and final review of results and releases. Built with third-party AI tools under Rule 2: Claude (used to implement the scripts, grading/verifier harness, and analysis—hence intermediate git commits carry Claude's author tag) and Gemini (used to draft synthetic task catalogs, documentation, and red-team reviews).

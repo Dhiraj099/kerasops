@@ -32,8 +32,8 @@
   format, built-in reasoning and a different default LoRA recipe (r 4 on q_proj and v_proj). So the
   protocol's condition, that only the base model changes, cannot hold for it.
 
-- **Dec 10, 19:40 IST: Phase 2 closed, not run.** Both Claude and Gemini recommended this; Dhiraj to
-  confirm:
+- **Dec 10, 19:40 IST: Phase 2 closed, not run.** Both Claude and Gemini recommended this; Dhiraj
+  confirmed it at 19:42:
   - No larger model accepts the verified data as it is, except gpt-oss-20b. For gpt-oss-20b the
     one-variable design cannot hold, and fine-tuning it on completions without reasoning would likely
     suppress its reasoning.
@@ -42,3 +42,9 @@
   No Qwen3.6-27B (or other large-model) output exists. Run 3 stays the released model.
   Reported finding: scaling to 27–35B on AutoScientist needs at least 10,000 effective rows, and our
   verified dataset has 2,298 rows from 679 tasks.
+
+- **Disclosure.** `SELECTION_PROTOCOL_ADDENDUM_2.md` section 1 says there would be no further training run after
+  run 3. Phase 2 was a new phase with its own protocol, committed before launch. It would not have changed the
+  selection: run 3 stays the selected 4B model, and a 27B would have been a separate tier. The protocol does not
+  amend Addendum 2 explicitly, and it should have said so. The question is moot, because run 4 was never
+  created.

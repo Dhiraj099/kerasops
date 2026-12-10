@@ -18,7 +18,7 @@ size_categories:
 
 # Keras 3 Backend-Agnostic Op Fallback Dataset (v2 → v4 + Eval v2 + Held-Out v1 & v2)
 
-A curated, 4-backend-verified SFT dataset (**v2: 1,494 rows**; **v3: 1,818 rows**; **v4: 2,298 rows**) and evaluation suite (**53 Keras ops** + **128-task held-out v1** + **103-task held-out v2**) for training and evaluating models that write backend-agnostic private op helpers (`def _<op_name>(...):`) for [Keras 3](https://github.com/keras-team/keras/issues/24167).
+A curated SFT dataset, with every synthetic task verified on 4 backends (**v2: 1,494 rows**; **v3: 1,818 rows**; **v4: 2,298 rows**) and evaluation suite (**53 Keras ops** + **128-task held-out v1** + **103-task held-out v2**) for training and evaluating models that write backend-agnostic private op helpers (`def _<op_name>(...):`) for Keras 3 ([keras-team/keras#24167](https://github.com/keras-team/keras/issues/24167)).
 
 - **Dataset repository:** [`Bond789/kerasops-backend-agnostic-ops`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)
 - **Model trained on v4 (run 3, selected under a pre-registered rule):** [`Bond789/kerasops-qwen3.5-4b-lora`](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora)
@@ -85,23 +85,30 @@ Keras-op cells are **strict / genuine**:
     queue 8/32); 13 of the 18 accepted answers pass. Base 4B gets 1/53.
   - **repair@4** (the verifier's report sent back for up to 3 rounds): run 3 reaches 7/53 (`REPAIR_RESULT.md`).
 - **The verifier behind both** (`scripts/op_verifier.py`, `scripts/verifier_specs.py`) was committed before any
-  sample and never reads Keras's tests. It accepted 17/17 merged Keras helpers and rejected 54/55 mutants.
+  sample and never reads Keras's tests. It accepted 17/17 merged Keras helpers (after its specs were adjusted on those same helpers during development) and rejected 54/55 mutants.
 
 ## Data quality: what we measured (Dec 10, on `data/sft_full_v4.jsonl`)
 **Strengths:**
 - 2,298 rows, with 0 duplicate prompts.
 - None of the 53 Keras eval ops, held-out v1 or held-out v2 appears among the training ops.
-- Every task passed 5 gates on 4 backends before any row was written.
+- Every synthetic task (643 of 679) passed 5 gates on 4 backends before any of its rows was written.
 
-**Weakness 1: mostly invented ops.** Of the 679 distinct ops, a name check finds only about 40 real
-library-style functions (`nanmean`, `cov`, `fmod`, ...). Real Keras material adds 72 rows from 36 commits. The
-rest are invented compositions such as `cube_abs_over_sum_sq`.
+**A caveat on the gold rows.** The other 36 tasks are merged Keras helpers (72 rows), used as merged and not run
+through our gates. They include:
+- the buggy `_squareplus` (keras-team/keras#23702);
+- a `layer_normalization` helper that fails our Gate 1 lint.
+
+**Weakness 1: mostly invented ops.** About 44 of the 679 ops have real library names. 36 of those are the merged
+Keras helpers (72 rows, from 33 commits), and about 8 are synthetic (`logit`, `xlogy`, `huber`, ...). The rest
+are invented compositions such as `cube_abs_over_sum_sq`.
 - Real-API rules (axes, offsets, indexing modes, `tensordot` axes) are under-represented.
-- That is where run 3's real-op failures are: 35 of 43 are wrong logic. It also fits 88% on held-out synthetic
-  tasks against 19% on real ops.
+- That is where run 3's real-op failures are. Of 43, 16 are shape, axis or indexing errors and 12 are numeric
+  mismatches. It also fits 88% on held-out synthetic tasks against 19% on real ops.
 
-**Weakness 2: repair rows are near-copies.** 940 rows (41%) are repairs of a single planted mutation.
-- The broken code is 93% identical to the fix (median difflib ratio; 10th percentile 0.61).
+**Weakness 2: repair rows are near-copies.** 976 rows (42.5%) are repairs of a single planted mutation: 940 from
+synthetic tasks and 36 from the gold helpers.
+- In the 940 synthetic ones, the broken code is 93% identical to the fix (median difflib ratio; 10th
+  percentile 0.61).
 - This fits run 3 repeating its code under repair@4.
 
 **The next version** would add:
@@ -112,7 +119,8 @@ rest are invented compositions such as `cube_abs_over_sum_sq`.
 
 **Size is the scaling limit.** A pre-registered 27B run on this exact data was refused by AutoScientist:
 27–35B models need at least 10,000 rows (`PHASE2_LOG.md`). Reaching that without lowering the verification bar
-needs roughly 2,270 more verified tasks.
+needs about 2,280 more verified tasks. The only larger model it accepted, gpt-oss-20b, is a different family,
+and we did not run it.
 
 ## Adaptive Data pilot (`ADAPTIVE_DATA_STUDY.md`)
 - **What we ran:** a 300-row pilot, pre-registered with a stop gate (`SELECTION_PROTOCOL_ADDENDUM_3.md`).
@@ -142,13 +150,18 @@ Keras's tests force the backend-agnostic path on, but every test backend also ha
   our gates (`VERIFIER_KNOWN_LIMITATIONS.md` covers the verified@8 specs).
 
 ## Verified patches and other findings (`patches/INDEX.md`)
-- **Run 3's 5 clean-queue passes, inserted unedited:** `arccosh` (26/26), `cdist` (80/80),
-  `rgb_to_grayscale` (16/16), `rsqrt` (22/22), `sinc` (26/26). Each passes on all 4 backends, with the agnostic
-  flag at its default and forced on.
+- **Released, from run 3's answers:** `cdist` (80/80), `rsqrt` (22/22), `sinc` (26/26), with the code unedited
+  apart from ruff formatting. Each passes on all 4 backends, with the agnostic flag at its default and forced on,
+  and passes our independent verifier.
+- **Withdrawn** (`patches/not_released/`):
+  - `arccosh` is mathematically wrong (log2 instead of the natural log), yet passes 26/26, because Keras's only
+    arccosh test uses inputs ≤ 1;
+  - `rgb_to_grayscale` returns float32 for integer images (Keras's dtype test is float-only).
 - **`squareplus`:** an open Keras bug ([keras-team/keras#23702](https://github.com/keras-team/keras/issues/23702)),
-  reproduced independently. Claude's patch takes the forced-agnostic tests from 5/13 to 24/24.
+  reproduced independently. Claude's patch passes all 13 existing tests with the agnostic path forced on, where
+  the merged code passes 5. It passes 24/24 once the tests are parameterized.
 - **OpenVINO:** on keras-openvino@89acd6a, `keras.ops.max` and `keras.ops.min` ignore NaN, unlike numpy, jax
   and mlx. This dropped 16 synthetic tasks during verification.
 - **Earlier release:** run 2a's patches are archived in `patches/run2a/`.
 
-**Authorship and tools.** [AUTHORSHIP]
+**Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor): project conception, problem framing (`keras#24167`), experimental and verification design (grading against Keras's unit tests across 4 backends, synthetic verification gates, pre-registered selection protocols), all engineering and go/no-go decisions, Adaption and Kaggle execution, and final review of results and releases. Built with third-party AI tools under Rule 2: Claude (used to implement the scripts, grading/verifier harness, and analysis—hence intermediate git commits carry Claude's author tag) and Gemini (used to draft synthetic task catalogs, documentation, and red-team reviews).
