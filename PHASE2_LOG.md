@@ -15,3 +15,19 @@
 
   Next: `scripts/adaption_probe_models.py` asks AutoScientist which larger base models accept the dataset as
   it is. It starts no run.
+
+- **Dec 10, 19:18 IST: probe result** (`scripts/adaption_probe_models.py`, run by Dhiraj; no run created).
+  The dataset was the same 2,298 rows each time:
+
+  | Model | Result |
+  |---|---|
+  | `Qwen/Qwen3.5-4B` | accepted (control) |
+  | `Qwen/Qwen3.6-27B` | refused: fewer than 10,000 effective rows |
+  | `Qwen/Qwen3.6-35B-A3B` | refused: same reason |
+  | `google/gemma-4-31B-it` | refused: same reason |
+  | `nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16` | refused: same reason |
+  | `openai/gpt-oss-20b` | accepted |
+
+  The only larger model accepted is gpt-oss-20b. It is a different model family, with a different chat
+  format, built-in reasoning and a different default LoRA recipe (r 4 on q_proj and v_proj). So the
+  protocol's condition, that only the base model changes, cannot hold for it.
