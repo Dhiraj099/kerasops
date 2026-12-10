@@ -1,0 +1,115 @@
+{
+ "repair_at_k": {
+  "1": {
+   "clean_queue": {
+    "tasks": 32,
+    "strict": 0,
+    "genuine": 0
+   },
+   "exposed_queue": {
+    "tasks": 4,
+    "strict": 0,
+    "genuine": 0
+   },
+   "all_queue": {
+    "tasks": 36,
+    "strict": 0,
+    "genuine": 0
+   },
+   "recent_gold": {
+    "tasks": 17,
+    "strict": 1,
+    "genuine": 1
+   },
+   "all_53": {
+    "tasks": 53,
+    "strict": 1,
+    "genuine": 1
+   }
+  },
+  "2": {
+   "clean_queue": {
+    "tasks": 32,
+    "strict": 0,
+    "genuine": 0
+   },
+   "exposed_queue": {
+    "tasks": 4,
+    "strict": 0,
+    "genuine": 0
+   },
+   "all_queue": {
+    "tasks": 36,
+    "strict": 0,
+    "genuine": 0
+   },
+   "recent_gold": {
+    "tasks": 17,
+    "strict": 1,
+    "genuine": 1
+   },
+   "all_53": {
+    "tasks": 53,
+    "strict": 1,
+    "genuine": 1
+   }
+  },
+  "3": {
+   "clean_queue": {
+    "tasks": 32,
+    "strict": 0,
+    "genuine": 0
+   },
+   "exposed_queue": {
+    "tasks": 4,
+    "strict": 0,
+    "genuine": 0
+   },
+   "all_queue": {
+    "tasks": 36,
+    "strict": 0,
+    "genuine": 0
+   },
+   "recent_gold": {
+    "tasks": 17,
+    "strict": 1,
+    "genuine": 1
+   },
+   "all_53": {
+    "tasks": 53,
+    "strict": 1,
+    "genuine": 1
+   }
+  },
+  "4": {
+   "clean_queue": {
+    "tasks": 32,
+    "strict": 1,
+    "genuine": 1
+   },
+   "exposed_queue": {
+    "tasks": 4,
+    "strict": 0,
+    "genuine": 0
+   },
+   "all_queue": {
+    "tasks": 36,
+    "strict": 1,
+    "genuine": 1
+   },
+   "recent_gold": {
+    "tasks": 17,
+    "strict": 1,
+    "genuine": 1
+   },
+   "all_53": {
+    "tasks": 53,
+    "strict": 2,
+    "genuine": 2
+   }
+  }
+ },
+ "accepted": 2,
+ "accepted_pass_keras": 2,
+ "precision": "2/2"
+}

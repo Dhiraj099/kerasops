@@ -1,0 +1,24 @@
+divide_no_nan    sample=0 tests=116 -> ok numpy:114/114 jax:116/116 mlx:116/116 openvino:114/114
+empty_like       sample=0 tests= 24 -> ok numpy:24/24 jax:24/24 mlx:24/24 openvino:24/24
+exp2             sample=0 tests= 26 -> ok numpy:26/26 jax:26/26 mlx:26/26 openvino:26/26
+fabs             sample=0 tests= 26 -> ok numpy:26/26 jax:26/26 mlx:26/26 openvino:26/26
+hypot            sample=0 tests=116 -> test_failure numpy:112/114 jax:114/116 mlx:114/116 openvino:112/114
+ldexp            sample=0 tests= 69 -> test_failure numpy:68/69 jax:68/69 mlx:68/69 openvino:68/69
+sinc             sample=0 tests= 14 -> ok numpy:14/14 jax:14/14 mlx:14/14 openvino:14/14
+vdot             sample=0 tests= 58 -> test_failure numpy:50/58 jax:50/58 mlx:50/58 openvino:50/58
+rsqrt            sample=0 tests= 12 -> ok numpy:12/12 jax:12/12 mlx:12/12 openvino:12/12
+cdist            sample=0 tests= 41 -> ok numpy:41/41 jax:41/41 mlx:41/41 openvino:41/41
+logaddexp        sample=0 tests= 59 -> test_failure numpy:58/58 jax:58/59 mlx:58/59 openvino:58/58
+{
+ "n": 11,
+ "pass@1": 0.6363636363636364,
+ "tests_pass_rate": 0.6363636363636364,
+ "categories": {
+  "ok": 7,
+  "test_failure": 4
+ },
+ "by_split": {
+  "eval_recent_gold": 0.8,
+  "eval_queue": 0.5
+ }
+}

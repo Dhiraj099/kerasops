@@ -1,0 +1,2 @@
+gate 1: 35/52 candidates pass lint/splice; running ['numpy', 'jax', 'mlx', 'openvino']
+verified: 1/52 | {'syntax_error': 9, 'gate2_forward': 34, 'contract_violation_api': 1, 'native_passthrough': 3, 'ok': 1, 'symbolic_or_jit_violation': 3, 'missing_guard': 1}
