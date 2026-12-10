@@ -1,5 +1,8 @@
 # Notes for the final card pass (internal; not uploaded)
 
+> **Superseded working notes.** The final cards replace everything here. Some figures in this file were
+> corrected later: for example, run 3 releases 3 patches, not 5 (`patches/INDEX.md`).
+
 Gemini's v1.15 review, checked by Claude against the files. Corrections are marked **[corrected]**.
 
 ## A. The rule-4 paragraph (MODEL_CARD, KAGGLE_MODEL_DESCRIPTION, HACKCULTURE_SUBMISSION)

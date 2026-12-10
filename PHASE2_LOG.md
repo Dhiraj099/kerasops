@@ -48,3 +48,7 @@
   selection: run 3 stays the selected 4B model, and a 27B would have been a separate tier. The protocol does not
   amend Addendum 2 explicitly, and it should have said so. The question is moot, because run 4 was never
   created.
+
+- **Clarification (Dec 11).** "Verified dataset" in the entries above means the v4 dataset. Its 643 synthetic
+  tasks passed our gates; its 36 merged Keras helpers (72 rows) were used as merged (see the dataset card).
+

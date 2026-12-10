@@ -8,7 +8,7 @@ That fallback is what a new ML backend needs when it doesn't implement the op na
 ([keras-team/keras#24167](https://github.com/keras-team/keras/issues/24167)).
 
 **Keras-op results are graded by Keras's own test suite** on 4 backends: numpy, jax, mlx and openvino.
-Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks on the same backends.
+Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (contract, values and dtypes on all 4 backends; gradients and JIT on jax).
 
 | | Held-out v2 (103 synthetic ops) | Clean Keras op queue (32) | All 53 Keras ops |
 |---|---:|---:|---:|
@@ -21,17 +21,17 @@ Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks o
 - **verified@8:** draws 8 answers and keeps the first one our verifier accepts. The verifier never sees Keras's
   tests. This is a system result, never used to choose the model.
 - **¹ Two of these pass Keras's tests but are not right.** `arccosh` uses log2 instead of the natural log, and
-  Keras's only arccosh test uses inputs ≤ 1. `rgb_to_grayscale` returns float32 for integer images. Our verifier
+  Keras's only arccosh value test uses inputs ≤ 1. `rgb_to_grayscale` returns float32 for integer images. Our verifier
   rejects both.
 - **Three answers ship as Keras patches:** `cdist`, `rsqrt` and `sinc`, with the code unedited apart from ruff
-  formatting. Each passes every test for its op on all 4 backends and passes our independent verifier.
+  formatting. Each passes every test for its op on all 4 backends and passes our test-blind verifier.
 
 ## Model details
 - **Training:** LoRA r 32 / alpha 64 on the q/k/v/o and gate/up/down projections; 3 epochs; learning rate 1.5e-4.
   - We fixed LoRA and loss on answers only; AutoScientist chose the rest.
   - Run `ac601297-09c4-4d1e-a620-27028f0a2935`.
 - **Data:** 2,298 rows from 679 tasks, with no augmentation.
-  - Every synthetic task (643) passed 5 checks (values, gradients, dtypes, JIT, contract) on 4 backends.
+  - Every synthetic task (643) passed 5 checks (contract, values and dtypes on all 4 backends; gradients and JIT on jax).
   - The other 36 are merged Keras helpers, used as merged.
 - **Selection:** pre-registered in git. Run 3 was chosen over run 2a on held-out v2 (91 vs 88 of 103) before
   any of its Keras-op results existed.
@@ -44,7 +44,7 @@ Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks o
 - **Test-based grading has blind spots.**
   - A "fallback" that just calls the native op passes all of Keras's tests, because every test backend has the
     op.
-  - A wrong `arccosh` (log2 instead of the natural log) passes too, because Keras's only arccosh test uses
+  - A wrong `arccosh` (log2 instead of the natural log) passes too, because Keras's only arccosh value test uses
     inputs ≤ 1.
 
   Our verifier, which never sees Keras's tests, catches both. We report genuine counts.
@@ -87,9 +87,10 @@ model.eval()
 ## Links
 - **Hugging Face model:** https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora
 - **Dataset, code and every graded result:** https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops
-- **Every number, recomputed from the raw files:**
+- **Every results-table number, recomputed from the raw files:**
   https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md
-- **Verifier Space:** https://huggingface.co/spaces/Bond789/kerasops-verifier
+- **Verifier Space** (Keras's tests on numpy and jax, plus the passthrough check):
+  https://huggingface.co/spaces/Bond789/kerasops-verifier
 - **One-click reproduction** (about 25 minutes on a free Kaggle T4):
   https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb
 

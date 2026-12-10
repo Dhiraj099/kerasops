@@ -18,12 +18,12 @@ size_categories:
 
 # Keras 3 Backend-Agnostic Op Fallback Dataset (v2 → v4 + Eval v2 + Held-Out v1 & v2)
 
-A curated SFT dataset, with every synthetic task verified on 4 backends (**v2: 1,494 rows**; **v3: 1,818 rows**; **v4: 2,298 rows**) and evaluation suite (**53 Keras ops** + **128-task held-out v1** + **103-task held-out v2**) for training and evaluating models that write backend-agnostic private op helpers (`def _<op_name>(...):`) for Keras 3 ([keras-team/keras#24167](https://github.com/keras-team/keras/issues/24167)).
+A curated SFT dataset (**v2: 1,494 rows**; **v3: 1,818 rows**; **v4: 2,298 rows**), with every synthetic task verified on 4 backends, and an evaluation suite (**53 Keras ops** + **128-task held-out v1** + **103-task held-out v2**) for training and evaluating models that write backend-agnostic private op helpers (`def _<op_name>(...):`) for Keras 3 ([keras-team/keras#24167](https://github.com/keras-team/keras/issues/24167)).
 
 - **Dataset repository:** [`Bond789/kerasops-backend-agnostic-ops`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)
 - **Model trained on v4 (run 3, selected under a pre-registered rule):** [`Bond789/kerasops-qwen3.5-4b-lora`](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora)
 
-Every synthetic training task and held-out task passed 5 automated verification gates across **4 real Keras 3 backends** (`numpy`, `jax`, `mlx`, `openvino`) on `keras@5c5480d`.
+Every synthetic training task and held-out task passed 5 automated verification gates on **4 real Keras 3 backends** (`numpy`, `jax`, `mlx`, `openvino`): contract (Gate 1), values (Gate 2) and dtypes (Gate 4) on all 4, gradients (Gate 3) and JIT (Gate 5) on jax, on `keras@5c5480d`.
 
 ## Dataset Versions (v2 → v3 → v4)
 
@@ -58,7 +58,7 @@ Facet view for Adaption Visualize: `data/visualize_v4.csv` (charts in `visualize
 - **Held-out v2 (`data/tasks_heldout_v2.jsonl`, 103 tasks):** Written to held-out v1's recipe and domain mix (physics, chemistry, finance, statistics, signal processing, geometry, biology; ~30% singular-point tasks) and verified on all 4 backends (25 candidates removed for training-concept overlap, v1 variants, code overlap, or verification failure; `data/heldout_v2_exclusions.json`). Not described as blind-authored because the authors had read v1's error analysis; the safeguard is order and recipe.
 - **Freeze timeline:** Held-out v2 was frozen in git at `21:54:49 IST` (`8ab2329`, `tasks_heldout_v2.jsonl` sha256 `e1bd4c6c…b9384`); Gemini's v4 batch arrived `~22:13`; the first v4 rows were written `22:14:47`; the identical held-out v2 bytes were committed to Hugging Face `~22:20`.
 
-## Benchmark results (greedy pass@1; every number recomputed in `docs/NUMBERS.md`)
+## Benchmark results (greedy pass@1; every table number recomputed in `docs/NUMBERS.md`)
 
 Keras-op cells are **strict / genuine**:
 - **Strict** includes the 3 TensorFlow-referenced image tests that TensorFlow-free CI skips.
@@ -68,11 +68,16 @@ Keras-op cells are **strict / genuine**:
 |---|---:|---:|---:|---:|---:|---:|
 | **Held-out v2 (103)** | 8 | 94 | 88 | **91** | 0 | 86 |
 | Held-out v1 (128, diagnostic) | 0 | 87 | 93 | 91 | 0 | 89 |
-| **Clean queue (32)** | 0 / 0 | 4 / 4 | 6 / 5 | **5 / 5** | 0 / 0 | 7 / 7 |
+| **Clean queue (32)** | 0 / 0 | 4 / 4 | 6 / 5 | **5 / 5**¹ | 0 / 0 | 7 / 7 |
 | Exposed queue (4) | 0 / 0 | 0 / 0 | 0 / 0 | 1 / 0 | 0 / 0 | 1 / 1 |
 | Recent gold (17) | 1 / 1 | 3 / 2 | 6 / 4 | 4 / 3 | 0 / 0 | 4 / 3 |
-| **All 53 Keras ops** | 1 / 1 | 7 / 6 | 12 / 9 | **10 / 8** | 0 / 0 | 12 / 11 |
+| **All 53 Keras ops** | 1 / 1 | 7 / 6 | 12 / 9 | **10 / 8**¹ | 0 / 0 | 12 / 11 |
 
+- **¹ Two of run 3's passes are not right, although Keras's tests accept them.**
+  - `arccosh` uses log2 instead of the natural log; Keras's only arccosh value test uses inputs ≤ 1.
+  - `rgb_to_grayscale` returns float32 for integer images; Keras's dtype test is float-only.
+
+  Our verifier rejects both. The counts are the pre-registered test-based ones.
 - **Selection (pre-registered).** `SELECTION_PROTOCOL.md` chose run 2a on held-out v1 (`SELECTION_RESULT.md`).
   Addendum 2 then made held-out v1 diagnostic, because its error analysis shaped v4, and chose between runs 2a
   and 3 on held-out v2 only. Run 3 won 91 vs 88 (exact McNemar p = 0.63), recorded in `SELECTION_RESULT_2.md`
@@ -91,7 +96,7 @@ Keras-op cells are **strict / genuine**:
 **Strengths:**
 - 2,298 rows, with 0 duplicate prompts.
 - None of the 53 Keras eval ops, held-out v1 or held-out v2 appears among the training ops.
-- Every synthetic task (643 of 679) passed 5 gates on 4 backends before any of its rows was written.
+- Every synthetic task (643 of 679) passed the 5 gates before any of its rows was written.
 
 **A caveat on the gold rows.** The other 36 tasks are merged Keras helpers (72 rows), used as merged and not run
 through our gates. They include:
@@ -107,8 +112,7 @@ are invented compositions such as `cube_abs_over_sum_sq`.
 
 **Weakness 2: repair rows are near-copies.** 976 rows (42.5%) are repairs of a single planted mutation: 940 from
 synthetic tasks and 36 from the gold helpers.
-- In the 940 synthetic ones, the broken code is 93% identical to the fix (median difflib ratio; 10th
-  percentile 0.61).
+- In the 940 synthetic ones, the broken code is a median 93% similar to the fix (difflib ratio).
 - This fits run 3 repeating its code under repair@4.
 
 **The next version** would add:
@@ -152,10 +156,10 @@ Keras's tests force the backend-agnostic path on, but every test backend also ha
 ## Verified patches and other findings (`patches/INDEX.md`)
 - **Released, from run 3's answers:** `cdist` (80/80), `rsqrt` (22/22), `sinc` (26/26), with the code unedited
   apart from ruff formatting. Each passes on all 4 backends, with the agnostic flag at its default and forced on,
-  and passes our independent verifier.
+  and passes our test-blind verifier.
 - **Withdrawn** (`patches/not_released/`):
   - `arccosh` is mathematically wrong (log2 instead of the natural log), yet passes 26/26, because Keras's only
-    arccosh test uses inputs ≤ 1;
+    arccosh value test uses inputs ≤ 1;
   - `rgb_to_grayscale` returns float32 for integer images (Keras's dtype test is float-only).
 - **`squareplus`:** an open Keras bug ([keras-team/keras#23702](https://github.com/keras-team/keras/issues/23702)),
   reproduced independently. Claude's patch passes all 13 existing tests with the agnostic path forced on, where

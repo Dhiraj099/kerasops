@@ -9,8 +9,8 @@ safe. Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** open ops right.
 **What we built.** A Qwen3.5-4B LoRA trained with Adaption AutoScientist on 2,298 rows. Every synthetic training
 task (643 of 679) was executed and checked on 4 real backends: numpy, jax, mlx and openvino. The other 36 tasks
 are merged Keras helpers, used as merged. Keras-op results come from splicing the model's answer into Keras and
-running **Keras's own test suite** on all 4 backends. Held-out results come from our 5 checks on the same
-4 backends, because synthetic ops have no Keras tests.
+running **Keras's own test suite** on all 4 backends. Held-out results come from our 5 checks (contract, values and dtypes on all 4 backends; gradients and JIT on jax),
+because synthetic ops have no Keras tests.
 
 | | Held-out v2 (103 synthetic ops) | Clean Keras op queue (32) | All 53 Keras ops |
 |---|---:|---:|---:|
@@ -18,8 +18,8 @@ running **Keras's own test suite** on all 4 backends. Held-out results come from
 | **Run 3 (selected), one greedy answer** | **91 (88.3%)** | **5 (15.6%)**¹ | **10 (8 genuine)**¹ |
 | Run 3 + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%, all genuine)** |
 
-- **¹ Two of run 3's clean-queue passes pass Keras's tests but are not right.**
-  - `arccosh` is mathematically wrong: it uses log2 instead of the natural log. Keras's only arccosh test uses
+- **¹ Two of run 3's clean-queue passes are not right, although Keras's tests accept them.**
+  - `arccosh` is mathematically wrong: it uses log2 instead of the natural log. Keras's only arccosh value test uses
     inputs ≤ 1, so it can't tell.
   - `rgb_to_grayscale` returns float32 for integer images, where the native op keeps the input dtype. Keras's
     dtype test covers float dtypes only.
@@ -38,7 +38,7 @@ running **Keras's own test suite** on all 4 backends. Held-out results come from
 ## What the work produced
 - **3 Keras patches from the model's own answers** (`patches/`): `cdist`, `rsqrt` and `sinc`, with the code
   unedited apart from ruff formatting. Each passes every test for its op on all 4 backends, with the agnostic
-  flag at its default and forced on, **and** passes our independent verifier. Two more answers pass Keras's tests
+  flag at its default and forced on, **and** passes our test-blind verifier. Two more answers pass Keras's tests
   but were withdrawn: `arccosh` (wrong maths) and `rgb_to_grayscale` (wrong dtype for integer images).
 - **Keras's tests can pass a wrong fallback.** `arccosh` with log2 instead of the natural log is off by 44% at
   x = 2, yet it passes every Keras test: the only correctness test for arccosh uses inputs ≤ 1, where just x = 1
@@ -52,7 +52,7 @@ running **Keras's own test suite** on all 4 backends. Held-out results come from
   - **Our patch** passes all 13 existing tests with the agnostic path forced on, where the merged code passes 5.
     It passes 24/24 once the tests are parameterized over both paths (`patches/squareplus.patch`).
   - **Who wrote it:** Claude, not the model.
-  - **A caveat:** the buggy merged helper is also one of our 36 gold training rows.
+  - **A caveat:** the buggy merged helper is also one of our 36 gold training helpers (2 of the 72 gold rows).
 - **OpenVINO's `max`/`min` ignore NaN,** unlike the other three backends.
 - **A CI gap.** Three image-op correctness tests are skipped in TensorFlow-free runs. We grade with them
   included.
@@ -61,15 +61,17 @@ running **Keras's own test suite** on all 4 backends. Held-out results come from
 - **Self-repair.** In repair@4, the verifier's error report goes back to the model, for up to 3 rounds. It added
   only one op: 7/53, against verified@8's 13/53 (`REPAIR_RESULT.md`). Run 3 mostly repeats its code when shown
   an error. The training data predicts this: its repair rows fix small, planted bugs, and in them the broken
-  code is 93% identical to the fix.
+  code is a median 93% similar to the fix.
 - **Scaling up.** We pre-registered a 27B run on the same data (`PHASE2_SCALING_PROTOCOL.md`). AutoScientist
   refused before any run was created, because 27–35B models need at least 10,000 training rows. Ours has
   2,298 rows.
   - The only larger model it accepted, gpt-oss-20b, is a different model family, so it could not be a
     one-variable test. We did not run it.
   - The next step is more verified data, especially tasks built on real library functions (`PHASE2_LOG.md`).
+  - A disclosure: Addendum 2 had said there would be no further training run after run 3. Phase 2 had its own
+    protocol and would not have changed the selection, but it did depart from that line (`PHASE2_LOG.md`).
 - **Synthetic vs real ops.** Run 3 solves 88% of held-out synthetic tasks but 19% of real Keras ops. 35 of its
-  43 real-op failures are logic errors. By each op's first failing test:
+  43 real-op failures are logic errors. By our reading of each op's first failing test:
   - 16 are shape, axis or indexing errors;
   - 12 are numeric mismatches;
   - 5 are dtype errors;
@@ -87,7 +89,8 @@ running **Keras's own test suite** on all 4 backends. Held-out results come from
   Findings and released rows: `ADAPTIVE_DATA_STUDY.md`.
 
 **Compute.** Training ran on Adaption. All generation ran on free Kaggle GPUs, and grading runs on any CPU
-machine. So every evaluation number can be reproduced from the released adapter at no cost.
+machine. So run 3's numbers can be regenerated from the released adapter, and every number re-graded from the
+released completions, at no cost.
 - **Greedy generation is repeatable.** In a separate session, run 3's answers came out byte for byte the same on
   all 53 ops.
 - **Across repair rounds,** identical prompts gave identical answers 74 times out of 75. The exception was one
@@ -99,8 +102,8 @@ machine. So every evaluation number can be reproduced from the released adapter 
   are kept, with that note.
 - **Exposed:** `logaddexp`, `logaddexp2`, `arctanh` and `tri`, reported separately.
 - **Recent gold:** 17 ops whose helpers were merged after the training cut-off.
-- **Held-out v2:** 103 synthetic ops, written and frozen before the run 3 data was built, graded by 5 gates on
-  4 backends.
+- **Held-out v2:** 103 synthetic ops, written and frozen before the run 3 data was built, graded by the same
+  5 checks.
 
 ## Links
 - **Model (LoRA adapter):** https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora · Kaggle: [KAGGLE_MODEL_URL]
@@ -109,7 +112,7 @@ machine. So every evaluation number can be reproduced from the released adapter 
   https://huggingface.co/spaces/Bond789/kerasops-verifier
 - **One-click reproduction on Kaggle:** `kaggle_reproduce.ipynb` (about 25 minutes on a free T4: regenerates run 3's
   answers and grades them with Keras's tests on numpy and jax). **Results explorer:** `explorer/index.html`.
-- **Every number on this page,** recomputed from the raw graded files: `docs/NUMBERS.md`
+- **Every results-table number on this page,** recomputed from the raw graded files: `docs/NUMBERS.md`
   (`scripts/final_numbers.py`).
 
 ## Reproduce
@@ -137,11 +140,11 @@ prompt = json.loads(open("data/tasks_eval_v2.jsonl").readline())["prompt"]  # an
 | `data/` | training data v2–v4 (`adaption_sft_v4.csv`, `sft_full_v4.jsonl`), eval tasks (`tasks_eval_v2.jsonl`, `tasks_heldout.jsonl`, `tasks_heldout_v2.jsonl`), mined Keras gold helpers, Adaptive Data pilot rows, repair prompts |
 | `scripts/` | verification gates, Keras-test grader, verified@8 verifier, repair loop, data builders, task catalogs, Adaption launchers |
 | `runs/` | every completion and graded result, audits, run records |
-| `patches/` | run 3's verified Keras patches and the `squareplus` fix (`patches/INDEX.md`) |
+| `patches/` | run 3's released Keras patches, the `squareplus` fix, and withdrawn patches in `not_released/` (`patches/INDEX.md`) |
 | `visualize/` | Adaption Visualize charts, each checked |
 | `explorer/` | interactive results explorer (a single HTML file) |
 | `space/` | KerasOps Verifier (Hugging Face Space, CPU) |
-| `docs/` | `NUMBERS.md` (every number, recomputed), `RESEARCH_LOG.md` (the full history), release checklist |
+| `docs/` | `NUMBERS.md` (every results-table number, recomputed), `RESEARCH_LOG.md` (the full history), release checklist |
 | `kaggle_*.ipynb` | generation, release, verified@8, repair and one-click reproduction notebooks |
 | `release/` | Hugging Face and Kaggle upload scripts |
 

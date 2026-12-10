@@ -66,7 +66,7 @@ report (0/3, 0/1).
    - `arccosh` and `rgb_to_grayscale` pass Keras's tests but were rejected. *Corrected Dec 10, after an
      independent audit; this line first called both rejections false negatives.* Both rejections are
      defensible:
-     - `arccosh` is mathematically wrong (log2 instead of the natural log). Keras's only arccosh test uses
+     - `arccosh` is mathematically wrong (log2 instead of the natural log). Keras's only arccosh value test uses
        inputs ≤ 1, so it cannot tell.
      - `rgb_to_grayscale` returns float32 for integer images, where the native op keeps the input dtype.
        Keras's dtype test is float-only.

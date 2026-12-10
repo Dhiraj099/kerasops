@@ -14,7 +14,8 @@ rewrites failed execution verification, 148 of them because they use private pat
 
 A general-purpose judge cannot know which private Keras paths exist. Only executing the code on each backend
 can. So for framework-internals code, an execution gate must sit between any LLM rewrite and SFT. Run 3 had
-already been trained on raw, verified rows before this pilot ran. The pilot shows why that was the safer choice.
+already been trained on raw rows (every synthetic task verified; the 36 merged Keras helpers used as merged)
+before this pilot ran. The pilot shows why that was the safer choice.
 
 ## Setup (pre-registered in `SELECTION_PROTOCOL_ADDENDUM_3.md` before any adapted row was seen)
 - **Data:** a new upload of the v4 training data (`data/adaption_sft_v4.csv`, 2,298 rows) in adapt mode

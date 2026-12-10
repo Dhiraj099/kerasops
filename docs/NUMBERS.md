@@ -12,7 +12,7 @@
 | Run 2b | 86/103 | 89/128 | 7 / 7 (7) | 1 / 1 (1) | 8 / 8 (8) | 4 / 3 (4) | 12 / 11 (12) |
 
 Strict and genuine counts are test-based (Keras's own tests), as pre-registered. Two of run 3's passes
-are not right even so: `arccosh` (log2 instead of the natural log; Keras's only arccosh test uses inputs
+are not right even so: `arccosh` (log2 instead of the natural log; Keras's only arccosh value test uses inputs
 <= 1) and `rgb_to_grayscale` (float32 for integer images; Keras's dtype test is float-only). Our verifier
 rejects both (`patches/INDEX.md`).
 

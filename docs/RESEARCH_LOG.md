@@ -54,6 +54,7 @@ Selection record: `SELECTION_RESULT_2.md`. Run 3 was chosen over run 2a on held-
 
 - **Rule 4 (reported, not acted on):** run 3 scores below runs 2a and 2b on the real Keras ops (strict 10/53 vs 12/53; genuine 8 vs 9 and 11; clean queue 5 vs 6 and 7). Selection used held-out v2 only, as pre-registered, and the trained runs do not differ significantly on either held-out set.
 - **Run 3's Keras-op passes (strict):** queue `arccosh`, `arctanh`*, `cdist`, `rgb_to_grayscale`, `rsqrt`, `sinc`; recent gold `divide_no_nan`, `exp2`, `fabs`, `gcd`* (\* fallback calls the native op). Its `rgb_to_grayscale` also passes the `tf.image` reference test (run 2a's did not).
+- **Correction (Dec 10, after an independent audit):** `arccosh` (log2 instead of the natural log) and `rgb_to_grayscale` (float32 for integer images) pass Keras's tests but are not right; their patches are withdrawn to `patches/not_released/`, and 3 run 3 patches are released (`cdist`, `rsqrt`, `sinc`). The line below is kept as it was written.
 - **Patches (`patches/INDEX.md`):** run 3's 5 verified queue ops (`arccosh`, `cdist`, `rgb_to_grayscale`, `rsqrt`, `sinc`; tested unedited on 4 backends with the flag default and forced, TensorFlow installed) + the `squareplus` fix. Run 2a's earlier patches are archived in `patches/run2a/`.
 - **verified@8** (system-level, addendum 2 §5): running on Kaggle for run 3 and the base 4B control.
 - **Adaptive Data:** pilot study and the pre-registered decision not to train on it: `ADAPTIVE_DATA_STUDY.md`, addendum 3.

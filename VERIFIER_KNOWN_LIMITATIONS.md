@@ -147,3 +147,9 @@ Its 11 false accepts fall on 5 ops:
 
 In verified@8, 5 of the 18 accepted answers fail Keras's tests: `flipud`, `hypot`, `ldexp`, `logaddexp` and
 `vdot`. `flipud` is the only op not listed above. The specs stay frozen; these are disclosed, not fixed.
+
+The `rgb_to_grayscale` integer-dtype check (row 50 above) was listed as a false-reject risk. After the Dec 10
+audit, we judge run 3's rejection by that check to be a real divergence: the native op and Keras's own
+`compute_output_spec` keep the input dtype, and Keras's dtype test covers float dtypes only. That patch is
+withdrawn.
+

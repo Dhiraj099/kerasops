@@ -27,8 +27,7 @@ That fallback is what a new backend needs when it doesn't implement the op nativ
 
 **How it is graded.** For the Keras ops, each answer is spliced into Keras (keras@5c5480d), and **Keras's own
 test suite** runs on 4 backends: numpy, jax, mlx and openvino. An op passes only if every collected test passes
-on all 4 backends. Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks on the same
-4 backends.
+on all 4 backends. Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (contract, values and dtypes on all 4 backends; gradients and JIT on jax).
 
 *File names on this card refer to the dataset repository,
 [`Bond789/kerasops-backend-agnostic-ops`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops).*
@@ -42,9 +41,9 @@ on all 4 backends. Held-out synthetic ops have no Keras tests, so they are grade
 - **Repository:** `Bond789/kerasops-qwen3.5-4b-lora` (AutoScientist run `ac601297-09c4-4d1e-a620-27028f0a2935`).
 - **Data, code and every graded result:**
   [`Bond789/kerasops-backend-agnostic-ops`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops).
-  Every number here is recomputed from the raw files in `docs/NUMBERS.md`.
-- **¹ Two of these passes pass Keras's tests but are not right:**
-  - `arccosh` uses log2 instead of the natural log. Keras's only arccosh test uses inputs ≤ 1.
+  Every results-table number here is recomputed from the raw files in `docs/NUMBERS.md`.
+- **¹ Two of these passes are not right, although Keras's tests accept them:**
+  - `arccosh` uses log2 instead of the natural log. Keras's only arccosh value test uses inputs ≤ 1.
   - `rgb_to_grayscale` returns float32 for integer images. Keras's dtype test is float-only.
 
   Our verifier rejects both (see Findings). The counts are the pre-registered test-based ones.
@@ -60,10 +59,10 @@ on all 4 backends. Held-out synthetic ops have no Keras tests, so they are grade
   with an LLM-judge win rate of 0.6602. That win rate is Adaption's own judge on a split of our training data: it is not
   accuracy, and it is not comparable across runs.
 - **Training data:** `adaption_sft_v4.csv`, 2,298 rows from 679 tasks (no augmentation; reasoning off).
-  - Every synthetic task (643) passed 5 checks on 4 backends.
+  - Every synthetic task (643) passed our 5 checks (contract, values and dtypes on all 4 backends; gradients and JIT on jax).
   - The other 36 are merged Keras helpers (72 rows), used as merged. That includes the buggy `_squareplus` (see
     Findings).
-  - Details are in the dataset card.
+  - Details are in the [dataset card](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops).
 - **Decoding for every greedy result:** chat template with thinking off; greedy; at most 1,536 new tokens.
   verified@8's slots 1–7 sample instead (below).
 
@@ -106,7 +105,7 @@ it differs.
     that note.
   - *Exposed:* `logaddexp`, `logaddexp2`, `arctanh`, `tri`.
   - *Recent gold:* 17 ops whose helpers were merged after the training cut-off.
-  - *Held-out v2:* 103 synthetic ops, frozen in git before any v4 row existed, graded by 5 gates on 4 backends.
+  - *Held-out v2:* 103 synthetic ops, frozen in git before any v4 row existed, graded by the same 5 checks.
 - **Held-out v2 looks easier than v1,** and the runs reorder between the two sets. No pair of trained runs
   differs significantly (`runs/results_heldout_v2_table.md`).
 - **Descriptive (not pre-registered):** run 3's mean per-op NumPy Keras-test pass rate is 57.0% (base 4B: 8.0%).
@@ -126,7 +125,7 @@ it differs.
 
 Training removes most of the base model's Keras-internals failures (invented API paths, forbidden imports,
 running out of tokens). "Wrong logic" is the remaining bucket.
-- By each op's first failing test: 16 of run 3's 35 are shape, axis or indexing errors, 12 are numeric
+- By our reading of each op's first failing test: 16 of run 3's 35 are shape, axis or indexing errors, 12 are numeric
   mismatches, 5 are dtype errors and 2 are coding errors.
 - The mostly synthetic training data covers these real-API rules thinly.
 
@@ -156,17 +155,19 @@ running out of tokens). "Wrong logic" is the remaining bucket.
   - 54/55 mutated helpers were rejected. The survivor computes the same values: it is an equivalent program.
 - **Retrospective, on 318 greedy answers from all 6 models:** the verifier accepted 40, and 29 of those pass
   Keras's tests. It agrees with Keras's tests on 294/318.
+  - Its 11 false accepts are concentrated on a few ops: `hypot` (4), `ldexp` (3), `vdot` (2), `logaddexp` and
+    `logaddexp2` (`VERIFIER_KNOWN_LIMITATIONS.md`).
   - 265 of those answers had already been graded when the verifier was written.
-  - On run 3's 53, graded after, it agrees on 45/53. Two of those 8 disagreements are the verifier being right
-    and the tests wrong (`arccosh`, and arguably `rgb_to_grayscale`). Its 11 false accepts are concentrated on a few ops: `hypot` (4), `ldexp` (3),
-  `vdot` (2), `logaddexp` and `logaddexp2` (`VERIFIER_KNOWN_LIMITATIONS.md`).
+  - On run 3's 53, graded after, it agrees on 45/53. Of the 8 disagreements, 4 are rejections we stand by
+    (`gcd`, `arctanh`: passthroughs; `arccosh`: wrong maths; `rgb_to_grayscale`: wrong dtype). The other 4 are
+    false accepts (`hypot`, `ldexp`, `logaddexp`, `vdot`).
 
 **repair@4** (`SELECTION_PROTOCOL_ADDENDUM_4.md`; `REPAIR_RESULT.md`): when the verifier rejects an answer,
 its error report goes back to the model, for up to 3 rounds.
 - **Result:** run 3 gets 7/53 (clean queue 3/32), all genuine, and 7 of 11 accepted answers pass. Base 4B gets
   2/53. For run 3, repair adds one op, while sampling adds seven.
 - **Why:** run 3 mostly hands back the same code: 30 of 43 answers in round 1 were unchanged. Its repair
-  training rows fixed small, planted bugs, in which the broken code is 93% identical to the fix.
+  training rows fixed small, planted bugs, in which the broken code is a median 93% similar to the fix.
 - **Why repair@4 is below one greedy answer:** the system abstains whenever the verifier says no. The verifier
   rejects 4 of run 3's 10 greedy passes, and each rejection is defensible:
   - `gcd` and `arctanh` are passthroughs;
@@ -183,8 +184,8 @@ its error report goes back to the model, for up to 3 rounds.
   - We report genuine counts beside strict ones, withdrew run 2a's `cross` patch, and `make_patches.py` refuses
     passthroughs.
 - **Keras's tests can pass a wrong fallback.** Run 3's `arccosh` computes `log2(x + sqrt(x² − 1))` instead of
-  the natural log, which is 44% too large everywhere (1.900 instead of 1.317 at x = 2). It passes every Keras
-  test, because the only arccosh correctness test uses inputs ≤ 1, where just x = 1 is in the domain. Our
+  the natural log, which is 44% too large for every x > 1 (1.900 instead of 1.317 at x = 2). It passes every Keras
+  test, because the only arccosh value test uses inputs ≤ 1, where just x = 1 is in the domain. Our
   verifier, which never sees Keras's tests, rejected it. We withdrew its patch.
 - **An open Keras bug, reproduced independently.** With the agnostic path on, `keras.ops.squareplus` returns
   integer inputs as truncated integers, while the native path returns floats. This is tracked upstream in
@@ -194,14 +195,14 @@ its error report goes back to the model, for up to 3 rounds.
     on each backend. It passes 24/24 once the tests are parameterized over both paths
     (`patches/squareplus.patch`, `scripts/repro_squareplus.py`).
   - **Who wrote it:** Claude; it is not model output.
-  - **A caveat:** the buggy merged helper is also one of our 36 gold training rows.
+  - **A caveat:** the buggy merged helper is also one of our 36 gold training helpers (2 of the 72 gold rows).
 - **OpenVINO differs from the other backends.** On keras-openvino@89acd6a, `keras.ops.max` and `keras.ops.min`
   ignore NaN: `max([1, nan, 3])` is 3.0, while numpy, jax and mlx give NaN.
 - **A CI gap.** TensorFlow-free CI skips 3 image-op correctness tests that use `tf.image` as the reference. We
   re-run them with TensorFlow, which is why our Keras-op counts are called strict.
 
 ## Verified Keras patches (`patches/INDEX.md`)
-A model-written patch is released only if it passes Keras's tests **and** our independent verifier.
+A model-written patch is released only if it passes Keras's tests **and** our test-blind verifier. We added this rule on Dec 10, after an audit found the two cases below.
 `scripts/make_patches.py` inserted run 3's greedy answers with the code unedited apart from ruff formatting, and
 parameterized the ops' tests over both paths. Each released patch is ruff-clean and passes every test for its
 op on all 4 backends, with the agnostic flag at its default and forced on, with TensorFlow installed:
@@ -226,6 +227,8 @@ op on all 4 backends, with the agnostic flag at its default and forced on, with 
   AutoScientist before any run was created. Qwen3.6-27B, Qwen3.6-35B-A3B, Gemma-4-31B and Nemotron-30B all need
   at least 10,000 training rows; our dataset has 2,298 (`PHASE2_LOG.md`).
   - The only larger model accepted, gpt-oss-20b, is a different family, so we did not run it.
+  - Addendum 2 had said there would be no further training run after run 3. Phase 2 had its own protocol and
+    would not have changed the selection, but it departed from that line; this is disclosed in `PHASE2_LOG.md`.
   - Growing the verified data, especially tasks built on real library functions, is the next step.
 
 ## Limitations
@@ -281,7 +284,7 @@ python scripts/op_verifier.py verify --tasks data/tasks_eval_v2.jsonl --completi
 python scripts/repair_loop.py report --selected runs/completions_repair_r3_selected.jsonl \
   --results runs/results_repair_r3_ops_strict.jsonl --passthrough --out runs/repair_report_r3.json
 
-# 5. Every number on this card
+# 5. Every results-table number on this card
 python scripts/final_numbers.py
 ```
 `kaggle_reproduce.ipynb` is the one-click version, about 25 minutes on a free Kaggle T4. It downloads the
