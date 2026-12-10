@@ -79,3 +79,16 @@ Run 2b is named once, in the rule-4 bullet under each results table:
    Grading runs on CPU. So every number can be reproduced at zero cost by anyone with a Kaggle account. Do not
    move repair rounds to other GPUs: attempt 0 (verified@8) was generated on T4, and changing hardware mid-protocol
    changes numerics.
+7. **repair@4 disclosures (for the repair@4 report and VERIFIER_KNOWN_LIMITATIONS).**
+   - Code shown in a repair prompt is capped at 6,000 characters (`MAX_CODE_CHARS` in `scripts/repair_loop.py`,
+     commit 63730f7 at 03:13 Dec 10: one minute after Addendum 4 and before any verified@8 result). The addendum
+     text does not mention the cap. Round 1 hit it twice: run 3 `gold:i0` (a runaway 30,279-character answer) and
+     base 4B `queue:ptp` (6,467).
+   - Report wording: the categories use the training names, but the frozen op verifier words its details
+     differently from the synthetic-row verifier ("values differ at 12 positions (max abs diff ...)" against
+     "Value mismatch (random, (4, 3)): max_diff=..."). Three categories never appeared in training reports:
+     native_passthrough, symbolic_or_jit_violation, syntax_error.
+   - Round 1: run 3 repeated its code unchanged in 30/43 answers (whitespace-normalized): forward_mismatch 23/31,
+     dtype 3/3, passthrough 4/5, but 0/3 for symbolic/JIT reports and 0/1 for syntax. Base 4B: 1/52 repeated;
+     11/52 base answers hit the 1,536-token limit.
+   - The verifier rerun on run 3's round 1 gave identical (verified, category) results for all 43.
