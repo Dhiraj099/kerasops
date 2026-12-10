@@ -15,6 +15,11 @@ A 9B run on the same dataset (separate state file):
   python adaption_run.py prepare --csv data/adaption_sft_v3.csv --state state_9b.json --model Qwen/Qwen3.5-9B
   python adaption_run.py launch --state state_9b.json --model Qwen/Qwen3.5-9B --voucher <YOUR_VOUCHER_CODE>
 
+Run 4 (Phase 2, PHASE2_SCALING_PROTOCOL.md): Qwen/Qwen3.6-27B on run 3's frozen dataset, run 3's settings:
+  python adaption_run.py launch --state state_r4.json --dataset-id 317c408e-efeb-47d2-aabd-4a69dadcbf59 \
+      --model Qwen/Qwen3.6-27B --max-iterations 3 --target-win-rate 0.7 --voucher <YOUR_VOUCHER_CODE>
+  python adaption_run.py wait --state state_r4.json --out adapter_r4.tar
+
 Run 2 (warm start from run 1's adapter, pushed UNMODIFIED to a Hugging Face repo):
   python adaption_run.py prepare --csv data/adaption_sft_v2.csv --state state_run2.json
   python adaption_run.py launch --state state_run2.json --warm-start-repo you/kerasops-r1-raw
@@ -76,8 +81,12 @@ def launch(client, a):
     global MODEL
     MODEL = a.model or MODEL
     state = load(a.state)
+    if a.dataset_id:                    # reuse a dataset that is already on Adaption (no upload)
+        if state.get("dataset_id", a.dataset_id) != a.dataset_id:
+            sys.exit(f"{a.state} holds dataset {state['dataset_id']}, not {a.dataset_id}")
+        state["dataset_id"] = a.dataset_id
     if "dataset_id" not in state:
-        sys.exit("run `prepare` first")
+        sys.exit("run `prepare` first (or pass --dataset-id)")
     if "run_id" in state:
         sys.exit(f"a run was already launched from {a.state}: {state['run_id']} (delete it from the file to relaunch)")
     info = client.datasets.get(state["dataset_id"])
@@ -94,8 +103,12 @@ def launch(client, a):
         column_mapping={"prompt": a.prompt_col, "completion": a.completion_col},
         augmentation_domain_rows=0,     # augmentation off: no unverified rows added
         augmentation_general_rows=0,
-        idempotency_key=f"kerasops-{state['dataset_id']}",
+        idempotency_key=f"kerasops-{state['dataset_id']}-{MODEL.split('/')[-1]}",
     )
+    if a.max_iterations is not None:
+        kw["max_iterations"] = a.max_iterations
+    if a.target_win_rate is not None:
+        kw["target_win_rate"] = a.target_win_rate
     if a.warm_start_repo:
         # LoRA shape is inherited from the checkpoint; do not pass lora_* or training_type
         kw["warm_start"] = {"hf_repo": a.warm_start_repo, "revision": a.revision}
@@ -104,7 +117,7 @@ def launch(client, a):
     kw["hyperparams"] = hyper
     if a.voucher:
         kw["voucher"] = a.voucher
-    print("launching with:", json.dumps({k: v for k, v in kw.items()}, indent=1))
+    print("launching with:", json.dumps({k: ("<set>" if k == "voucher" else v) for k, v in kw.items()}, indent=1))
     run = client.autoscientist.create(**kw)
     state.update(run_id=run.id, model=run.model, max_iterations=run.max_iterations,
                  target_win_rate=run.target_win_rate)
@@ -158,6 +171,10 @@ def main():
     p.add_argument("--state", default="adaption_state.json")
     p.add_argument("--voucher", default=None)
     p.add_argument("--warm-start-repo", default=None)
+    p.add_argument("--dataset-id", default=None, help="launch on this existing dataset instead of a prepared one")
+    p.add_argument("--max-iterations", type=int, default=None, help="default: platform default (3 for runs 1-3)")
+    p.add_argument("--target-win-rate", type=float, default=None,
+                   help="default: platform default (0.7 for small models, 0.9 for most larger ones)")
     p.add_argument("--revision", default="main")
     p.add_argument("--out", default=None)
     p.add_argument("--timeout", type=float, default=12 * 3600, help="seconds `wait` keeps polling (default 12 h)")
