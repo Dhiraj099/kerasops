@@ -92,3 +92,13 @@ Run 2b is named once, in the rule-4 bullet under each results table:
      dtype 3/3, passthrough 4/5, but 0/3 for symbolic/JIT reports and 0/1 for syntax. Base 4B: 1/52 repeated;
      11/52 base answers hit the 1,536-token limit.
    - The verifier rerun on run 3's round 1 gave identical (verified, category) results for all 43.
+8. **Data: known limitations and the next version (DATASET_CARD).** Measured on `data/sft_full_v4.jsonl`, Dec 10:
+   - **Integrity:** 2,298 rows; 0 duplicate prompts; 0 training ops among the 53 Keras eval ops or held-out v1/v2.
+   - **Mostly invented ops:** 679 distinct ops. A quick name check finds only about 40 real library-style names
+     (`nanmean`, `cov`, `fmod`, ...), plus 72 rows from 36 real Keras commits. Real-API semantics (axis, offsets,
+     indexing modes, tensordot axes), where run 3's real-op failures are, are under-represented. This fits
+     88% on held-out synthetic tasks against 19% on real ops.
+   - **Repair rows are single planted mutations:** 940 rows (41%). The broken code is 93% identical to the fix
+     (median difflib ratio; 10th percentile 0.61). This fits run 3 repeating its code under repair@4.
+   - **Next version:** a real-API task pool; repair rows from real model failures; fewer near-copy repairs;
+     verified self-samples. Not used for run 4, which keeps v4 by protocol.
