@@ -114,7 +114,7 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
   - an open upstream bug reproduced and patched (patch authored outside the model (with Claude, not model output));
   - two grading blind spots (native passthrough; Keras's arccosh test) and a CI gap documented;
   - an OpenVINO divergence found;
-  - a public Space anyone can paste a helper into (Keras's tests on numpy and jax, plus the passthrough check).
+  - a public Space anyone can paste a helper into (Keras's tests on numpy and jax, plus the passthrough check and our test-blind verifier).
 - **Technical use of Adaption:**
   - AutoScientist across 4 runs and 2 model sizes, with a pre-registered 27B attempt;
   - Visualize to inspect data growth;
@@ -145,7 +145,7 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
 ## Links
 - **Model (LoRA, open weights):** https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora · Kaggle: [KAGGLE_MODEL_URL]
 - **Dataset, code and every result:** https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops
-- **Verifier Space** (Keras's tests on numpy and jax, plus the passthrough check):
+- **Verifier Space** (Keras's tests on numpy and jax, plus the passthrough check and our test-blind verifier):
   https://huggingface.co/spaces/Bond789/kerasops-verifier
 - **One-click reproduction** (about 25 minutes on a free Kaggle T4; grades on numpy and jax, while the full
   4-backend grading runs on any CPU machine): https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb

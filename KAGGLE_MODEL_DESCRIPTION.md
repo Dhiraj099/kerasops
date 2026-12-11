@@ -106,7 +106,7 @@ model.eval()
 - **Dataset, code and every graded result:** https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops
 - **Every results-table number, recomputed from the raw files:**
   https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md
-- **Verifier Space** (Keras's tests on numpy and jax, plus the passthrough check):
+- **Verifier Space** (Keras's tests on numpy and jax, plus the passthrough check and our test-blind verifier):
   https://huggingface.co/spaces/Bond789/kerasops-verifier
 - **One-click reproduction** (about 25 minutes on a free Kaggle T4; grades with Keras's tests on numpy and jax,
   while the full 4-backend grading runs on any CPU machine):

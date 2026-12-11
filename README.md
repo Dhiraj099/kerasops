@@ -138,7 +138,7 @@ released completions, at no cost.
 ## Links
 - **Model (LoRA adapter):** https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora · Kaggle: [KAGGLE_MODEL_URL]
 - **Dataset, code and all results:** https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops
-- **Verifier Space** (paste a helper; it runs Keras's tests on numpy and jax on CPU, plus the passthrough check):
+- **Verifier Space** (paste a helper; it runs Keras's tests on numpy and jax on CPU, plus the passthrough check and our test-blind verifier):
   https://huggingface.co/spaces/Bond789/kerasops-verifier
 - **One-click reproduction on Kaggle:** `kaggle_reproduce.ipynb` (about 25 minutes on a free T4: regenerates run 3's
   answers and grades them with Keras's tests on numpy and jax). **Results explorer:** `explorer/index.html`.
