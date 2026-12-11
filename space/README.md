@@ -7,7 +7,7 @@ sdk: gradio
 app_file: app.py
 pinned: false
 license: apache-2.0
-short_description: Check a Keras backend-agnostic op helper with Keras's tests
+short_description: Check a Keras op fallback with Keras's tests and a verifier
 ---
 
 # KerasOps Verifier
@@ -25,16 +25,31 @@ and the Space checks it the way the KerasOps evaluation does:
 2. **Keras's own tests** for that op, on the numpy and jax backends (CPU), with the backend-agnostic path
    forced on, after splicing the helper into a checkout of Keras pinned at
    `5c5480d819bbc0d9c300b1593c6e22b9f9b3337e`.
+3. **Check 3, the test-blind verifier** (`op_verifier.py` + `verifier_specs.py`, the project's frozen verifier,
+   synced unchanged): for the 53 eval ops, it compares the helper with each backend's native op on its own
+   inputs. It checks values and dtypes, plus gradients and JIT on jax. It never reads Keras's tests, so it
+   catches mistakes they miss.
+   - **Example:** run 3's `arccosh` uses log2 instead of the natural log, and still passes every Keras test,
+     because Keras's only arccosh value test uses inputs ≤ 1.
 
-**PASS** = Gate 1 + all selected tests on every backend + check 1b (genuine). Gate 1 + tests alone is the
-*strict* count used in the project's tables.
+**PASS** = Gate 1 + all selected tests on every backend + check 1b (genuine) + check 3 accepts (for ops it has
+a spec for). Gate 1 + tests alone is the *strict* count used in the project's tables.
+
+**Presets** (Verify tab) show one case for each check:
+- run 3's `sinc` passes everything;
+- run 3's `arccosh` is caught only by the verifier;
+- run 2a's `cross` calls the native op (check 1b);
+- a broken `hypot` (it forgets to square x2) fails both Keras's tests and the verifier.
+
+The `squareplus` bug (keras-team/keras#23702) is reproduced by `scripts/repro_squareplus.py` in the dataset
+repo. This Space can't run `nn_test.py`, which needs torch to collect.
 
 The full evaluation also runs mlx and openvino; this Space uses numpy and jax to stay fast on CPU
-(about 10-20 s per check). Pasted code that tries to import modules or reach the system is blocked before it runs.
+(about 30-90 s per check, Keras's tests and the verifier). Pasted code that tries to import modules or reach the system is blocked before it runs.
 
 **Examples tab:** greedy answers for the 53 eval Keras ops from two sources, **Base Qwen3.5-4B** (untrained) and
-**Run 3 (selected adapter)**, each with its recorded grade (strict for run 3) and a *genuine* flag from the
-project's passthrough audit.
+**Run 3 (selected adapter)**, each with its recorded grade (strict for run 3), a *genuine* flag from the
+project's passthrough audit, and the verifier's recorded verdict (4 backends).
 
 ## Results (selected model: run 3)
 

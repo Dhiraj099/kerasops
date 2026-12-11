@@ -8,6 +8,7 @@ import traceback
 
 import gradio as gr
 
+import presets
 import verify_core as vc
 
 vc.ensure_keras_background()  # clone Keras @ pinned commit while the UI starts
@@ -107,13 +108,36 @@ def show_example(op, src, idx):
         return "", "_No example for this op._"
     e = exs[int(idx or 0) if int(idx or 0) < len(exs) else 0]
     head = f"**{e['source']}** · task `{e['task_id']}` · sample {e['sample_id']}\n\n"
-    return e["raw_output"], head + vc.render_recorded_grade(e.get("grade"), e.get("passthrough"))
+    return e["raw_output"], (head + vc.render_recorded_grade(e.get("grade"), e.get("passthrough"))
+                             + vc.render_recorded_verifier(e.get("verifier")))
 
 
 def on_example_select(op, src):
     ch = _sample_choices(op, src)
     raw, grade = show_example(op, src, 0)
     return gr.Dropdown(choices=ch, value=0 if ch else None, visible=len(ch) > 1), raw, grade
+
+
+# ------------------------------------------------------------------ presets
+def _r3_raw(op):
+    exs = EXAMPLES.get("r3", {}).get(op) or []
+    return exs[0]["raw_output"] if exs else ""
+
+
+PRESETS = {
+    "sinc · run 3's answer → PASS (every check)": ("sinc", lambda: _r3_raw("sinc")),
+    "arccosh · run 3's answer → passes Keras's tests, the verifier catches log2": ("arccosh", lambda: _r3_raw("arccosh")),
+    "cross · run 2a's answer → passes Keras's tests, not genuine (calls the native op)": ("cross", lambda: presets.R2A_CROSS),
+    "hypot · a broken fallback (forgets to square x2) → Keras's tests and the verifier both fail it": ("hypot", lambda: presets.HYPOT_BROKEN),
+}
+
+
+def load_preset(name):
+    if name not in PRESETS:
+        gr.Warning("Pick a preset first.")
+        return gr.update(), gr.update(), gr.update(), gr.update()
+    op, src = PRESETS[name]
+    return op, src(), "", "auto"
 
 
 def load_into_verifier(op, raw):
@@ -182,9 +206,16 @@ offline evaluation:
    module's test file (correctness, dtype, symbolic shape, gradient tests), run with
    `force_agnostic_plugin`, which pins the agnostic flag on, so even tests that reset it
    exercise the fallback. Each backend run is limited to {vc.TEST_TIMEOUT} s.
+4. **Check 3, the test-blind verifier** (`op_verifier.py` + `verifier_specs.py`, frozen before any
+   verified@8 sample): for the 53 eval ops, it compares the helper with each backend's native op on
+   its own inputs: values (Gate 2) and dtypes (Gate 4), plus gradients (Gate 3) and JIT (Gate 5) on
+   jax. It never reads Keras's tests, so it catches mistakes they miss: run 3's `arccosh` uses
+   log2 instead of the natural log and still passes every Keras test, because Keras's only arccosh
+   value test uses inputs ≤ 1. The project runs it on 4 backends; this Space runs numpy + jax.
 
-**PASS** = Gate 1 passes, every selected test passes on every backend, **and** check 1b
-finds no native passthrough (*genuine*). Gate 1 + tests alone is the *strict* count. The
+**PASS** = Gate 1 passes, every selected test passes on every backend, check 1b finds no native
+passthrough (*genuine*), **and** check 3 accepts (for ops it has a spec for). Gate 1 + tests
+alone is the *strict* count used in the project's tables. The
 Space runs **numpy** and **jax** on CPU; the recorded grades in *Examples* also used MLX
 and OpenVINO, plus (strict, run 3) the 3 image tests that use `tf.image` as reference.
 
@@ -205,8 +236,16 @@ strict / genuine.
 Queue = Keras ops not merged at the pinned commit; the clean queue leaves out 4 ops whose
 core formula appears in the training data. Recent gold = ops merged upstream recently.
 
-Run 3's two non-genuine passes are `gcd` and `arctanh` (both call the native op). On the
-Keras ops, run 3 scores below two other trained runs (runs 2a and 2b: 12 strict); this is
+Run 3's two non-genuine passes are `gcd` and `arctanh` (both call the native op). Two more of
+its passes are not right even though Keras's tests accept them: `arccosh` (log2 instead of the
+natural log) and `rgb_to_grayscale` (float32 for integer images); check 3 rejects both. So 6 of
+run 3's 10 strict passes pass every check here.
+
+**System result (verified@8):** drawing 8 answers and keeping the first one check 3 accepts gives
+13/53, all genuine (clean queue 8/32). The system offers an answer for 18 ops, and 13 of those pass
+Keras's tests. It is never used to choose the model.
+
+On the Keras ops, run 3 scores below two other trained runs (runs 2a and 2b: 12 strict); this is
 reported, not acted on, because the selection rule uses held-out v2 only.
 
 Recorded in the *Examples* tab (greedy, 53 ops): Base Qwen3.5-4B **{_C_BASE}**;
@@ -226,9 +265,11 @@ Keras is Apache-2.0 (c) the Keras team; its source is cloned at runtime from
 # ------------------------------------------------------------------ UI
 with gr.Blocks(title="KerasOps Verifier") as demo:
     gr.Markdown("# KerasOps Verifier\nCheck a Keras 3 **backend-agnostic op fallback** "
-                "(`_<op>()` helper) against the contract lint, the native-passthrough check "
-                "(the fallback must not just call the op it replaces) and Keras's own test "
-                "suite, with the agnostic path forced on.")
+                "(`_<op>()` helper) four ways: the contract lint, the native-passthrough check "
+                "(the fallback must not just call the op it replaces), Keras's own test suite with "
+                "the agnostic path forced on, and a **test-blind verifier** that compares values and "
+                "dtypes with the native op. Keras's tests can miss a wrong formula; try the "
+                "`arccosh` preset.")
     status = gr.Markdown(status_md())
     timer = gr.Timer(3)
 
@@ -246,6 +287,10 @@ with gr.Blocks(title="KerasOps Verifier") as demo:
                                                placeholder="blank = infer from code")
                         custom_module = gr.Dropdown(choices=["auto", *vc.MODULES], value="auto",
                                                     label="Module (keras/src/ops/<module>.py)")
+                    with gr.Row():
+                        preset_dd = gr.Dropdown(choices=list(PRESETS), value=None, label="Try a preset",
+                                                scale=4)
+                        preset_btn = gr.Button("Load preset", scale=1)
                     answer = gr.Code(value=PLACEHOLDER, language="python", lines=22,
                                      interactive=True,
                                      label="Helper code or full model answer (<spec> + ```python block)")
@@ -265,8 +310,8 @@ with gr.Blocks(title="KerasOps Verifier") as demo:
                     with gr.Accordion("Task prompt given to the model", open=False):
                         prompt_box = gr.Markdown(vc.TASKS_BY_OP[DEFAULT_OP]["prompt"])
                 with gr.Column(scale=4):
-                    report = gr.Markdown("Results appear here. A run takes ~10-40 s per op "
-                                         "(numpy + jax).")
+                    report = gr.Markdown("Results appear here. A run takes ~30-90 s per op "
+                                         "(Keras's tests and the verifier, on numpy + jax).")
                     with gr.Accordion("Raw result (JSON)", open=False):
                         raw_json = gr.JSON()
 
@@ -297,7 +342,7 @@ with gr.Blocks(title="KerasOps Verifier") as demo:
             with gr.Accordion(f"All ops: recorded grades ({SRC_BASE}: {_C_BASE}; "
                               f"{SRC_R3}: {_C_R3})", open=False):
                 gr.Dataframe(value=vc.examples_table(EXAMPLES),
-                             headers=["op", "module", "split", SRC_BASE, SRC_R3],
+                             headers=["op", "module", "split", SRC_BASE, SRC_R3, f"{SRC_R3}: verifier"],
                              interactive=False, wrap=True)
 
         # ---------------- Tab 3
@@ -309,6 +354,7 @@ with gr.Blocks(title="KerasOps Verifier") as demo:
     timer.tick(status_tick, outputs=[status, timer])
     op_dd.change(on_op_change, inputs=op_dd, outputs=[custom_row, info, prompt_box])
     ref_btn.click(load_reference, inputs=op_dd, outputs=answer)
+    preset_btn.click(load_preset, inputs=preset_dd, outputs=[op_dd, answer, custom_op, custom_module])
     clear_btn.click(lambda: ("", "", None), outputs=[answer, report, raw_json])
     verify_btn.click(run_verify,
                      inputs=[op_dd, custom_op, custom_module, answer, backends, run_if_lint_fails,

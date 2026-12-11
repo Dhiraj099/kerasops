@@ -12,7 +12,9 @@ Cases:
   (f) run 2a's `cross` answer (fallback calls backend.ops.numpy.cross)
                                                          -> passes tests, NOT genuine (native_passthrough)
   (g) same, with "run tests if passthrough" off          -> flagged, tests skipped
-  (h) run 3's `sinc` answer (data/completions_r3.jsonl)   -> PASS, genuine
+  (h) run 3's `sinc` answer (data/completions_r3.jsonl)   -> PASS, genuine, verifier accepts
+  (i) run 3's `arccosh` answer (log2 instead of ln)       -> passes Keras's tests, genuine, but check 3
+                                                             (the test-blind verifier) rejects it
 """
 import json
 import sys
@@ -144,6 +146,9 @@ def _r3_answer(task_id):
 
 
 R3_SINC = _r3_answer("queue:sinc")
+R3_ARCCOSH = _r3_answer("queue:arccosh")
+
+import presets  # noqa: E402
 
 CASES = [
     # name, answer, op, expect_passed, expect_category, expect_gate1_passed,
@@ -158,7 +163,14 @@ CASES = [
     ("g run 2a _cross, no tests", R2A_CROSS, "cross", False, "native_passthrough", True, False,
      ["backend.ops.numpy.cross"], {"run_tests_if_passthrough": False}),
     ("h run 3 _sinc", R3_SINC, "sinc", True, "ok", True, True, [], {}),
+    ("i run 3 _arccosh", R3_ARCCOSH, "arccosh", False, "verifier_rejects", True, True, [], {}),
+    ("j preset broken _hypot", presets.HYPOT_BROKEN, "hypot", False, "test_failure", True, False, [], {}),
 ]
+# expected check-3 outcome: True accepted, False rejected, "n/a" not available (no spec / Gate 1 failed),
+# None = not reached (the run stopped earlier)
+EXPECT_VERIFIER = {"a": True, "b": False, "c": True, "d": "n/a", "e": None, "f": True, "g": None, "h": True,
+                   "i": False, "j": False}
+EXPECT_GENUINE = {"i": True}
 
 
 def main():
@@ -175,9 +187,12 @@ def main():
     for name, answer, op, exp_pass, exp_cat, exp_g1, exp_strict, exp_pt, kw in CASES:
         res = vc.verify(answer, op, **kw)
         g1 = res.get("gate1", {}).get("passed")
+        key = name.split()[0]
+        vr = res.get("verifier")
+        got_v = None if vr is None else ("n/a" if not vr.get("available") else vr.get("accepted"))
         ok = (res["passed"] == exp_pass and res["category"] == exp_cat and g1 == exp_g1
-              and res["passed_strict"] == exp_strict and res["genuine"] == exp_pass
-              and res.get("native_passthrough", []) == exp_pt)
+              and res["passed_strict"] == exp_strict and res["genuine"] == EXPECT_GENUINE.get(key, exp_pass)
+              and res.get("native_passthrough", []) == exp_pt and got_v == EXPECT_VERIFIER[key])
         if exp_strict:  # must have actually run tests on both backends
             ok = ok and all(res["backends"].get(b, {}).get("passed", 0) > 0 for b in vc.BACKENDS)
         if exp_pt:  # the report must say clearly why it is not a genuine fallback
@@ -190,7 +205,7 @@ def main():
         ok_all &= ok
         bk = " ".join(f"{b}={s['passed']}/{s['passed'] + s['failed']}({s['seconds']}s)"
                       for b, s in res["backends"].items())
-        rows.append(f"[{'OK ' if ok else 'BAD'}] {name:26s} -> {vc.verdict_label(res):26s} "
+        rows.append(f"[{'OK ' if ok else 'BAD'}] {name:26s} -> {vc.verdict_label(res):26s} verifier={got_v!s:5s} "
                     f"passed={res['passed']!s:5s} strict={res['passed_strict']!s:5s} "
                     f"cat={res['category']:20s} gate1={g1} {bk} total={res['timing']['total_s']}s")
         print(rows[-1])

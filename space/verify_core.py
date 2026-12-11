@@ -68,6 +68,13 @@ BASE_RESULTS = [DATA_DIR / "results_base_v2.jsonl", DATA_DIR / "results_base_new
 R3_COMPLETIONS = [DATA_DIR / "completions_r3.jsonl"]  # the 53 Keras-op rows of runs/completions_r3.jsonl
 R3_RESULTS = [DATA_DIR / "results_r3_ops_strict.jsonl"]
 PASSTHROUGH_AUDIT = DATA_DIR / "passthrough_audit.json"
+# Check 3: the project's test-blind verifier (op_verifier.py + verifier_specs.py, synced unchanged from the
+# dataset repo's scripts/, frozen at commit f58fd00). It never reads Keras's tests; it compares the helper's
+# values (Gate 2) and dtypes (Gate 4) with each backend's native op, plus gradients (Gate 3) and JIT (Gate 5)
+# on jax. The project runs it on 4 backends; this Space runs it on numpy and jax (CPU).
+VERIFIER_BACKENDS = ("numpy", "jax")
+VERIFIER_TIMEOUT = int(os.environ.get("KOPS_VERIFIER_TIMEOUT", "240"))
+VERIFIER_RETRO = {"base": DATA_DIR / "verifier_retro_base4b.jsonl", "r3": DATA_DIR / "verifier_retro_r3.jsonl"}
 # Examples-tab sources: key -> (label, model name in passthrough_audit.json, completions, results)
 SOURCES = {
     "base": ("Base Qwen3.5-4B", "Base 4B", BASE_COMPLETIONS, BASE_RESULTS),
@@ -363,6 +370,30 @@ def resolve_op(op, module, code):
     return op, module, TASKS_BY_OP.get(op), note
 
 
+def has_verifier_spec(op):
+    """True if the frozen verifier has a spec for this op (the 53 eval Keras ops)."""
+    try:
+        import verifier_specs
+        return op in verifier_specs.SPECS
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def run_verifier(op, module, code, remove_names=()):
+    """Run the frozen verifier's Gates 2-5 on VERIFIER_BACKENDS against the pristine pinned checkout.
+
+    Returns {"accepted": bool|None, "backends": {b: {...}}, "error": str|None}. Caller holds the run locks,
+    so no spliced module is on disk while it runs (op_verifier.assert_clean checks this)."""
+    import op_verifier as ov
+    job = {"attempt": "space", "op": op, "module": module, "code": code, "remove_names": list(remove_names or [])}
+    try:
+        per = ov.run_workers([job], KERAS_DIR, VERIFIER_BACKENDS, sys.executable, VERIFIER_TIMEOUT).get("space", {})
+    except (Exception, SystemExit) as e:  # noqa: BLE001  (assert_clean raises SystemExit)
+        return {"accepted": None, "backends": {}, "error": f"{type(e).__name__}: {str(e)[:400]}"}
+    ok = len(per) == len(VERIFIER_BACKENDS) and all(x["passed"] for x in per.values())
+    return {"accepted": ok, "backends": per, "error": None}
+
+
 def _finalize(res, t0):
     res["timing"]["total_s"] = round(time.time() - t0, 2)
     res["done"] = True
@@ -496,12 +527,31 @@ def verify_iter(answer, op=None, module=None, backends=BACKENDS, timeout=TEST_TI
 
     ok_tests = bool(res["backends"]) and all(
         not s["failed"] and not s["run_error"] and s["passed"] > 0 for s in res["backends"].values())
+
+    # Check 3: the test-blind verifier (only for ops it has a spec for, and only if Gate 1 passed)
+    if not has_verifier_spec(op):
+        res["verifier"] = {"available": False, "reason": "no verifier spec for this op (specs cover the 53 eval ops)"}
+    elif not g1.passed:
+        res["verifier"] = {"available": False, "reason": "skipped: Gate 1 failed"}
+    else:
+        res["stage"] = "verifier"
+        yield res
+        t = time.time()
+        with _RUN_LOCK, _file_lock():  # nothing spliced on disk while the verifier imports Keras
+            v = run_verifier(op, module, code, (task or {}).get("remove_names", []))
+        res["verifier"] = dict(v, available=True)
+        res["timing"]["verifier_s"] = round(time.time() - t, 1)
+
     res["passed_tests"] = ok_tests
     res["passed_strict"] = ok_tests and g1.passed
     res["genuine"] = res["passed_strict"] and not passthrough
-    res["passed"] = res["genuine"]
+    vr = res["verifier"]
+    res["verifier_ok"] = (not vr["available"]) or vr.get("accepted") is True
+    res["passed"] = res["genuine"] and res["verifier_ok"]
     if res["passed"]:
         res["category"] = "ok"
+    elif res["genuine"]:
+        res["category"] = "verifier_rejects" if vr.get("accepted") is False else "verifier_error"
     elif not ok_tests:
         res["category"] = ("import_error" if any(s["run_error"] for s in res["backends"].values())
                            else "test_failure")
@@ -529,6 +579,8 @@ def verdict_label(res):
         return "PASS"
     if res.get("passed_strict") and res.get("native_passthrough"):
         return "Passes tests, not genuine"
+    if res.get("category") == "verifier_rejects":
+        return "Passes Keras's tests, but the verifier rejects it"
     return f"FAIL ({res.get('category')})"
 
 
@@ -554,6 +606,9 @@ def render_report(res, max_failures=4):
         if res.get("passed_strict") and res.get("native_passthrough"):
             lines.append("Gate 1 and every selected Keras test pass, but check 1b flags the fallback: "
                          "**not a genuine fallback** (category `native_passthrough`).")
+        if res.get("category") == "verifier_rejects":
+            lines.append("Gate 1, check 1b and every selected Keras test pass, but the test-blind verifier finds "
+                         "values or dtypes that differ from the native op (check 3). **Keras's tests missed it.**")
     else:
         what = stage.split(":", 1)[1] + " tests" if stage.startswith("running:") else stage
         lines.append(f"## Running... ({what})")
@@ -602,9 +657,43 @@ def render_report(res, max_failures=4):
                 lines.append(f"\n**First failures on {b}:**")
                 for nid, msg in s["failures"][:max_failures]:
                     lines.append(f"- `{_short_id(nid)}`\n" + _fence(msg, 600))
+    vr = res.get("verifier")
+    if vr is not None or stage == "verifier":
+        head = "running..." if vr is None else (
+            "not run" if not vr.get("available") else
+            {True: "accepted", False: "REJECTED", None: "error"}[vr.get("accepted")])
+        lines.append(f"\n### Check 3 (test-blind verifier, {' + '.join(VERIFIER_BACKENDS)}): {head}")
+        lines.append("- Compares the helper with each backend's native op on its own inputs (values, dtypes; "
+                     "gradients and JIT on jax). It never reads Keras's tests.")
+        if vr is not None and not vr.get("available"):
+            lines.append(f"- {vr.get('reason')}")
+        if vr is not None and vr.get("error"):
+            lines.append("- error:\n" + _fence(vr["error"], 500))
+        for b, x in (vr or {}).get("backends", {}).items():
+            if not x["passed"]:
+                lines.append(f"- **{b}:** " + ", ".join(f"`{g}`" for g in x["failed_gates"]))
+                lines += ["  - " + d.replace("`", "'")[:220] for d in x["details"][:3]]
     if res.get("done") and res.get("timing"):
         lines.append("\n<sub>timing: " + ", ".join(f"{k}={v}" for k, v in res["timing"].items()) + "</sub>")
     return "\n".join(lines)
+
+
+def render_recorded_verifier(v):
+    """One Markdown line for a recorded verifier verdict (data/verifier_retro_*.jsonl; 4 backends)."""
+    if not v:
+        return ""
+    if v.get("verified"):
+        return "\n- Test-blind verifier (recorded, 4 backends): **accepted**"
+    det = ""
+    for b, x in (v.get("backends") or {}).items():
+        if not x.get("passed"):
+            det = f" on {b}: " + ", ".join(f"`{g}`" for g in x.get("failed_gates", []))
+            if x.get("details"):
+                det += f" ({x['details'][0].replace('`', chr(39))[:160]})"
+            break
+    if not det and v.get("gate1") and not v["gate1"].get("passed"):
+        det = f": Gate 1 `{v['gate1'].get('category')}`"
+    return f"\n- Test-blind verifier (recorded, 4 backends): **rejected**{det}"
 
 
 def render_recorded_grade(rec, passthrough=None):
@@ -675,6 +764,8 @@ def load_examples():
         out[key] = {}
         grades = {(r["task_id"], str(r.get("sample_id", 0))): r for p in res_files for r in _read_jsonl(p)}
         flagged_pass, calls = audit.get(audit_name, (None, None))
+        vrec = {(r["task_id"], str(r.get("sample_id", 0))): r for r in _read_jsonl(VERIFIER_RETRO[key])} \
+            if VERIFIER_RETRO.get(key) and VERIFIER_RETRO[key].exists() else {}
         for p in comp_files:
             for c in _read_jsonl(p):
                 t = TASKS_BY_ID.get(c["task_id"])
@@ -687,7 +778,8 @@ def load_examples():
                     "raw_output": c["raw_output"], "model": c.get("model", "?"), "source": label,
                     "grade": g,
                     "passthrough": None if calls is None else calls.get(c["task_id"], []),
-                    "genuine": None if flagged_pass is None else passed and c["task_id"] not in flagged_pass})
+                    "genuine": None if flagged_pass is None else passed and c["task_id"] not in flagged_pass,
+                    "verifier": vrec.get((c["task_id"], str(c.get("sample_id", 0))))})
     return out
 
 
@@ -716,8 +808,14 @@ def examples_table(examples):
                 return "pass tests · NOT genuine (calls native op)"
             return "PASS" + (" · genuine" if e.get("genuine") else "")
         return f"fail · {g.get('category')}" + (f" · {tests}" if tests else "")
+    def vcell(ex_list):
+        v = (ex_list or [{}])[0].get("verifier")
+        if not v:
+            return "—"
+        return "accepted" if v.get("verified") else f"rejected · {v.get('category')}"
     return [[t["op"], t["module"], t.get("split", "")]
-            + [cell(examples.get(k, {}).get(t["op"])) for k in SOURCES] for t in TASKS]
+            + [cell(examples.get(k, {}).get(t["op"])) for k in SOURCES]
+            + [vcell(examples.get("r3", {}).get(t["op"]))] for t in TASKS]
 
 
 # ----------------------------------------------------------------- CLI

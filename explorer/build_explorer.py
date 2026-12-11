@@ -32,6 +32,9 @@ The published page (explorer/index.html), six models, Keras-op counts strict:
       --model "run 2a:runs/results_r2a_ops_strict.jsonl,runs/results_r2a_heldout.jsonl,runs/results_r2a_hv2.jsonl:runs/completions_r2a.jsonl,runs/completions_r2a_hv2.jsonl" \
       --model "run 3 (selected):runs/results_r3_ops_strict.jsonl,runs/results_r3_heldout.jsonl,runs/results_r3_hv2.jsonl:runs/completions_r3.jsonl" \
       --passthrough runs/passthrough_audit.json \
+      --verifier "base 4B:runs/verifier_retro_base4b.jsonl" --verifier "base 9B:runs/verifier_retro_base9b.jsonl" \
+      --verifier "run 1:runs/verifier_retro_r1.jsonl" --verifier "run 2b (9B):runs/verifier_retro_r2b.jsonl" \
+      --verifier "run 2a:runs/verifier_retro_r2a.jsonl" --verifier "run 3 (selected):runs/verifier_retro_r3.jsonl" \
       --selected "run 3 (selected)" --versus "run 2a" \
       --banner "Keras-op counts are strict: the TF-free Keras test selection plus the 3 tf.image-referenced correctness tests, re-run with TensorFlow." \
       --out explorer/index.html
@@ -282,6 +285,36 @@ def native_calls(code, op):
 def audit_key(name):
     """'run 3 (selected)' -> 'run 3', 'Run 2b' -> 'run 2b': how --model names meet the audit's names."""
     return re.sub(r"\s*\([^()]*\)\s*$", "", name).strip().lower()
+
+
+def apply_verifier(models, specs):
+    """Mark Keras-op answers that pass Keras's tests but that the test-blind verifier rejects.
+
+    specs: ["MODEL NAME:runs/verifier_retro_<tag>.jsonl", ...] (scripts/op_verifier.py records of the greedy
+    answers). Sets rec["vrej"] = "<gate>: <first detail>" on sample-0 records that pass Keras's tests, are not
+    native passthroughs (those already carry their own badge) and are rejected by the verifier. Counts are not
+    changed: strict and genuine stay test-based, as pre-registered. Returns the number of records marked."""
+    by_name = {m["name"].lower(): m for m in models}
+    n = 0
+    for spec in specs:
+        name, _, path = spec.rpartition(":")
+        m = by_name.get(name.lower())
+        if m is None:
+            sys.exit(f"build_explorer: --verifier names unknown model {name!r}")
+        vr = {json.loads(l)["task_id"]: json.loads(l) for l in open(resolve(path)) if l.strip()}
+        for tid, recs in m["results"].items():
+            v = vr.get(tid)
+            for r in recs:
+                if str(r.get("s", "0")) != "0" or not r.get("passed") or r.get("pt") or not v or v.get("verified"):
+                    continue
+                det = ""
+                for b, x in (v.get("backends") or {}).items():
+                    if not x.get("passed"):
+                        det = f"[{b}] {x['failed_gates'][0]}: {(x.get('details') or [''])[0][:180]}"
+                        break
+                r["vrej"] = det or f"gate 1: {(v.get('gate1') or {}).get('category')}"
+                n += 1
+    return n
 
 
 def apply_audit(models, tasks, path, exposed):
@@ -551,6 +584,8 @@ def main():
     ap.add_argument("--exposed", default=",".join(sorted(EXPOSED)),
                     help="queue ops excluded from the headline (default: summarize_results.EXPOSED)")
     ap.add_argument("--passthrough", default="", help="runs/passthrough_audit.json: flag native-op passthroughs")
+    ap.add_argument("--verifier", action="append", default=[],
+                    help="MODEL NAME:runs/verifier_retro_<tag>.jsonl: note passes the test-blind verifier rejects")
     ap.add_argument("--selected", default="", help="--model name of the selected model (banner)")
     ap.add_argument("--versus", default="", help="--model name it was selected over")
     ap.add_argument("--selection-split", default="eval_heldout_v2")
@@ -579,6 +614,8 @@ def main():
             print(f"  AUDIT MISMATCH: {msg}")
         print(f"passthrough: {rel(audit_path)}; strict/genuine counts vs the audit: "
               + ("all agree" if not problems else f"{len(problems)} problem(s), see above"))
+    if a.verifier:
+        print(f"verifier: {apply_verifier(models, a.verifier)} passing answers rejected by the test-blind verifier")
     selection = None
     if a.selected or a.versus:
         if not (a.selected and a.versus):
@@ -1408,11 +1445,15 @@ function renderAnswer(mi, t) {
   const r = rs[si];
   head.append(verdict(r));
   if (r.graded && r.passed && r.pt) head.append(h("span", {class: "ptbadge pt", role: "note"}, "\u26a0 " + PT_LABEL));
+  if (r.graded && r.passed && r.vrej) head.append(h("span", {class: "ptbadge pt", role: "note"}, "\u26a0 passes Keras\u2019s tests, but the test-blind verifier rejects it"));
   if (rs.length > 1) col.append(h("div", {class: "samples", role: "group", "aria-label": "Samples"}, rs.map((x, i) =>
     h("button", {type: "button", "aria-pressed": i === si ? "true" : "false", onclick: () => { state.sample[key] = i; renderDetail(); }},
       `sample ${x.s} ${x.graded ? (x.passed ? "\u2713" : "\u2717") : "\u2013"}`))));
   if (r.graded) {
     if (r.cause && !r.passed && HELP[r.cause]) col.append(h("p", {class: "sub", style: "margin:-4px 0 8px"}, HELP[r.cause]));
+    if (r.passed && r.vrej) col.append(h("p", {class: "note warn"}, [h("strong", null, "Keras\u2019s tests accept this, but it is not right. "),
+      "The test-blind verifier (scripts/op_verifier.py), which compares values and dtypes with each backend\u2019s native op on its own inputs, rejects it: ",
+      h("code", null, r.vrej), ". Counted in strict and genuine, as pre-registered; see patches/INDEX.md."]));
     if (r.native && r.native.length) col.append(h("p", {class: r.pt ? "note warn" : "note info"},
       r.pt ? [h("strong", null, "Not genuine. "), "The fallback calls the native op (", h("code", null, r.native.join(", ")),
         ") outside the dispatch guard, so it passes Keras\u2019s tests while implementing nothing; it would fail on a backend without the native op. Counted in strict, not in genuine."]
