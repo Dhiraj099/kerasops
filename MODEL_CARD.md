@@ -208,7 +208,7 @@ its error report goes back to the model, for up to 3 rounds.
   - **Our patch** passes all 13 existing tests with the agnostic path forced on, where the merged code passes 5
     on each backend. It passes 24/24 once the tests are parameterized over both paths
     (`patches/squareplus.patch`, `scripts/repro_squareplus.py`).
-  - **Who wrote it:** Claude; it is not model output.
+  - **Who wrote it:** authored outside the model (with Claude, not model output).
   - **A caveat:** the buggy merged helper is also one of our 36 gold training helpers (2 of the 72 gold rows).
 - **OpenVINO differs from the other backends.** On keras-openvino@89acd6a, `keras.ops.max` and `keras.ops.min`
   ignore NaN: `max([1, nan, 3])` is 3.0, while numpy, jax and mlx give NaN.
@@ -226,7 +226,7 @@ op on all 4 backends, with the agnostic flag at its default and forced on, with 
 | `cdist` | 80/80 |
 | `rsqrt` | 22/22 |
 | `sinc` | 26/26 |
-| `squareplus` fix (written by Claude) | 24/24 |
+| `squareplus` fix (authored outside the model) | 24/24 |
 
 - **Withdrawn** (`patches/not_released/`):
   - `arccosh` (wrong maths, though it passes 26/26);
@@ -312,6 +312,6 @@ Keras's tests on numpy and jax. The full 4-backend grading runs on any CPU machi
   case of GPU floating-point noise.
 
 ## Authorship and tools
-Individual entry by Dhiraj (Keras/KerasHub contributor): project conception, problem framing (`keras#24167`), experimental and verification design (grading against Keras's unit tests across 4 backends, synthetic verification gates, pre-registered selection protocols), all engineering and go/no-go decisions, Adaption and Kaggle execution, and final review of results and releases. Built with third-party AI tools under Rule 2: Claude (used to implement the scripts, grading/verifier harness, and analysis—hence intermediate git commits carry Claude's author tag) and Gemini (used to draft synthetic task catalogs, documentation, and red-team reviews).
+Individual entry by Dhiraj (Keras/KerasHub contributor), who conceived, designed, directed, executed, and verified the project (problem framing around `keras#24167`, 4-backend test-grading design, verification gates, pre-registered protocols, Adaption and Kaggle runs, and final release). AI tools were used under Dhiraj's direction under HackCulture Rule 2: Claude Code for implementing scripts, harness code, and analysis (so most git commits carry its author tag) and Gemini for drafting synthetic task batches and documentation reviews.
 
 Pinned: keras@5c5480d, keras-mlx@ccf75b0, keras-openvino@89acd6a. License: Apache-2.0.

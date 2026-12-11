@@ -22,7 +22,7 @@ From base to ours: held-out tasks rise from 8 to 91 of 103. All 53 Keras ops ris
 genuine; 6 also pass our verifier), or to 13/53, all genuine, when our test-blind verifier picks from 8 samples.
 
 Three model answers are released as `.patch` files. Our verifier caught answers that Keras's tests wrongly pass
-(native passthroughs; a log2 arccosh). We reproduced open Keras bug #23702 (patch written by Claude) and found
+(native passthroughs; a log2 arccosh). We reproduced open Keras bug #23702 (patch authored outside the model (with Claude, not model output)) and found
 that OpenVINO's max/min ignore NaN.
 
 Selection was pre-registered, and negative results are reported. Open weights, data, a Verifier Space and Kaggle
@@ -85,7 +85,7 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
    model-written patch only if it passes Keras's tests and our verifier.
 2. **An open Keras bug, reproduced independently.** With the agnostic path on, `squareplus` truncates integer
    inputs. It is tracked upstream in [keras-team/keras#23702](https://github.com/keras-team/keras/issues/23702),
-   and the fallback is still unfixed on master. Our patch, written by Claude, passes all 13 existing tests with
+   and the fallback is still unfixed on master. Our patch, authored outside the model (with Claude, not model output), passes all 13 existing tests with
    the agnostic path forced on, where the merged code passes 5. It passes 24/24 once the tests are
    parameterized. The buggy helper is also one of our 36 gold training helpers (2 of the 72 gold rows).
 3. **OpenVINO's `max`/`min` ignore NaN** (`max([1, nan, 3])` is 3.0), unlike numpy, jax and mlx.
@@ -111,7 +111,7 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
 - **Real-world impact:**
   - 3 model answers released as ready-to-apply Keras `.patch` files, each passing both Keras's tests and our
     verifier (not submitted upstream);
-  - an open upstream bug reproduced and patched (patch written by Claude, not the model);
+  - an open upstream bug reproduced and patched (patch authored outside the model (with Claude, not model output));
   - two grading blind spots (native passthrough; Keras's arccosh test) and a CI gap documented;
   - an OpenVINO divergence found;
   - a public Space anyone can paste a helper into (Keras's tests on numpy and jax, plus the passthrough check).
@@ -150,4 +150,4 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
 - **One-click reproduction** (about 25 minutes on a free Kaggle T4; grades on numpy and jax, while the full
   4-backend grading runs on any CPU machine): https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb
 
-**Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor): project conception, problem framing (`keras#24167`), experimental and verification design (grading against Keras's unit tests across 4 backends, synthetic verification gates, pre-registered selection protocols), all engineering and go/no-go decisions, Adaption and Kaggle execution, and final review of results and releases. Built with third-party AI tools under Rule 2: Claude (used to implement the scripts, grading/verifier harness, and analysis—hence intermediate git commits carry Claude's author tag) and Gemini (used to draft synthetic task catalogs, documentation, and red-team reviews).
+**Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor), who conceived, designed, directed, executed, and verified the project (problem framing around `keras#24167`, 4-backend test-grading design, verification gates, pre-registered protocols, Adaption and Kaggle runs, and final release). AI tools were used under Dhiraj's direction under HackCulture Rule 2: Claude Code for implementing scripts, harness code, and analysis (so most git commits carry its author tag) and Gemini for drafting synthetic task batches and documentation reviews.

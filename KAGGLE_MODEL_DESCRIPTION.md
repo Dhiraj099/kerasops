@@ -66,7 +66,7 @@ Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (
   Our verifier, which never sees Keras's tests, catches both. We report genuine counts.
 - **An open Keras bug, reproduced independently and patched.** With the agnostic path on, `squareplus`
   truncates integer inputs. It is tracked upstream in
-  [keras-team/keras#23702](https://github.com/keras-team/keras/issues/23702). Our patch, written by Claude, passes
+  [keras-team/keras#23702](https://github.com/keras-team/keras/issues/23702). Our patch, authored outside the model (with Claude, not model output), passes
   all 13 existing tests with the agnostic path forced on, where the merged code passes 5. It passes 24/24 once
   the tests are parameterized.
 - **OpenVINO's `max`/`min` ignore NaN,** unlike numpy, jax and mlx.
@@ -112,6 +112,6 @@ model.eval()
   while the full 4-backend grading runs on any CPU machine):
   https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb
 
-**Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor): project conception, problem framing (`keras#24167`), experimental and verification design (grading against Keras's unit tests across 4 backends, synthetic verification gates, pre-registered selection protocols), all engineering and go/no-go decisions, Adaption and Kaggle execution, and final review of results and releases. Built with third-party AI tools under Rule 2: Claude (used to implement the scripts, grading/verifier harness, and analysis—hence intermediate git commits carry Claude's author tag) and Gemini (used to draft synthetic task catalogs, documentation, and red-team reviews).
+**Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor), who conceived, designed, directed, executed, and verified the project (problem framing around `keras#24167`, 4-backend test-grading design, verification gates, pre-registered protocols, Adaption and Kaggle runs, and final release). AI tools were used under Dhiraj's direction under HackCulture Rule 2: Claude Code for implementing scripts, harness code, and analysis (so most git commits carry its author tag) and Gemini for drafting synthetic task batches and documentation reviews.
 
 License: Apache-2.0. Pinned: keras@5c5480d, keras-mlx@ccf75b0, keras-openvino@89acd6a.

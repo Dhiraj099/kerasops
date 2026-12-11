@@ -54,8 +54,8 @@ Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** clean-queue Keras ops right.
 **At a glance:**
 - **Patches:** 3 of the model's answers are released as ready-to-apply Keras `.patch` files (not submitted
   upstream).
-- **Findings:** two blind spots in Keras's tests, and an open Keras bug reproduced and patched (patch written by
-  Claude).
+- **Findings:** two blind spots in Keras's tests, and an open Keras bug reproduced and patched (patch authored
+  outside the model, with Claude; not model output).
 - **All three Adaption tools used:**
   - AutoScientist: 4 runs, plus a pre-registered 27B attempt;
   - Visualize: 5 charts and a row lookup;
@@ -77,7 +77,7 @@ Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** clean-queue Keras ops right.
   still unfixed on master.
   - **Our patch** passes all 13 existing tests with the agnostic path forced on, where the merged code passes 5.
     It passes 24/24 once the tests are parameterized over both paths (`patches/squareplus.patch`).
-  - **Who wrote it:** Claude, not the model.
+  - **Who wrote it:** authored outside the model (with Claude, not model output).
   - **A caveat:** the buggy merged helper is also one of our 36 gold training helpers (2 of the 72 gold rows).
 - **OpenVINO's `max`/`min` ignore NaN,** unlike the other three backends.
 - **A CI gap.** Three image-op correctness tests are skipped in TensorFlow-free runs. We grade with them
@@ -194,6 +194,6 @@ prompt = json.loads(open("data/tasks_eval_v2.jsonl").readline())["prompt"]  # an
   - the refused 27B run.
 - **Full history:** `docs/RESEARCH_LOG.md` and `RUN_COMPARISON.md`.
 
-**Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor): project conception, problem framing (`keras#24167`), experimental and verification design (grading against Keras's unit tests across 4 backends, synthetic verification gates, pre-registered selection protocols), all engineering and go/no-go decisions, Adaption and Kaggle execution, and final review of results and releases. Built with third-party AI tools under Rule 2: Claude (used to implement the scripts, grading/verifier harness, and analysis—hence intermediate git commits carry Claude's author tag) and Gemini (used to draft synthetic task catalogs, documentation, and red-team reviews).
+**Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor), who conceived, designed, directed, executed, and verified the project (problem framing around `keras#24167`, 4-backend test-grading design, verification gates, pre-registered protocols, Adaption and Kaggle runs, and final release). AI tools were used under Dhiraj's direction under HackCulture Rule 2: Claude Code for implementing scripts, harness code, and analysis (so most git commits carry its author tag) and Gemini for drafting synthetic task batches and documentation reviews.
 
 Pinned: keras@5c5480d (2026-12-07), keras-mlx@ccf75b0, keras-openvino@89acd6a. License: Apache-2.0.
