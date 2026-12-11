@@ -1,39 +1,65 @@
 # KerasOps: a small model that writes Keras 3 backend-agnostic op fallbacks, graded by Keras's own tests
 
-**The problem.** Every new ML backend for Keras 3 (Apple MLX, Intel OpenVINO, new accelerators) has to
-implement hundreds of ops by hand. The alternative is for each op to get a *backend-agnostic fallback*,
-built only from other Keras ops ([keras-team/keras#24167](https://github.com/keras-team/keras/issues/24167)).
-Writing one takes care: a private helper, a dispatch guard, dtype promotion, and edge cases that keep gradients
-safe. Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** open ops right.
+**Links:**
+- [Model on Hugging Face](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora)
+- Model on Kaggle: [KAGGLE_MODEL_URL]
+- [Dataset, code and every result](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)
+- [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier)
+- [One-click Kaggle reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
 
-**What we built.** A Qwen3.5-4B LoRA trained with Adaption AutoScientist on 2,298 rows. Every synthetic training
-task (643 of 679) was executed and checked on 4 real backends: numpy, jax, mlx and openvino. The other 36 tasks
-are merged Keras helpers, used as merged. Keras-op results come from splicing the model's answer into Keras and
-running **Keras's own test suite** on all 4 backends. Held-out results come from our 5 checks (contract, values and dtypes on all 4 backends; gradients and JIT on jax),
-because synthetic ops have no Keras tests.
+**The problem.** Every new ML backend for Keras 3 (Apple MLX, Intel OpenVINO, new accelerators) has to
+implement hundreds of ops by hand, unless each op has a *backend-agnostic fallback* built only from other Keras
+ops ([keras-team/keras#24167](https://github.com/keras-team/keras/issues/24167)). Writing one takes care:
+- a private helper;
+- a dispatch guard;
+- dtype promotion;
+- gradient-safe edge cases.
+
+Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** clean-queue Keras ops right.
+
+**What we built.** A Qwen3.5-4B LoRA, trained with Adaption AutoScientist on 2,298 rows.
+- **Training data:** the 643 synthetic tasks were each run and checked on numpy, jax, mlx and openvino; the
+  other 36 tasks are merged Keras helpers, used as merged.
+- **Keras-op results:** the model's answer is spliced into Keras, and **Keras's own test suite** runs on all
+  4 backends.
+- **Held-out results:** synthetic ops have no Keras tests, so they come from our 5 checks (contract, values
+  and dtypes on all 4 backends; gradients and JIT on jax).
 
 | | Held-out v2 (103 synthetic ops) | Clean Keras op queue (32) | All 53 Keras ops |
 |---|---:|---:|---:|
 | Base Qwen3.5-4B | 8 (7.8%) | 0 | 1 |
-| **Run 3 (selected), one greedy answer** | **91 (88.3%)** | **5 (15.6%)**¹ | **10 (8 genuine)**¹ |
-| Run 3 + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%, all genuine)** |
+| **Run 3 (selected), one greedy answer** | **91 (88.3%)** | **5 (15.6%)**¹ | **10 (18.9%); 8 genuine**¹ |
+| Run 3 + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%), all genuine** |
 
+- **What the 53 are:** the 32 clean-queue ops, 4 "exposed" ops that are close to training functions, and
+  17 "recent gold" ops whose helpers were merged after our training cut-off.
+- **"Strict" and "genuine":**
+  - *Strict* includes Keras's TensorFlow-referenced image tests, which TensorFlow-free CI skips.
+  - *Genuine* also requires that the fallback do its own computation instead of calling the native op, which
+    Keras's tests can't detect.
 - **¹ Two of run 3's clean-queue passes are not right, although Keras's tests accept them.**
-  - `arccosh` is mathematically wrong: it uses log2 instead of the natural log. Keras's only arccosh value test uses
-    inputs ≤ 1, so it can't tell.
-  - `rgb_to_grayscale` returns float32 for integer images, where the native op keeps the input dtype. Keras's
-    dtype test covers float dtypes only.
+  - `arccosh` uses log2 instead of the natural log. Keras's only arccosh value test uses inputs ≤ 1.
+  - `rgb_to_grayscale` returns float32 for integer images. Keras's dtype test is float-only.
 
-  Our verifier rejects both. We report the pre-registered test-based counts and flag these two.
-- **Keras-op counts are strict.** They include Keras's TensorFlow-referenced image tests.
-- **"Genuine"** also requires that the fallback do its own computation instead of calling the native op.
-  Keras's tests can't tell the difference; see the findings below.
-- **verified@8 is a system result,** shown separately and never used to choose the model. It draws 8 answers
-  and keeps the first one our verifier accepts. The verifier never sees Keras's tests. 13 of the 18 answers it
-  accepted pass Keras's tests. The base model with the same system gets 1/53.
-- **Run 3 was selected on held-out v2, by a rule committed in git before its Keras results existed.** Runs 2a
-  and 2b score a little higher on the real ops (12/53 strict), and we report that rather than switch
+  Our verifier rejects both. So of the 10, 6 pass both Keras's tests and our verifier.
+- **verified@8 is a system result, never used to choose the model.** It draws 8 answers and keeps the first one
+  our verifier accepts. The verifier never sees Keras's tests. The system offers an answer for 18 of the 53 ops,
+  and 13 of those are right; for the rest, it abstains instead of returning broken code. The base model with
+  the same system gets 1/53.
+- **Run 3 was selected on held-out v2,** by a rule committed in git before its Keras results existed. Runs 2a
+  and 2b score a little higher on the real ops (12/53 strict). We report that and do not switch. Rule 4 of our
+  selection protocol says the choice stands even if a non-selected run scores higher on the clean queue
   (`SELECTION_RESULT_2.md`).
+
+**At a glance:**
+- **Patches:** 3 of the model's answers are released as ready-to-apply Keras `.patch` files (not submitted
+  upstream).
+- **Findings:** two blind spots in Keras's tests, and an open Keras bug reproduced and patched (patch written by
+  Claude).
+- **All three Adaption tools used:**
+  - AutoScientist: 4 runs, plus a pre-registered 27B attempt;
+  - Visualize: 5 charts and a row lookup;
+  - Adaptive Data: a gated 300-row pilot.
 
 ## What the work produced
 - **3 Keras patches from the model's own answers** (`patches/`): `cdist`, `rsqrt` and `sinc`, with the code
@@ -84,9 +110,13 @@ because synthetic ops have no Keras tests.
   AutoScientist chose the rest, and it chose differently per run (`runs/run*_adaption_result.json`). A fifth
   run, at 27B, was refused for dataset size.
 - **Visualize:** 5 charts of the training data and a row lookup, each checked against the CSV (`visualize/`).
-- **Adaptive Data:** a pre-registered 300-row pilot. Adaption's grade for the data rose from D to A, but only
-  107 of 281 rewrites (38%) pass our 4-backend verifier. Our pre-committed gate stopped us from training on it.
-  Findings and released rows: `ADAPTIVE_DATA_STUDY.md`.
+- **Adaptive Data:** a pre-registered 300-row pilot.
+  - Adaption's grade for the data rose from D to A.
+  - Only 107 of 281 checkable rewrites (38%) pass our 4-backend verifier. The other 19 rows were not rewritten
+    or had no reference to check against. Most failures called `backend.ops.*` functions that do not exist,
+    which our own blueprint wording may have encouraged.
+  - Our pre-committed gate stopped us from training on it. Findings and released rows:
+    `ADAPTIVE_DATA_STUDY.md`.
 
 **Compute.** Training ran on Adaption. All generation ran on free Kaggle GPUs, and grading runs on any CPU
 machine. So run 3's numbers can be regenerated from the released adapter, and every number re-graded from the
@@ -126,7 +156,7 @@ See the **Reproduce** section of `MODEL_CARD.md`. In short:
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
 base = AutoModelForCausalLM.from_pretrained("Qwen/Qwen3.5-4B", torch_dtype="auto", device_map="auto")
-model = PeftModel.from_pretrained(base, "Bond789/kerasops-qwen3.5-4b-lora")   # key-fixed run 3 adapter
+model = PeftModel.from_pretrained(base, "Bond789/kerasops-qwen3.5-4b-lora")   # run 3 adapter, keys already remapped for PEFT
 tok = AutoTokenizer.from_pretrained("Qwen/Qwen3.5-4B")
 import json
 prompt = json.loads(open("data/tasks_eval_v2.jsonl").readline())["prompt"]  # any task's prompt
@@ -149,9 +179,13 @@ prompt = json.loads(open("data/tasks_eval_v2.jsonl").readline())["prompt"]  # an
 | `release/` | Hugging Face and Kaggle upload scripts |
 
 ## Integrity
-- **Every rule is committed before the results it governs:** `SELECTION_PROTOCOL.md`, then addenda 2, 3 and 4
-  and `PHASE2_SCALING_PROTOCOL.md`. The outcomes are recorded in `SELECTION_RESULT.md`, `SELECTION_RESULT_2.md`,
-  `REPAIR_RESULT.md` and `PHASE2_LOG.md`.
+- **Every model-selection and evaluation protocol was committed in git before the results it governs:**
+  `SELECTION_PROTOCOL.md`, then addenda 2, 3 and 4 and `PHASE2_SCALING_PROTOCOL.md`. The outcomes are recorded in
+  `SELECTION_RESULT.md`, `SELECTION_RESULT_2.md`, `REPAIR_RESULT.md` and `PHASE2_LOG.md`.
+- **Later additions are disclosed where they occur:**
+  - the patch-release rule, added after an audit (`patches/INDEX.md`);
+  - a 6,000-character cap in repair prompts (`REPAIR_RESULT.md`);
+  - Phase 2's departure from Addendum 2's "no further run" line (`PHASE2_LOG.md`).
 - **Negative results are reported:**
   - run 3 trailing runs 2a and 2b on Keras ops;
   - the withdrawn `cross`, `arccosh` and `rgb_to_grayscale` patches;

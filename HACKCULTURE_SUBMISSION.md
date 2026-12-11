@@ -3,34 +3,34 @@
 ## Project title
 **KerasOps: a small open-weights model that writes Keras 3 backend-agnostic op fallbacks, graded by Keras's own tests**
 
+**Links:**
+- [Model (HF)](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora)
+- Model on Kaggle: [KAGGLE_MODEL_URL]
+- [Dataset, code and every result](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)
+- [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier)
+- [One-click Kaggle reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
+
 ## Brief description (for the form)
-KerasOps is a small open-weights model that writes Keras 3 backend-agnostic op fallbacks. A new ML backend
-(MLX, OpenVINO, new accelerators) needs this code instead of implementing hundreds of ops by hand.
+KerasOps is an open-weights Qwen3.5-4B LoRA that writes Keras 3 backend-agnostic op fallbacks. This is the code a
+new backend (MLX, OpenVINO, new accelerators) needs instead of hand-implementing hundreds of ops.
 
-We fine-tuned Qwen3.5-4B with Adaption AutoScientist on 2,298 rows. Every synthetic task was executed and
-verified on 4 backends (numpy, jax, mlx, openvino). On the real Keras ops, each result splices the model's
-answer into Keras and runs Keras's own test suite on all 4.
+We trained it with Adaption AutoScientist on 2,298 rows: 643 synthetic tasks, each checked on numpy, jax, mlx and
+openvino, plus 36 merged Keras helpers. On real Keras ops, answers are spliced into Keras and graded by Keras's
+own tests on all 4 backends.
 
-From base to ours:
-- held-out tasks: 8 → 91 of 103;
-- clean Keras op queue: 0 → 5 of 32 (2 of the 5 pass Keras's tests but are wrong; see below);
-- all 53 Keras ops: 1 → 10, or 13 (all genuine) when our test-blind verifier picks from 8 samples.
+From base to ours: held-out tasks rise from 8 to 91 of 103. All 53 Keras ops rise from 1 to 10 strict (8
+genuine; 6 also pass our verifier), or to 13/53, all genuine, when our test-blind verifier picks from 8 samples.
 
-Three answers ship as Keras patches that pass both Keras's tests and our verifier. We found that Keras's tests
-can pass a wrong fallback: one that just calls the native op, or an arccosh built on log2, which our verifier
-caught. We also reproduced an open Keras bug (#23702) and patched it, and found that OpenVINO's max/min ignore
-NaN.
+Three model answers are released as `.patch` files. Our verifier caught answers that Keras's tests wrongly pass
+(native passthroughs; a log2 arccosh). We reproduced open Keras bug #23702 (patch written by Claude) and found
+that OpenVINO's max/min ignore NaN.
 
-Model selection was pre-registered in git. Negative results are reported: self-repair, the Adaptive Data gate
-and a refused 27B run. Open weights, data, a verifier Space and one-click Kaggle reproduction.
+Selection was pre-registered, and negative results are reported. Open weights, data, a Verifier Space and Kaggle
+reproduction.
 
-## The problem
-Bringing up a new backend in Keras 3 means implementing hundreds of ops, unless each op has a backend-agnostic
-fallback built from other Keras ops ([keras-team/keras#24167](https://github.com/keras-team/keras/issues/24167)).
-A good fallback is exacting work: a private helper, a dispatch guard, dtype promotion, and gradient-safe edge
-cases.
-
-Untuned `Qwen/Qwen3.5-4B` gets 0 of 32 open ops and 1 of 53 overall. It fails on Keras internals, not maths:
+## The baseline
+The task is tracked upstream in [keras-team/keras#24167](https://github.com/keras-team/keras/issues/24167). Untuned
+`Qwen/Qwen3.5-4B` gets 0 of 32 clean-queue Keras ops and 1 of 53 overall. It fails on Keras internals, not maths:
 - 21 answers run out of tokens;
 - 16 invent API paths;
 - 13 use forbidden imports;
@@ -54,7 +54,7 @@ Untuned `Qwen/Qwen3.5-4B` gets 0 of 32 open ops and 1 of 53 overall. It fails on
   13 of the 18 answers it accepted pass. The base model with the same system gets 1/53.
 - **Selection was pre-registered.** Run 3 was chosen over run 2a on held-out v2 (91 vs 88; McNemar p = 0.63)
   before any of its Keras results existed. On the real ops, runs 2a and 2b score slightly higher (12/53 strict).
-  We report that and do not switch (rule 4).
+  We report that and do not switch, per rule 4 of our selection protocol (the choice stands even if a non-selected run scores higher on the clean queue).
 
 ## How we used Adaption
 - **AutoScientist:** 4 SFT LoRA runs (4B and 9B; data v2 → v3 → v4). We fixed LoRA and loss on answers only;
@@ -64,9 +64,14 @@ Untuned `Qwen/Qwen3.5-4B` gets 0 of 32 open ops and 1 of 53 overall. It fails on
   - The one larger model accepted, gpt-oss-20b, is a different family, so we did not run it.
 - **Visualize:** 5 charts of the training data (its growth from v2 to v4, and code features by family and kind)
   and a row lookup, each number checked against the CSV (`visualize/`).
-- **Adaptive Data:** a pre-registered 300-row pilot with a stop gate. Adaption's grade for the data rose from D
-  to A, but only 107 of 281 rewrites (38%) passed our 4-backend execution check, so the gate stopped us from
-  training on it. The study and the 107 verified rewrites are released (`ADAPTIVE_DATA_STUDY.md`).
+- **Adaptive Data:** a pre-registered 300-row pilot with a stop gate.
+  - Adaption's grade for the data rose from D to A.
+  - Only 107 of 281 checkable rewrites (38%) passed our 4-backend execution check. The other 19 rows were not
+    rewritten or had no reference to check against.
+  - Most failures called `backend.ops.*` functions that do not exist, which our own blueprint wording may have
+    encouraged.
+  - So the gate stopped us from training on it. The study and the 107 verified rewrites are released
+    (`ADAPTIVE_DATA_STUDY.md`).
 
 ## Findings
 1. **Keras's tests can pass a wrong fallback, in two ways.**
@@ -96,15 +101,17 @@ Untuned `Qwen/Qwen3.5-4B` gets 0 of 32 open ops and 1 of 53 overall. It fails on
 - **Improvement over baseline:**
   - held-out v2: 8 → 91 of 103;
   - clean queue: 0 → 5 of 32 (2 of which pass Keras's tests but are wrong);
-  - all 53 Keras ops: 1 → 10 strict, or 13 with verified@8 (all 13 also pass our verifier);
+  - all 53 Keras ops: 1 → 10 strict (8 genuine; 6 also pass our verifier), or 13 with verified@8 (all 13 also
+    pass our verifier);
   - mean per-op NumPy Keras-test pass rate: 8.0% → 57.0%.
 - **Quality and originality of the dataset:**
   - every synthetic task (643 of 679) passed 5 gates (values and dtypes on all 4 real backends; gradients and JIT on jax) before any of its rows was written;
   - leakage-checked against every eval and held-out op;
   - its strengths and weaknesses measured and published ([dataset card](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)).
 - **Real-world impact:**
-  - 3 Keras patches that pass both Keras's tests and our verifier;
-  - an upstream bug reproduced and patched;
+  - 3 model answers released as ready-to-apply Keras `.patch` files, each passing both Keras's tests and our
+    verifier (not submitted upstream);
+  - an open upstream bug reproduced and patched (patch written by Claude, not the model);
   - two grading blind spots (native passthrough; Keras's arccosh test) and a CI gap documented;
   - an OpenVINO divergence found;
   - a public Space anyone can paste a helper into (Keras's tests on numpy and jax, plus the passthrough check).
@@ -119,9 +126,12 @@ Untuned `Qwen/Qwen3.5-4B` gets 0 of 32 open ops and 1 of 53 overall. It fails on
   - a one-click Kaggle reproduction on a free T4.
 
 ## Integrity
-- **Rules before results:** every selection rule was committed in git before the results it governs
-  (`SELECTION_PROTOCOL.md`; addenda 2, 3 and 4; `PHASE2_SCALING_PROTOCOL.md`). The 27B attempt departed from
-  Addendum 2's "no further run" line, which we disclose; it never ran.
+- **Rules before results:** every model-selection and evaluation protocol was committed in git before the
+  results it governs (`SELECTION_PROTOCOL.md`; addenda 2, 3 and 4; `PHASE2_SCALING_PROTOCOL.md`).
+- **Later additions are disclosed:**
+  - the patch-release rule, added after an audit;
+  - a 6,000-character cap in repair prompts;
+  - the 27B attempt's departure from Addendum 2's "no further run" line. It never ran.
 - **Negative results are reported, not hidden:**
   - run 3 trails runs 2a and 2b on the real ops;
   - three withdrawn patches;
@@ -137,6 +147,7 @@ Untuned `Qwen/Qwen3.5-4B` gets 0 of 32 open ops and 1 of 53 overall. It fails on
 - **Dataset, code and every result:** https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops
 - **Verifier Space** (Keras's tests on numpy and jax, plus the passthrough check):
   https://huggingface.co/spaces/Bond789/kerasops-verifier
-- **One-click reproduction** (about 25 minutes on a free Kaggle T4): https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb
+- **One-click reproduction** (about 25 minutes on a free Kaggle T4; grades on numpy and jax, while the full
+  4-backend grading runs on any CPU machine): https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb
 
 **Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor): project conception, problem framing (`keras#24167`), experimental and verification design (grading against Keras's unit tests across 4 backends, synthetic verification gates, pre-registered selection protocols), all engineering and go/no-go decisions, Adaption and Kaggle execution, and final review of results and releases. Built with third-party AI tools under Rule 2: Claude (used to implement the scripts, grading/verifier harness, and analysis—hence intermediate git commits carry Claude's author tag) and Gemini (used to draft synthetic task catalogs, documentation, and red-team reviews).

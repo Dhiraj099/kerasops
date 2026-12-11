@@ -25,13 +25,22 @@ A curated SFT dataset (**v2: 1,494 rows**; **v3: 1,818 rows**; **v4: 2,298 rows*
 
 Every synthetic training task and held-out task passed 5 automated verification gates on **4 real Keras 3 backends** (`numpy`, `jax`, `mlx`, `openvino`): contract (Gate 1), values (Gate 2) and dtypes (Gate 4) on all 4, gradients (Gate 3) and JIT (Gate 5) on jax, on `keras@5c5480d`.
 
+**At a glance:**
+- **Results:** training Qwen3.5-4B on v4 (run 3) moves held-out v2 from 8 to 91 of 103, and the 53 real Keras ops
+  from 1 to 10 strict under Keras's own tests on 4 backends. That becomes 13/53, all genuine, when our test-blind
+  verifier picks from 8 samples.
+- **Also released:**
+  - 5 Adaption Visualize charts and a row lookup;
+  - a gated 300-row Adaptive Data pilot;
+  - 3 model-written Keras `.patch` files.
+
 ## Dataset Versions (v2 → v3 → v4)
 
 | Version | Total Rows | Distinct Target Ops | Repair Share | Notes |
 | --- | ---: | ---: | ---: | --- |
-| **v2** (`adaption_sft_v2.csv`) | **1,494** | **510** | 34% | Used for Run 1 (`Qwen3.5-4B`, `da0f12cb…`); `984` from-scratch + `510` repair; `25.5%` (`26%`) template share |
+| **v2** (`adaption_sft_v2.csv`) | **1,494** | **510** | 34% | Used for Run 1 (`Qwen3.5-4B`, `da0f12cb…`); `984` from-scratch + `510` repair; `25.5%` template share |
 | **v3** (`adaption_sft_v3.csv`) | **1,818** | **618** | 34% | Used for Run 2a (`4B`, `40f3b0b4…`) and Run 2b (`9B`, `21dffc53…`); `1,200` from-scratch + `618` repair; `21%` template share; adds `synth_catalog_gemini_7/8.py` (**108/108 verified**, **12 near-duplicates excluded**) |
-| **v4** (`adaption_sft_v4.csv`) | **2,298** | **679** | **42.5%** | Used for Run 3 (`4B`, `ac601297…`); v3 + `480` new rows (`61×3=183` from `synth_catalog_v4_gemini9.py` [12 of Gemini's 73 tasks excluded as near-copies of eval ops or sharing a constant with a held-out v2 task; 61/61 kept tasks verified] + `297` `mutations_v4.py` repairs: 140 wrong formula, 32 stability guard, 50 invalid API, 25 undefined name, 50 dtype). Designed solely from held-out v1 error analysis (no Keras-op answers used). Max overlap of the 61 new tasks with held-out v2 is `0.45` (`≤ 0.46`). |
+| **v4** (`adaption_sft_v4.csv`) | **2,298** | **679** | **42.5%** | Used for Run 3 (`4B`, `ac601297…`); v3 + `480` new rows (`61×3=183` from `synth_catalog_v4_gemini9.py` [12 of Gemini's 73 tasks excluded as near-copies of eval ops or sharing a constant with a held-out v2 task; 61/61 kept tasks verified] + `297` `mutations_v4.py` repairs: 140 wrong formula, 32 stability guard, 50 invalid API, 25 undefined name, 50 dtype). Designed solely from held-out v1 error analysis (no Keras-op answers used). The 61 new tasks have a maximum code-token Jaccard similarity of `0.45` to held-out v2, under the pre-registered `0.46` threshold. |
 
 - **Automated leakage check:** Passed across eval v1, eval v2, held-out v1, and held-out v2 (`no eval op targeted or defined`).
 - **Visualize export (`data/visualize_v4.csv`):** **`2,298` rows** (v4, a superset of v3; built by `scripts/make_visualize_v4.py`). Facets: **`family`**, **`data_version`**, **`kind`**, **`repair_family`**, **`source`**. Charts: `visualize/` (made in Adaption Visualize, each number checked against the CSV; `visualize/README.md`). (Earlier `data/visualize_v2.csv` identified the thinnest v2 families as array creation `84` rows and integer arithmetic `75` rows, motivating v3.)
@@ -68,10 +77,10 @@ Keras-op cells are **strict / genuine**:
 |---|---:|---:|---:|---:|---:|---:|
 | **Held-out v2 (103)** | 8 | 94 | 88 | **91** | 0 | 86 |
 | Held-out v1 (128, diagnostic) | 0 | 87 | 93 | 91 | 0 | 89 |
-| **Clean queue (32)** | 0 / 0 | 4 / 4 | 6 / 5 | **5 / 5**¹ | 0 / 0 | 7 / 7 |
+| **Clean queue (32)** | 0 / 0 | 4 / 4 | 6 / 5 (TF-free 7) | **5 / 5**¹ | 0 / 0 | 7 / 7 |
 | Exposed queue (4) | 0 / 0 | 0 / 0 | 0 / 0 | 1 / 0 | 0 / 0 | 1 / 1 |
 | Recent gold (17) | 1 / 1 | 3 / 2 | 6 / 4 | 4 / 3 | 0 / 0 | 4 / 3 |
-| **All 53 Keras ops** | 1 / 1 | 7 / 6 | 12 / 9 | **10 / 8**¹ | 0 / 0 | 12 / 11 |
+| **All 53 Keras ops** | 1 / 1 | 7 / 6 | 12 / 9 (TF-free 13) | **10 / 8**¹ | 0 / 0 | 12 / 11 |
 
 - **¹ Two of run 3's passes are not right, although Keras's tests accept them.**
   - `arccosh` uses log2 instead of the natural log; Keras's only arccosh value test uses inputs ≤ 1.
@@ -82,7 +91,7 @@ Keras-op cells are **strict / genuine**:
   Addendum 2 then made held-out v1 diagnostic, because its error analysis shaped v4, and chose between runs 2a
   and 3 on held-out v2 only. Run 3 won 91 vs 88 (exact McNemar p = 0.63), recorded in `SELECTION_RESULT_2.md`
   before any run 3 Keras-op result existed.
-- **Rule 4.** Run 3 is below runs 2a and 2b on the real Keras ops. This is reported and not acted on. No pair
+- **Selection-protocol rule 4** (the choice stands even if a non-selected run scores higher on the clean queue). Run 3 is below runs 2a and 2b on the real Keras ops. This is reported and not acted on. No pair
   of trained runs differs significantly on either held-out set (p = 0.12–0.87;
   `runs/results_heldout_v2_table.md`).
 - **System results** are never the headline and never used for selection:
@@ -107,8 +116,9 @@ through our gates. They include:
 Keras helpers (72 rows, from 33 commits), and about 8 are synthetic (`logit`, `xlogy`, `huber`, ...). The rest
 are invented compositions such as `cube_abs_over_sum_sq`.
 - Real-API rules (axes, offsets, indexing modes, `tensordot` axes) are under-represented.
-- That is where run 3's real-op failures are. Of 43, 16 are shape, axis or indexing errors and 12 are numeric
-  mismatches. It also fits 88% on held-out synthetic tasks against 19% on real ops.
+- That is where run 3's real-op failures are. Of 43, 35 are logic errors (16 shape, axis or indexing; 12 numeric;
+  5 dtype; 2 coding), and 8 are API, name, cut-off or contract failures. It also fits 88% on held-out synthetic
+  tasks against 19% on real ops.
 
 **Weakness 2: repair rows are near-copies.** 976 rows (42.5%) are repairs of a single planted mutation: 940 from
 synthetic tasks and 36 from the gold helpers.

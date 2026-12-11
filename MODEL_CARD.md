@@ -38,6 +38,17 @@ on all 4 backends. Held-out synthetic ops have no Keras tests, so they are grade
 | **This model (run 3), one greedy answer** | **91 (88.3%)** | **5 (15.6%)**¹ | **10 (18.9%); 8 genuine**¹ |
 | This model + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%), all genuine** |
 
+- **What the 53 are:** the 32 clean-queue ops, 4 "exposed" ops close to training functions, and 17 "recent
+  gold" ops merged after the training cut-off.
+- **Released:**
+  - 3 of the model's answers as ready-to-apply Keras `.patch` files (`cdist`, `rsqrt`, `sinc`), each passing
+    both Keras's tests and our verifier;
+  - a [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier);
+  - a [one-click Kaggle reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb).
+- **Adaption:**
+  - AutoScientist trained this adapter: 4 runs in all, plus a refused 27B attempt;
+  - Visualize charted the training data (5 charts and a row lookup);
+  - a pre-registered Adaptive Data pilot was gated out (`ADAPTIVE_DATA_STUDY.md`).
 - **Repository:** `Bond789/kerasops-qwen3.5-4b-lora` (AutoScientist run `ac601297-09c4-4d1e-a620-27028f0a2935`).
 - **Data, code and every graded result:**
   [`Bond789/kerasops-backend-agnostic-ops`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops).
@@ -73,7 +84,7 @@ on all 4 backends. Held-out synthetic ops have no Keras tests, so they are grade
   The final choice became run 2a vs run 3, on **held-out v2** only.
 - **Result:** run 3 won, 91/103 against 88/103 (exact McNemar p = 0.63). This was recorded in
   `SELECTION_RESULT_2.md` before any run 3 Keras-op result existed.
-- **Rule 4:** on the 53 real Keras ops, run 3 scores below runs 2a and 2b:
+- **Selection-protocol rule 4** (the choice stands even if a non-selected run scores higher on the clean queue): on the 53 real Keras ops, run 3 scores below runs 2a and 2b:
   - strict 10 vs 12 and 12;
   - genuine 8 vs 9 and 11;
   - clean queue 5 vs 6 and 7.
@@ -89,10 +100,10 @@ it differs.
 |---|---:|---:|---:|---:|---:|---:|
 | **Held-out v2 (103)** | 8 | 94 | 88 | **91 (+83 tasks)** | 0 | 86 |
 | Held-out v1 (128, diagnostic) | 0 | 87 | 93 | **91** | 0 | 89 |
-| **Clean queue (32)** | 0 / 0 | 4 / 4 | 6 / 5 (TF-free 7) | **5 / 5** | 0 / 0 | 7 / 7 |
+| **Clean queue (32)** | 0 / 0 | 4 / 4 | 6 / 5 (TF-free 7) | **5 / 5**¹ | 0 / 0 | 7 / 7 |
 | Exposed queue (4) | 0 / 0 | 0 / 0 | 0 / 0 | 1 / 0 | 0 / 0 | 1 / 1 |
 | Recent gold (17) | 1 / 1 | 3 / 2 | 6 / 4 | 4 / 3 | 0 / 0 | 4 / 3 |
-| **All 53 Keras ops** | 1 / 1 | 7 / 6 | 12 / 9 (TF-free 13) | **10 / 8** | 0 / 0 | 12 / 11 |
+| **All 53 Keras ops** | 1 / 1 | 7 / 6 | 12 / 9 (TF-free 13) | **10 / 8**¹ | 0 / 0 | 12 / 11 |
 
 - **Run 3's passes:**
   - clean queue: `cdist`, `rsqrt`, `sinc`, plus `arccosh` (wrong maths) and `rgb_to_grayscale` (wrong dtype for
@@ -147,8 +158,11 @@ running out of tokens). "Wrong logic" is the remaining bucket.
 | 4 | 7 | 1 | 4 | 12 |
 | **8** | **8** | **1** | **4** | **13** |
 
-- **All 13 passes are genuine.** 13 of the 18 answers the verifier accepted pass Keras's tests. With the same
-  system, base 4B scores 1/53.
+- **Why k = 1 gives 6 rather than greedy's 10:** the verifier rejects 4 of run 3's 10 greedy passes, namely
+  2 passthroughs (`gcd`, `arctanh`) and 2 wrong implementations (`arccosh`, `rgb_to_grayscale`). In those
+  cases, the system abstains.
+- **All 13 passes are genuine.** The system offers an answer for 18 of the 53 ops, and 13 of those pass Keras's
+  tests. With the same system, base 4B scores 1/53.
 - **Calibration, before any sample:**
   - 17/17 merged Keras helpers were accepted, after the specs had been adjusted on those same helpers during
     development (`VERIFIED8_IMPLEMENTATION.md`);
@@ -221,8 +235,10 @@ op on all 4 backends, with the agnostic flag at its default and forced on, with 
 
 ## Scaling: what we tried and what it needs
 - **Same data, larger model.** Run 2b (9B, v3) against run 2a (4B, v3) is a same-data pair. AutoScientist chose
-  different settings for each (9B: LoRA r 16, 6 epochs; 4B: r 32, 3 epochs). The 9B was one op higher on the
-  clean queue and two genuine ops higher on all 53, and lower on held-out.
+  different settings for each (9B: LoRA r 16, 6 epochs; 4B: r 32, 3 epochs). Compared with the 4B:
+  - clean queue: the 9B was 1 strict op higher (7 vs 6), and 2 genuine (7 vs 5);
+  - all 53: tied at 12 strict, and 2 genuine higher (11 vs 9);
+  - held-out: lower on both sets.
 - **27B.** A pre-registered 27B run on run 3's exact data (`PHASE2_SCALING_PROTOCOL.md`) was refused by
   AutoScientist before any run was created. Qwen3.6-27B, Qwen3.6-35B-A3B, Gemma-4-31B and Nemotron-30B all need
   at least 10,000 training rows; our dataset has 2,298 (`PHASE2_LOG.md`).
@@ -252,7 +268,7 @@ op on all 4 backends, with the agnostic flag at its default and forced on, with 
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
 base = AutoModelForCausalLM.from_pretrained("Qwen/Qwen3.5-4B", torch_dtype="auto", device_map="auto")
-model = PeftModel.from_pretrained(base, "Bond789/kerasops-qwen3.5-4b-lora")   # key-fixed run 3 adapter
+model = PeftModel.from_pretrained(base, "Bond789/kerasops-qwen3.5-4b-lora")   # run 3 adapter, keys already remapped for PEFT
 tok = AutoTokenizer.from_pretrained("Qwen/Qwen3.5-4B")
 # Prompts follow scripts/dataset_schema_and_dpo.build_prompt; every eval task in data/*.jsonl carries its prompt.
 # Decode with the chat template, enable_thinking=False, greedy, max_new_tokens=1536.

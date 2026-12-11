@@ -1,5 +1,11 @@
 # KerasOps: Keras 3 backend-agnostic op writer (Qwen3.5-4B LoRA)
 
+**Links:**
+- [Hugging Face model](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora)
+- [Dataset, code and every result](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)
+- [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier)
+- [One-click reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
+
 ## Overview
 A LoRA adapter for `Qwen/Qwen3.5-4B`, trained with
 [Adaption AutoScientist](https://docs.adaptionlabs.ai/autoscientist/running-autoscientist/). It writes the
@@ -16,15 +22,21 @@ Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (
 | **This model (run 3), one greedy answer** | **91 (88.3%)** | **5 (15.6%)**¹ | **10 (18.9%); 8 genuine**¹ |
 | This model + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%), all genuine** |
 
-- **"Strict" counts:** Keras-op counts include the 3 TensorFlow-referenced image tests.
+- **What the 53 are:** the 32 clean-queue ops, 4 "exposed" ops close to training functions, and 17 "recent
+  gold" ops merged after the training cut-off.
+- **"Strict" counts:** Keras-op counts include the 3 TensorFlow-referenced image tests, which TensorFlow-free CI
+  skips.
 - **"Genuine":** the fallback also does its own computation instead of calling the native op.
 - **verified@8:** draws 8 answers and keeps the first one our verifier accepts. The verifier never sees Keras's
   tests. This is a system result, never used to choose the model.
-- **¹ Two of these pass Keras's tests but are not right.** `arccosh` uses log2 instead of the natural log, and
-  Keras's only arccosh value test uses inputs ≤ 1. `rgb_to_grayscale` returns float32 for integer images. Our verifier
-  rejects both.
-- **Three answers ship as Keras patches:** `cdist`, `rsqrt` and `sinc`, with the code unedited apart from ruff
-  formatting. Each passes every test for its op on all 4 backends and passes our test-blind verifier.
+- **¹ Two of these pass Keras's tests but are not right.**
+  - `arccosh` uses log2 instead of the natural log; Keras's only arccosh value test uses inputs ≤ 1.
+  - `rgb_to_grayscale` returns float32 for integer images.
+
+  Our verifier rejects both, so 6 of the 10 pass both Keras's tests and our verifier.
+- **Three answers are released as ready-to-apply Keras `.patch` files** (not submitted upstream): `cdist`,
+  `rsqrt` and `sinc`, with the code unedited apart from ruff formatting. Each passes every test for its op on all
+  4 backends, and passes our test-blind verifier.
 
 ## Model details
 - **Training:** LoRA r 32 / alpha 64 on the q/k/v/o and gate/up/down projections; 3 epochs; learning rate 1.5e-4.
@@ -39,6 +51,10 @@ Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (
     on.
   - No pair of trained runs differs significantly on held-out (p = 0.12–0.87).
 - **Decoding:** chat template with thinking off; greedy; 1,536 new tokens.
+- **Adaption tools:**
+  - AutoScientist: 4 training runs, plus a pre-registered 27B attempt it refused;
+  - Visualize: 5 charts of the training data and a row lookup;
+  - Adaptive Data: a pre-registered 300-row pilot, gated out because only 38% of its rewrites passed our checks.
 
 ## Findings
 - **Test-based grading has blind spots.**
@@ -62,7 +78,8 @@ Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (
   upstream, run Keras's tests and an independent numeric check, and check that it does not just call the native
   op.
 - **The gap from synthetic to real:** 88% on held-out synthetic tasks against 19% on real Keras ops. Of the 43
-  real-op failures, 16 are shape, axis or indexing errors and 12 are numeric mismatches.
+  real-op failures, 35 are logic errors (16 shape, axis or indexing; 12 numeric; 5 dtype; 2 coding). The other 8
+  are invented API paths, undefined names, one cut-off answer and one contract failure.
 - **Larger models were out of reach.** A pre-registered 27B run on the same data was refused by AutoScientist:
   27–35B models need at least 10,000 rows, and ours has 2,298. The one larger model it accepted, gpt-oss-20b,
   is a different family, and we did not run it.
@@ -74,7 +91,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
 
 base_id = "Qwen/Qwen3.5-4B"
-adapter_id = "Bond789/kerasops-qwen3.5-4b-lora"   # key-fixed run 3 adapter (also on this Kaggle page)
+adapter_id = "Bond789/kerasops-qwen3.5-4b-lora"   # run 3 adapter, keys already remapped for PEFT (also on this page)
 
 tokenizer = AutoTokenizer.from_pretrained(base_id)
 model = AutoModelForCausalLM.from_pretrained(base_id, torch_dtype=torch.bfloat16, device_map="auto")
@@ -91,7 +108,8 @@ model.eval()
   https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md
 - **Verifier Space** (Keras's tests on numpy and jax, plus the passthrough check):
   https://huggingface.co/spaces/Bond789/kerasops-verifier
-- **One-click reproduction** (about 25 minutes on a free Kaggle T4):
+- **One-click reproduction** (about 25 minutes on a free Kaggle T4; grades with Keras's tests on numpy and jax,
+  while the full 4-backend grading runs on any CPU machine):
   https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb
 
 **Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor): project conception, problem framing (`keras#24167`), experimental and verification design (grading against Keras's unit tests across 4 backends, synthetic verification gates, pre-registered selection protocols), all engineering and go/no-go decisions, Adaption and Kaggle execution, and final review of results and releases. Built with third-party AI tools under Rule 2: Claude (used to implement the scripts, grading/verifier harness, and analysis—hence intermediate git commits carry Claude's author tag) and Gemini (used to draft synthetic task catalogs, documentation, and red-team reviews).
