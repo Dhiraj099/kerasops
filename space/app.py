@@ -124,9 +124,10 @@ def _r3_raw(op):
     return exs[0]["raw_output"] if exs else ""
 
 
+ARCCOSH_PRESET = "arccosh · run 3's answer → passes Keras's tests, the verifier catches log2"
 PRESETS = {
+    ARCCOSH_PRESET: ("arccosh", lambda: _r3_raw("arccosh")),
     "sinc · run 3's answer → PASS (every check)": ("sinc", lambda: _r3_raw("sinc")),
-    "arccosh · run 3's answer → passes Keras's tests, the verifier catches log2": ("arccosh", lambda: _r3_raw("arccosh")),
     "cross · run 2a's answer → passes Keras's tests, not genuine (calls the native op)": ("cross", lambda: presets.R2A_CROSS),
     "hypot · a broken fallback (forgets to square x2) → Keras's tests and the verifier both fail it": ("hypot", lambda: presets.HYPOT_BROKEN),
 }
@@ -268,8 +269,11 @@ with gr.Blocks(title="KerasOps Verifier") as demo:
                 "(`_<op>()` helper) four ways: the contract lint, the native-passthrough check "
                 "(the fallback must not just call the op it replaces), Keras's own test suite with "
                 "the agnostic path forced on, and a **test-blind verifier** that compares values and "
-                "dtypes with the native op. Keras's tests can miss a wrong formula; try the "
-                "`arccosh` preset.")
+                "dtypes with the native op.\n\n"
+                "**Start here:** the `arccosh` preset is already selected. Click **Load preset**, "
+                "then **Verify**. Run 3's `arccosh` uses log2 instead of the natural log, and it still "
+                "passes every Keras test it is given; the verifier catches it. A run takes about a "
+                "minute on this free CPU.")
     status = gr.Markdown(status_md())
     timer = gr.Timer(3)
 
@@ -288,7 +292,7 @@ with gr.Blocks(title="KerasOps Verifier") as demo:
                         custom_module = gr.Dropdown(choices=["auto", *vc.MODULES], value="auto",
                                                     label="Module (keras/src/ops/<module>.py)")
                     with gr.Row():
-                        preset_dd = gr.Dropdown(choices=list(PRESETS), value=None, label="Try a preset",
+                        preset_dd = gr.Dropdown(choices=list(PRESETS), value=ARCCOSH_PRESET, label="Try a preset",
                                                 scale=4)
                         preset_btn = gr.Button("Load preset", scale=1)
                     answer = gr.Code(value=PLACEHOLDER, language="python", lines=22,

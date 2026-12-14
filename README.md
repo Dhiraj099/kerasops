@@ -31,6 +31,8 @@ Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** clean-queue Keras ops right.
 | **Run 3 (selected), one greedy answer** | **91 (88.3%)** | **5 (15.6%)**¹ | **10 (18.9%); 8 genuine**¹ |
 | Run 3 + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%), all genuine** |
 
+**In one line:** held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed 8.0% → 57.0% (descriptive); ops passing *every* Keras test on all 4 backends 1 → 10 of 53; and with verified@8 the system answers 18 of 53 ops, 13 of them right (72%), abstaining on the other 35.
+
 - **What the 53 are:** the 32 clean-queue ops, 4 "exposed" ops that are close to training functions, and
   17 "recent gold" ops whose helpers were merged after our training cut-off.
 - **"Strict" and "genuine":**

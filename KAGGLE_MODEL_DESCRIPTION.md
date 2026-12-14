@@ -22,6 +22,8 @@ Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (
 | **This model (run 3), one greedy answer** | **91 (88.3%)** | **5 (15.6%)**¹ | **10 (18.9%); 8 genuine**¹ |
 | This model + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%), all genuine** |
 
+**In one line:** held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed 8.0% → 57.0% (descriptive); ops passing *every* Keras test on all 4 backends 1 → 10 of 53; and with verified@8 the system answers 18 of 53 ops, 13 of them right (72%), abstaining on the other 35.
+
 - **What the 53 are:** the 32 clean-queue ops, 4 "exposed" ops close to training functions, and 17 "recent
   gold" ops merged after the training cut-off.
 - **"Strict" counts:** Keras-op counts include the 3 TensorFlow-referenced image tests, which TensorFlow-free CI
