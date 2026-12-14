@@ -43,7 +43,7 @@ Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** clean-queue Keras ops right.
   - `arccosh` uses log2 instead of the natural log. Keras's only arccosh value test uses inputs ≤ 1.
   - `rgb_to_grayscale` returns float32 for integer images. Keras's dtype test is float-only.
 
-  Our verifier rejects both. So of the 10, 6 pass both Keras's tests and our verifier.
+  Our verifier rejects both, as it does the 2 native passthroughs (`gcd`, `arctanh`), so 6 of the 10 pass both Keras's tests and our verifier.
 - **verified@8 is a system result, never used to choose the model.** It draws 8 answers and keeps the first one
   our verifier accepts. The verifier never sees Keras's tests. The system offers an answer for 18 of the 53 ops.
   13 of those pass Keras's tests and 5 fail them, and for the other 35 ops it abstains. The base model with

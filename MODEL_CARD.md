@@ -121,7 +121,7 @@ it differs.
   - *Held-out v2:* 103 synthetic ops, frozen in git before any v4 row existed, graded by the same 5 checks.
 - **Held-out v2 looks easier than v1,** and the runs reorder between the two sets. No pair of trained runs
   differs significantly (`runs/results_heldout_v2_table.md`).
-- **Descriptive (not pre-registered):** run 3's mean per-op NumPy Keras-test pass rate is 57.0% (base 4B: 8.0%).
+- **Descriptive (not pre-registered):** run 3's mean per-op share of NumPy Keras tests passed, of those that ran, is 57.0% (base 4B: 8.0%).
   23 ops pass at least 90% of their NumPy tests, 13 of them near-misses.
 
 **Why the remaining ops fail** (53 Keras ops, greedy; `RUN_COMPARISON.md`):

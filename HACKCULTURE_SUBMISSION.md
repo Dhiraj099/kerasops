@@ -15,13 +15,15 @@ KerasOps is an open-weights Qwen3.5-4B LoRA that writes Keras 3 backend-agnostic
 new backend (MLX, OpenVINO, new accelerators) needs instead of hand-implementing hundreds of ops.
 
 We trained it with Adaption AutoScientist on 2,298 rows: 643 synthetic tasks, each checked on numpy, jax, mlx and
-openvino, plus 36 merged Keras helpers. On real Keras ops, answers are spliced into Keras and graded by Keras's
-own tests on all 4 backends.
+openvino (gradients and JIT on jax), plus 36 merged Keras helpers. Visualize charted the training data; a
+pre-registered Adaptive Data pilot was gated out (38% of checkable rewrites passed). On real Keras ops, answers
+are spliced into Keras and graded by Keras's own tests on all 4 backends.
 
-From base to ours: held-out tasks rise from 8 to 91 of 103. All 53 Keras ops rise from 1 to 10 strict (8
-genuine; 6 also pass our verifier), or to 13/53, all genuine, when our test-blind verifier picks from 8 samples.
+From base to ours: held-out tasks rise from 8 to 91 of 103. Of all 53 Keras ops, those passing every Keras test
+on all 4 backends rise from 1 to 10. 8 of the 10 are genuine (they don't just call the native op), and 6 also
+pass our verifier. When our test-blind verifier picks from 8 samples, 13/53 pass, all genuine.
 
-Three model answers are released as `.patch` files. Our verifier caught answers that Keras's tests wrongly pass
+Three model answers are released as `.patch` files (not submitted upstream). Our verifier caught answers that Keras's tests wrongly pass
 (native passthroughs; a log2 arccosh). We reproduced open Keras bug #23702 (patch authored outside the model, with Claude; not model output) and found
 that OpenVINO's max/min ignore NaN.
 
@@ -96,7 +98,8 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
    (`REPAIR_RESULT.md`). Our data predicts this: its repair rows fix a single planted mutation, and the broken
    code is a median 93% similar to the fix ([dataset card](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)).
 5. **Synthetic vs real.** 88% on held-out synthetic tasks against 19% on real Keras ops. Of the 43 real-op
-   failures, 16 are shape, axis or indexing errors and 12 are numeric mismatches. The mostly synthetic training
+   failures, 35 are logic errors (16 shape, axis or indexing; 12 numeric; 5 dtype; 2 coding), by our reading of
+   each op's first failing test. The mostly synthetic training
    data covers these real-API rules thinly, which points to the next dataset ([dataset card](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)).
 
 ## Evidence for each judging criterion
@@ -105,7 +108,7 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
   - clean queue: 0 → 5 of 32 (2 of which pass Keras's tests but are wrong);
   - all 53 Keras ops: 1 → 10 strict (8 genuine; 6 also pass our verifier), or 13 with verified@8 (all 13 also
     pass our verifier);
-  - mean per-op NumPy Keras-test pass rate: 8.0% → 57.0%.
+  - mean per-op share of NumPy Keras tests passed, of those that ran: 8.0% → 57.0%.
 - **Quality and originality of the dataset:**
   - every synthetic task (643 of 679) passed 5 gates (values and dtypes on all 4 real backends; gradients and JIT on jax) before any of its rows was written;
   - leakage-checked against every eval and held-out op;

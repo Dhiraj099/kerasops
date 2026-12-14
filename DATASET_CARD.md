@@ -29,7 +29,7 @@ Every synthetic training task and held-out task passed 5 automated verification 
 - [Model on Hugging Face](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora)
 - [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier)
 - [One-click Kaggle reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
-- Project overview: `PROJECT_README.md` in this repository
+- Project overview: `PROJECT_README.md` in this repository (the code repository's `README.md`)
 
 **At a glance:**
 - **Results:** training Qwen3.5-4B on v4 (run 3) moves held-out v2 from 8 to 91 of 103. On the 53 real Keras

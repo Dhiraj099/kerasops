@@ -35,7 +35,7 @@ Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (
   - `arccosh` uses log2 instead of the natural log; Keras's only arccosh value test uses inputs ≤ 1.
   - `rgb_to_grayscale` returns float32 for integer images.
 
-  Our verifier rejects both, so 6 of the 10 pass both Keras's tests and our verifier.
+  Our verifier rejects both, as it does the 2 native passthroughs (`gcd`, `arctanh`), so 6 of the 10 pass both Keras's tests and our verifier.
 - **Three answers are released as ready-to-apply Keras `.patch` files** (not submitted upstream): `cdist`,
   `rsqrt` and `sinc`, with the code unedited apart from ruff formatting. Each passes every test for its op on all
   4 backends, and passes our test-blind verifier.
@@ -56,7 +56,7 @@ Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (
 - **Adaption tools:**
   - AutoScientist: 4 training runs, plus a pre-registered 27B attempt it refused;
   - Visualize: 5 charts of the training data and a row lookup;
-  - Adaptive Data: a pre-registered 300-row pilot, gated out because only 38% of its rewrites passed our checks.
+  - Adaptive Data: a pre-registered 300-row pilot, gated out because only 107 of 281 checkable rewrites (38%) passed our checks.
 
 ## Findings
 - **Test-based grading has blind spots.**
