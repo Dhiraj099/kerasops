@@ -4,11 +4,22 @@
 **KerasOps: a small open-weights model that writes Keras 3 backend-agnostic op fallbacks, graded by Keras's own tests**
 
 **Links:**
-- [Model (HF)](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora)
+- [Model (HF)](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) (LoRA adapter) · [merged full weights](https://huggingface.co/Bond789/kerasops-qwen3.5-4b)
 - Model on Kaggle: [KAGGLE_MODEL_URL]
 - [Dataset, code and every result](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)
 - [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier)
 - [One-click Kaggle reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
+
+![Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8](docs/headline.png)
+
+**Check it yourself in 2 minutes:**
+1. **Watch our verifier catch a bug that Keras's tests miss.** In the [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier), click
+   **Load preset** (`arccosh` is already selected), then **Verify**. It takes about a minute. Run 3's answer
+   passes Keras's own tests, but it uses log2 instead of the natural log, and our test-blind verifier rejects it.
+2. **Reproduce the results.** The [reproduction notebook](kaggle_reproduce.ipynb) downloads the released model and data,
+   regenerates the clean queue on a free Kaggle T4 and grades it (about 25 minutes).
+3. **Check any number.** [`docs/NUMBERS.md`](docs/NUMBERS.md) is regenerated from the raw graded files by
+   `scripts/final_numbers.py`.
 
 ## Brief description (for the form)
 KerasOps is an open-weights Qwen3.5-4B LoRA that writes Keras 3 backend-agnostic op fallbacks. This is the code a
@@ -27,7 +38,7 @@ Three model answers are released as `.patch` files (not submitted upstream). Our
 (native passthroughs; a log2 arccosh). We reproduced open Keras bug #23702 (patch authored outside the model, with Claude; not model output) and found
 that OpenVINO's max/min ignore NaN.
 
-Selection was pre-registered, and negative results are reported. Open weights, data, a Verifier Space and Kaggle
+Selection was pre-registered, and negative results are reported. Open weights (adapter and merged), data, a Verifier Space and Kaggle
 reproduction.
 
 ## The baseline
@@ -48,6 +59,8 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
 
 **In one line:** held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed, of those that ran, 8.0% → 57.0% (descriptive); ops passing *every* Keras test on all 4 backends 1 → 10 of 53 (8 genuine; 6 also pass our verifier); and with verified@8 the system answers 18 of 53 ops, and 13 of those (72%) pass Keras's tests and our verifier, abstaining on the other 35.
 
+**Uncertainty** (Wilson 95% intervals; exact paired McNemar tests against the base model, computed after the fact; selection used only the pre-registered rule): held-out 91/103 (80.7–93.2%), with 83 tasks passing only with run 3 and none only with the base (p ≈ 2×10⁻²⁵); all 53 Keras ops 10/53 (10.6–31.4%), 9 against 0 (p = 0.004).
+
 - **Held-out tasks are graded by our 5 checks** (contract, values and dtypes on all 4 backends; gradients and JIT on jax), because synthetic ops have no Keras tests.
 - **¹ Two passes are not right.** `arccosh` (log2 instead of the natural log) and `rgb_to_grayscale` (float32 for
   integer images) pass Keras's tests but are wrong. Our verifier rejects both. The counts are the pre-registered
@@ -66,6 +79,21 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
   - A fifth, a pre-registered 27B run on the same data, was refused before it started: 27–35B models need at least
     10,000 rows, and ours has 2,298.
   - The one larger model accepted, gpt-oss-20b, is a different family, so we did not run it.
+Every AutoScientist run, for cross-checking against Adaption's logs. We fixed LoRA and loss on answers only;
+AutoScientist chose the rest. Selection followed the pre-registered chain: the original protocol picked run 2a on
+held-out v1 (`SELECTION_RESULT.md`), then Addendum 2 compared only run 3 with run 2a on held-out v2
+(`SELECTION_RESULT_2.md`). No pair of trained runs differs significantly on either held-out set.
+
+| Run | AutoScientist run id | Base | Data | Settings AutoScientist chose | Adaption win rate | Held-out v1 / v2 | 53 Keras ops, strict (genuine) |
+|---|---|---|---|---|---:|---:|---:|
+| 1 | `da0f12cb-b9f5-4d6d-9d61-7b368e87760a` | Qwen3.5-4B | v2, 1,494 rows | LoRA r 32, 3 epochs, lr 5e-5 | 0.6241 | 87/128 · 94/103 | 7 (6) |
+| 2a | `40f3b0b4-8f63-4a84-95b4-469abb7f5c2d` | Qwen3.5-4B | v3, 1,818 rows | LoRA r 32, 3 epochs, lr 1e-4 | 0.6791 | 93/128 · 88/103 | 12 (9) |
+| 2b | `21dffc53-2890-4327-96ef-cdb83908e360` | Qwen3.5-9B | v3, 1,818 rows | LoRA r 16, 6 epochs, lr 1e-4 | 0.6383 | 89/128 · 86/103 | 12 (11) |
+| **3 (selected)** | `ac601297-09c4-4d1e-a620-27028f0a2935` | Qwen3.5-4B | v4, 2,298 rows | LoRA r 32, 3 epochs, lr 1.5e-4 (stopped after 2 of 3 rounds) | 0.6602 | 91/128 · 91/103 | 10 (8) |
+| 27B attempt | none: refused before a run was created | Qwen3.6-27B | v4, 2,298 rows | needs at least 10,000 rows | – | – | – |
+| *Base 4B* | – | Qwen3.5-4B | – | – | – | 0/128 · 8/103 | 1 (1) |
+| *Base 9B* | – | Qwen3.5-9B | – | – | – | 0/128 · 0/103 | 0 |
+
 - **Visualize:** 5 charts of the training data (its growth from v2 to v4, and code features by family and kind)
   and a row lookup, each number checked against the CSV (`visualize/`).
 - **Adaptive Data:** a pre-registered 300-row pilot with a stop gate.
@@ -149,6 +177,7 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
 
 ## Links
 - **Model (LoRA, open weights):** https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora · Kaggle: [KAGGLE_MODEL_URL]
+- **Merged full weights:** https://huggingface.co/Bond789/kerasops-qwen3.5-4b
 - **Dataset, code and every result:** https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops
 - **Verifier Space** (Keras's tests on numpy and jax, plus the passthrough check and our test-blind verifier):
   https://huggingface.co/spaces/Bond789/kerasops-verifier

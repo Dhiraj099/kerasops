@@ -59,6 +59,8 @@ def merged_card(card: str, check: dict | None) -> str:
 
 
 SWAPS = [
+    ("**Merged full weights** (no PEFT needed): [Bond789/kerasops-qwen3.5-4b](https://huggingface.co/Bond789/kerasops-qwen3.5-4b).\n\n",
+     ""),
     ("A LoRA adapter for `Qwen/Qwen3.5-4B`, trained with",
      "Run 3's LoRA adapter for `Qwen/Qwen3.5-4B`, merged into the base weights. The adapter was trained with"),
     ('from peft import PeftModel\n'

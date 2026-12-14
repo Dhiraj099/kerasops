@@ -26,10 +26,12 @@ A curated SFT dataset (**v2: 1,494 rows**; **v3: 1,818 rows**; **v4: 2,298 rows*
 Every synthetic training task and held-out task passed 5 automated verification gates on **4 real Keras 3 backends** (`numpy`, `jax`, `mlx`, `openvino`): contract (Gate 1), values (Gate 2) and dtypes (Gate 4) on all 4, gradients (Gate 3) and JIT (Gate 5) on jax, on `keras@5c5480d`.
 
 **Links:**
-- [Model on Hugging Face](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora)
+- [Model on Hugging Face](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) (LoRA adapter) · [merged full weights](https://huggingface.co/Bond789/kerasops-qwen3.5-4b)
 - [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier)
 - [One-click Kaggle reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
 - Project overview: `PROJECT_README.md` in this repository (the code repository's `README.md`)
+
+![Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8](docs/headline.png)
 
 **At a glance:**
 - **Results:** training Qwen3.5-4B on v4 (run 3) moves held-out v2 from 8 to 91 of 103. On the 53 real Keras
@@ -72,7 +74,11 @@ Every synthetic training task and held-out task passed 5 automated verification 
 | `mutations_v4.py` repairs (`synth_catalog_*`, `synth_templates`) | +297 | One verifier-rejected mutation of a verified helper per task, paired with the verifier report and the verified code |
 | **v4 Total** | **2,298** | **679 unique target ops; repair share 42.5%** |
 
-Facet view for Adaption Visualize: `data/visualize_v4.csv` (charts in `visualize/`).
+Facet view for Adaption Visualize: `data/visualize_v4.csv` (charts in `visualize/`). Two of the charts, made in Adaption Visualize from plain-language questions, show how the training data grew from v2 to v4 and which kinds of repair each version added:
+
+![Adaption Visualize: rows by family and data version](visualize/1_family_by_version.png)
+
+![Adaption Visualize: repair families by data version](visualize/3_repair_family_by_version.png)
 
 ### Held-Out v2 Construction & Timeline (`data/dataset_notes_v4.md`)
 - **Held-out v2 (`data/tasks_heldout_v2.jsonl`, 103 tasks):** Written to held-out v1's recipe and domain mix (physics, chemistry, finance, statistics, signal processing, geometry, biology; ~30% singular-point tasks) and verified on all 4 backends (25 candidates removed for training-concept overlap, v1 variants, code overlap, or verification failure; `data/heldout_v2_exclusions.json`). Not described as blind-authored because the authors had read v1's error analysis; the safeguard is order and recipe.

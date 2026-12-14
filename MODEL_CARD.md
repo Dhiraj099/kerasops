@@ -62,6 +62,48 @@ That fallback is what a new backend needs when it doesn't implement the op nativ
 test suite** runs on 4 backends: numpy, jax, mlx and openvino. An op passes only if every collected test passes
 on all 4 backends. Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (contract, values and dtypes on all 4 backends; gradients and JIT on jax).
 
+**Merged full weights** (no PEFT needed): [Bond789/kerasops-qwen3.5-4b](https://huggingface.co/Bond789/kerasops-qwen3.5-4b).
+
+![Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/resolve/main/docs/headline.png)
+
+**Check it yourself in 2 minutes:**
+1. **Watch our verifier catch a bug that Keras's tests miss.** In the [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier), click
+   **Load preset** (`arccosh` is already selected), then **Verify**. It takes about a minute. Run 3's answer
+   passes Keras's own tests, but it uses log2 instead of the natural log, and our test-blind verifier rejects it.
+2. **Reproduce the results.** The [reproduction notebook](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb) downloads the released model and data,
+   regenerates the clean queue on a free Kaggle T4 and grades it (about 25 minutes).
+3. **Check any number.** [`docs/NUMBERS.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md) is regenerated from the raw graded files by
+   `scripts/final_numbers.py`.
+
+**Before and after, on a real Keras op (`sinc`).** The base model's answer adds imports, including NumPy,
+which a backend-agnostic helper must not use. Spliced into Keras, they break Keras's own import, so none of the
+14 `sinc` tests can run. Run 3's answer passes all 14 on numpy, jax, mlx and openvino, and our verifier. It is
+released as a ready-to-apply patch (`patches/sinc.patch`).
+
+```python
+# Base Qwen3.5-4B: Keras fails to import (circular import), and NumPy is not allowed in a fallback
+import keras.backend as backend
+from keras.src import dtypes
+from keras.src.config import config
+import numpy as np
+...
+```
+
+```python
+# KerasOps (run 3): passes every Keras sinc test on 4 backends
+def _sinc(x):
+    if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "sinc"):
+        return backend.ops.numpy.sinc(x)
+    x = backend.ops.convert_to_tensor(x)
+    dtype = dtypes.promote_to_float_dtype(x.dtype)
+    x = backend.ops.cast(x, dtype)
+    zero = backend.ops.cast(0.0, dtype)
+    is_zero = backend.ops.numpy.equal(x, zero)
+    safe_x = backend.ops.numpy.where(is_zero, backend.ops.numpy.ones_like(x), x)
+    out = backend.ops.numpy.divide(backend.ops.numpy.sin(backend.ops.numpy.multiply(safe_x, python_math.pi)), backend.ops.numpy.multiply(safe_x, python_math.pi))
+    return backend.ops.numpy.where(is_zero, backend.ops.numpy.ones_like(out), out)
+```
+
 *File names on this card refer to the dataset repository,
 [`Bond789/kerasops-backend-agnostic-ops`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops).*
 
@@ -72,6 +114,8 @@ on all 4 backends. Held-out synthetic ops have no Keras tests, so they are grade
 | This model + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%), all genuine** |
 
 **In one line:** held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed, of those that ran, 8.0% → 57.0% (descriptive); ops passing *every* Keras test on all 4 backends 1 → 10 of 53 (8 genuine; 6 also pass our verifier); and with verified@8 the system answers 18 of 53 ops, and 13 of those (72%) pass Keras's tests and our verifier, abstaining on the other 35.
+
+**Uncertainty** (Wilson 95% intervals; exact paired McNemar tests against the base model, computed after the fact; selection used only the pre-registered rule): held-out 91/103 (80.7–93.2%), with 83 tasks passing only with run 3 and none only with the base (p ≈ 2×10⁻²⁵); all 53 Keras ops 10/53 (10.6–31.4%), 9 against 0 (p = 0.004).
 
 - **What the 53 are:** the 32 clean-queue ops, 4 "exposed" ops close to training functions, and 17 "recent
   gold" ops merged after the training cut-off.

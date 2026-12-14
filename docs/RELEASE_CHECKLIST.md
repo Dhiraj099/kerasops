@@ -14,9 +14,13 @@ Order matters: results → final cards → audit → private upload → check �
      Space show the verifier's verdict beside Keras's, so `arccosh` and `rgb_to_grayscale` are visibly flagged.
    - Then a final re-audit and the final kops zip.
 4. **Model (HF + Kaggle).** On Kaggle, upload the final zip as a dataset and attach it with `adapter-r3`.
-   Run `kaggle_release_adapter.ipynb` (`TAG = 'r3'`). For the Kaggle Model, set
+   Run `kaggle_release_adapter.ipynb` (`TAG = 'r3'`) in a **GPU T4** session. For the Kaggle Model, set
    `KAGGLE_HANDLE = '<kaggle-username>/kerasops-qwen3.5-4b/transformers/lora'` and paste
    `KAGGLE_MODEL_DESCRIPTION.md` into its description.
+   - Steps 6–8 of the notebook merge the adapter into the base weights, check the merged model against the
+     adapter and run 3's recorded greedy answers (the upload is refused if they disagree), and upload
+     `Bond789/kerasops-qwen3.5-4b` plus a `merged` variation of the Kaggle Model.
+   - Send Claude the printed `MERGED CHECK` line; it goes into `runs/merged_check.json` and the cards.
 5. **Dataset + Space (HF).** Run `kaggle_publish.ipynb` with `MAKE_PUBLIC = False`, then open the three
    pages and click around.
 6. **Kaggle notebook.** Import `kaggle_reproduce.ipynb` into Kaggle and save a version. It must run
@@ -30,8 +34,11 @@ Order matters: results → final cards → audit → private upload → check �
    placeholder is left. Set the Kaggle model and notebook to Public.
 9. **Clean-room check, after everything is public (Dec 13–14), logged out / incognito:**
    - every link in README, MODEL_CARD and DATASET_CARD;
-   - the Space with run 3's `sinc` (passes) and run 2a's `cross` (flagged not genuine);
+   - the Space: the `arccosh` preset (Keras's tests pass, the verifier rejects it), run 3's `sinc` (passes) and
+     run 2a's `cross` (flagged not genuine);
+   - the merged weights load with `AutoModelForCausalLM` from the public repo;
    - `kaggle_reproduce.ipynb` in a fresh session with **no secrets attached and no private inputs**: it must
-     download everything from the public HF repos and run end-to-end.
+     download everything from the public HF repos and run end-to-end. Save the version with its outputs; Claude
+     then points the cards' "Reproduce the results" link at the saved Kaggle notebook.
 10. **Submit on HackCulture:** the brief description (`HACKCULTURE_SUBMISSION.md`, "Brief description"), the
     Kaggle link and the HF link, plus GitHub and Space as extra URLs.
