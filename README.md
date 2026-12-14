@@ -11,27 +11,35 @@
 
 ![Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8](docs/headline.png)
 
-**Check it yourself in 2 minutes:**
+**Check it yourself:**
 1. **Watch our verifier catch a bug that Keras's tests miss.** In the [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier), click
    **Load preset** (`arccosh` is already selected), then **Verify**. It takes about a minute. Run 3's answer
    passes Keras's own tests, but it uses log2 instead of the natural log, and our test-blind verifier rejects it.
 2. **Reproduce the results.** The [reproduction notebook](kaggle_reproduce.ipynb) downloads the released model and data,
-   regenerates the clean queue on a free Kaggle T4 and grades it (about 25 minutes).
+   regenerates the clean queue on a free Kaggle T4 and grades it on numpy and jax (about 25 minutes).
 3. **Check any number.** [`docs/NUMBERS.md`](docs/NUMBERS.md) is regenerated from the raw graded files by
    `scripts/final_numbers.py`.
 
-**Before and after, on a real Keras op (`sinc`).** The base model's answer adds imports, including NumPy,
-which a backend-agnostic helper must not use. Spliced into Keras, they break Keras's own import, so none of the
-14 `sinc` tests can run. Run 3's answer passes all 14 on numpy, jax, mlx and openvino, and our verifier. It is
-released as a ready-to-apply patch (`patches/sinc.patch`).
+**Before and after, on a real Keras op (`sinc`).** The base model's answer imports a module that does not
+exist (`keras.src.dtypes`), so Keras fails to import and none of the 14 `sinc` tests can run. With its imports
+removed, it still fails 12 of the 14, because it calls `backend.constant`, which does not exist either. It also
+imports NumPy, which a backend-agnostic helper must not use. Run 3's answer passes all 14 on numpy, jax, mlx and
+openvino, and our verifier. It is released as a ready-to-apply patch (`patches/sinc.patch`).
 
 ```python
-# Base Qwen3.5-4B: Keras fails to import (circular import), and NumPy is not allowed in a fallback
+# Base Qwen3.5-4B (excerpt; comments ours)
+import math
+
 import keras.backend as backend
-from keras.src import dtypes
+from keras.src import dtypes          # no such module: Keras fails to import
 from keras.src.config import config
-import numpy as np
-...
+
+import numpy as np                    # not allowed in a backend-agnostic fallback
+
+def _sinc(x):
+    ...
+    pi = backend.constant(math.pi, dtype=dtype)   # no such function
+    ...
 ```
 
 ```python
@@ -75,7 +83,13 @@ Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** clean-queue Keras ops right.
 
 **In one line:** held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed, of those that ran, 8.0% → 57.0% (descriptive); ops passing *every* Keras test on all 4 backends 1 → 10 of 53 (8 genuine; 6 also pass our verifier); and with verified@8 the system answers 18 of 53 ops, and 13 of those (72%) pass Keras's tests and our verifier, abstaining on the other 35.
 
-**Uncertainty** (Wilson 95% intervals; exact paired McNemar tests against the base model, computed after the fact; selection used only the pre-registered rule): held-out 91/103 (80.7–93.2%), with 83 tasks passing only with run 3 and none only with the base (p ≈ 2×10⁻²⁵); all 53 Keras ops 10/53 (10.6–31.4%), 9 against 0 (p = 0.004).
+**Uncertainty** (Wilson 95% intervals; exact paired McNemar tests against the base model, computed after the fact; selection used only the pre-registered rule):
+- held-out v2: 91/103 (80.7–93.2%); 83 tasks pass only with run 3 and none only with the base (p ≈ 2×10⁻²⁵);
+- all 53 Keras ops, strict: 10/53 (10.6–31.4%); 9 against 0 (p = 0.004). Counting genuine passes only, 7 against 0
+  (p = 0.016). Counting only passes our verifier also accepts, 5 against 0 (p = 0.06, not significant at 0.05);
+- clean queue (32), strict: 5 against 0 (p = 0.06, not significant at 0.05);
+- the verified@8 system: 13/53 (14.9–37.6%) against the base model's 1/53 with the same system; 12 against 0
+  (p = 0.0005).
 
 - **What the 53 are:** the 32 clean-queue ops, 4 "exposed" ops that are close to training functions, and
   17 "recent gold" ops whose helpers were merged after our training cut-off.

@@ -124,11 +124,33 @@ def main():
                            "r3": [k2 := sum(r3["strict"].values()), 53, wilson(k2, 53)],
                            "paired": paired(b4["strict"], r3["strict"])},
           "clean32_strict_r3": [k3 := sum(r3["strict"][t] for t in clean), 32, wilson(k3, 32)],
+          "clean32_strict_paired": paired({t: b4["strict"][t] for t in clean}, {t: r3["strict"][t] for t in clean}),
           "verified8_all53_r3": [v8["all_53"]["strict"], 53, wilson(v8["all_53"]["strict"], 53)],
           "verified8_precision_r3": [out["verified_at_k"]["r3"]["accepted_pass_keras"],
                                      out["verified_at_k"]["r3"]["accepted"],
                                      wilson(out["verified_at_k"]["r3"]["accepted_pass_keras"],
                                             out["verified_at_k"]["r3"]["accepted"])]}
+    # the same 53-op comparison, counting only genuine passes, and only passes the frozen verifier also accepts
+    gen = {n: {t: ok and t not in out["models"][n]["passthrough_passes"] for t, ok in per_task[n]["strict"].items()}
+           for n in ("Base 4B", "Run 3")}
+    st["all53_genuine_paired"] = paired(gen["Base 4B"], gen["Run 3"])
+    vb, vr = verifier_ok("base4b"), verifier_ok("r3")
+    st["all53_strict_and_verifier_paired"] = paired({t: ok and vb[t] for t, ok in b4["strict"].items()},
+                                                    {t: ok and vr[t] for t, ok in r3["strict"].items()})
+    v8p = {t: set(out["verified_at_k"][t]["passing_ops"]) for t in ("base4b", "r3")}
+    st["verified8_all53_paired"] = paired({t: t in v8p["base4b"] for t in tasks}, {t: t in v8p["r3"] for t in tasks})
+    # every pair of trained runs on both held-out sets (exact McNemar)
+    runs = ["Run 1", "Run 2a", "Run 2b", "Run 3"]
+    pairs = []
+    for i, a in enumerate(runs):
+        for b in runs[i + 1:]:
+            h1a = {r["task_id"]: r["passed"] for r in jl(MODELS[a][3])}
+            h1b = {r["task_id"]: r["passed"] for r in jl(MODELS[b][3])}
+            pairs.append({"a": a, "b": b, "heldout_v1": paired(h1a, h1b),
+                          "heldout_v2": paired(per_task[a]["hv2"], per_task[b]["hv2"])})
+    st["trained_run_pairs"] = pairs
+    st["trained_run_pairs_min_p"] = min(min(x["heldout_v1"]["p_exact_mcnemar"], x["heldout_v2"]["p_exact_mcnemar"])
+                                        for x in pairs)
     out["uncertainty"] = st
     out["repair_at_k"] = {t: json.load(open(R / f"repair_report_{t}.json")) for t in ("r3", "base4b")}
     (ROOT / "docs").mkdir(exist_ok=True)
@@ -159,6 +181,15 @@ def main():
         L.append(f"- **{label}:** base {u['base4b'][0]}/{u['base4b'][1]} ({u['base4b'][2][0]}-{u['base4b'][2][1]}%) -> "
                  f"run 3 {u['r3'][0]}/{u['r3'][1]} ({u['r3'][2][0]}-{u['r3'][2][1]}%); "
                  f"{pr['b_only']} tasks pass only with run 3, {pr['a_only']} only with base; p = {pr['p_exact_mcnemar']:.2g}")
+    for key, label in (("all53_genuine_paired", "All 53 Keras ops, genuine passes only"),
+                       ("all53_strict_and_verifier_paired", "All 53 Keras ops, passes the verifier also accepts"),
+                       ("clean32_strict_paired", "Clean queue (32), strict"),
+                       ("verified8_all53_paired", "All 53 Keras ops, verified@8 system (base 4B with the same system)")):
+        pr = st[key]
+        L.append(f"- **{label}:** base {pr['a']} -> run 3 {pr['b']}; {pr['b_only']} only with run 3, {pr['a_only']} only "
+                 f"with base; p = {pr['p_exact_mcnemar']:.2g}")
+    L.append(f"- **Trained runs against each other** (runs 1, 2a, 2b, 3; all 6 pairs on held-out v1 and v2): smallest "
+             f"p = {st['trained_run_pairs_min_p']:.2g}, so no pair differs significantly.")
     for key, label in (("clean32_strict_r3", "Run 3, clean queue, strict"), ("verified8_all53_r3", "Run 3 + verified@8, all 53"),
                        ("verified8_precision_r3", "Run 3 + verified@8, accepted answers that pass Keras's tests")):
         k, n, ci = st[key]
@@ -249,7 +280,8 @@ def write_bench(out, tasks, per_task):
         bold = "**" if name == "Run 3" else ""
         B.append(f"| {bold}{name}{bold} | {note} | {fmt(h2)} | {fmt(h1)} | {st_} | {gen} | {fmt(both)} |")
     B += ["", "- Rows are not ranked: the trained runs do not differ significantly from each other on either held-out set",
-          "  (exact McNemar, `SELECTION_RESULT.md`, `SELECTION_RESULT_2.md`). Run 3 was selected on held-out v2 before",
+          f"  (exact McNemar for all 6 run pairs on both held-out sets, smallest p = {out['uncertainty']['trained_run_pairs_min_p']:.2g};",
+          "  `docs/NUMBERS.md`). Run 3 was selected on held-out v2 before",
           "  any of its Keras-op results existed; runs 2a and 2b score slightly higher on the real ops, which is reported",
           "  and not acted on (protocol rule 4).",
           "- Run 3 with verified@8 (8 samples, the first one the verifier accepts) reaches 13/53 strict, all genuine;",

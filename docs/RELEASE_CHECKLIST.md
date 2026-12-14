@@ -21,6 +21,8 @@ Order matters: results → final cards → audit → private upload → check �
      adapter and run 3's recorded greedy answers (the upload is refused if they disagree), and upload
      `Bond789/kerasops-qwen3.5-4b` plus a `merged` variation of the Kaggle Model.
    - Send Claude the printed `MERGED CHECK` line; it goes into `runs/merged_check.json` and the cards.
+   - If the check fails (`FAIL`, nothing uploaded), tell Claude: the merged-weights links and "adapter and merged"
+     come out of the cards before anything goes public.
 5. **Dataset + Space (HF).** Run `kaggle_publish.ipynb` with `MAKE_PUBLIC = False`, then open the three
    pages and click around.
 6. **Kaggle notebook.** Import `kaggle_reproduce.ipynb` into Kaggle and save a version. It must run

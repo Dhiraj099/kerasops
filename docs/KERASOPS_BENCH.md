@@ -33,7 +33,8 @@ keras-mlx@ccf75b0, keras-openvino@89acd6a.
 | Run 2b | data v3 | 86/103 | 89/128 | 12 | 11 | 9 |
 
 - Rows are not ranked: the trained runs do not differ significantly from each other on either held-out set
-  (exact McNemar, `SELECTION_RESULT.md`, `SELECTION_RESULT_2.md`). Run 3 was selected on held-out v2 before
+  (exact McNemar for all 6 run pairs on both held-out sets, smallest p = 0.12;
+  `docs/NUMBERS.md`). Run 3 was selected on held-out v2 before
   any of its Keras-op results existed; runs 2a and 2b score slightly higher on the real ops, which is reported
   and not acted on (protocol rule 4).
 - Run 3 with verified@8 (8 samples, the first one the verifier accepts) reaches 13/53 strict, all genuine;

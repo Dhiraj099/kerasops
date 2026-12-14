@@ -25,7 +25,7 @@ plt.rcParams.update({"font.family": ["Inter", "DejaVu Sans"], "font.size": 10, "
                      "axes.edgecolor": INK2, "axes.labelcolor": INK2, "xtick.color": INK, "ytick.color": INK2})
 
 panels = [
-    ("Held-out synthetic ops (103)\ngraded by our 5 checks on 4 backends",
+    ("Held-out synthetic ops (103)\ngraded by our 5 checks",
      [("Base\nQwen3.5-4B", u["heldout_v2"]["base4b"], BASE), ("KerasOps\n(run 3)", u["heldout_v2"]["r3"], RUN3)]),
     ("Real Keras ops (53)\ngraded by Keras's own tests on 4 backends",
      [("Base\nQwen3.5-4B", u["all53_strict"]["base4b"], BASE), ("KerasOps\n(run 3)", u["all53_strict"]["r3"], RUN3),
@@ -62,8 +62,9 @@ fig.subplots_adjust(top=0.78)
 fig.text(0.06, 0.985, "KerasOps: ops whose generated fallback passes, base model vs fine-tuned", ha="left", va="top",
          fontsize=13, fontweight="semibold", color=INK)
 fig.text(0.06, -0.075,
-         "Whiskers: Wilson 95% intervals. A Keras op passes only if every Keras test passes on numpy, jax, mlx and "
-         "openvino.\nRun 3's 10 include 2 that call the native op and 2 that Keras's tests accept but are wrong; "
+         "Whiskers: Wilson 95% intervals. Held-out checks: contract, values and dtypes on numpy, jax, mlx and openvino; "
+         "gradients and JIT on jax.\nA Keras op passes only if every Keras test passes on numpy, jax, mlx and openvino. "
+         "\nRun 3's 10 include 2 that call the native op and 2 that Keras's tests accept but are wrong; "
          "verified@8 (8 samples, first one our\ntest-blind verifier accepts) gives 13, all genuine. "
          "Source: docs/NUMBERS.md.", fontsize=8, color=INK2, ha="left", va="top", linespacing=1.45)
 out = ROOT / "docs/headline.png"

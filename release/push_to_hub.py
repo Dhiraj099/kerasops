@@ -107,7 +107,13 @@ def main():
             assert (src / need).exists(), f"{need} not found in {src}"
             folder = Path(tmp) / "repo"
             shutil.copytree(src, folder)
-            shutil.copy2(ROOT / "MODEL_CARD.md", folder / "README.md")
+            if a.what == "model":
+                shutil.copy2(ROOT / "MODEL_CARD.md", folder / "README.md")
+            else:   # the merged repo gets its own card (merged-weights note, transformers metadata)
+                import subprocess, sys
+                chk = folder / "merged_check.json"
+                subprocess.run([sys.executable, str(ROOT / "release/make_merged_card.py"), "--out", str(folder / "README.md")]
+                               + (["--check", str(chk)] if chk.exists() else []), check=True)
         api.upload_folder(repo_id=a.repo, folder_path=str(folder), repo_type=repo_type,
                           commit_message=f"KerasOps {a.what} upload")
     print(f"done: https://huggingface.co/{'datasets/' if repo_type == 'dataset' else ''}{a.repo}")

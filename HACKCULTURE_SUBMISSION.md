@@ -10,15 +10,15 @@
 - [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier)
 - [One-click Kaggle reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
 
-![Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8](docs/headline.png)
+![Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/resolve/main/docs/headline.png)
 
-**Check it yourself in 2 minutes:**
+**Check it yourself:**
 1. **Watch our verifier catch a bug that Keras's tests miss.** In the [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier), click
    **Load preset** (`arccosh` is already selected), then **Verify**. It takes about a minute. Run 3's answer
    passes Keras's own tests, but it uses log2 instead of the natural log, and our test-blind verifier rejects it.
-2. **Reproduce the results.** The [reproduction notebook](kaggle_reproduce.ipynb) downloads the released model and data,
-   regenerates the clean queue on a free Kaggle T4 and grades it (about 25 minutes).
-3. **Check any number.** [`docs/NUMBERS.md`](docs/NUMBERS.md) is regenerated from the raw graded files by
+2. **Reproduce the results.** The [reproduction notebook](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb) downloads the released model and data,
+   regenerates the clean queue on a free Kaggle T4 and grades it on numpy and jax (about 25 minutes).
+3. **Check any number.** [`docs/NUMBERS.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md) is regenerated from the raw graded files by
    `scripts/final_numbers.py`.
 
 ## Brief description (for the form)
@@ -59,7 +59,13 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
 
 **In one line:** held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed, of those that ran, 8.0% → 57.0% (descriptive); ops passing *every* Keras test on all 4 backends 1 → 10 of 53 (8 genuine; 6 also pass our verifier); and with verified@8 the system answers 18 of 53 ops, and 13 of those (72%) pass Keras's tests and our verifier, abstaining on the other 35.
 
-**Uncertainty** (Wilson 95% intervals; exact paired McNemar tests against the base model, computed after the fact; selection used only the pre-registered rule): held-out 91/103 (80.7–93.2%), with 83 tasks passing only with run 3 and none only with the base (p ≈ 2×10⁻²⁵); all 53 Keras ops 10/53 (10.6–31.4%), 9 against 0 (p = 0.004).
+**Uncertainty** (Wilson 95% intervals; exact paired McNemar tests against the base model, computed after the fact; selection used only the pre-registered rule):
+- held-out v2: 91/103 (80.7–93.2%); 83 tasks pass only with run 3 and none only with the base (p ≈ 2×10⁻²⁵);
+- all 53 Keras ops, strict: 10/53 (10.6–31.4%); 9 against 0 (p = 0.004). Counting genuine passes only, 7 against 0
+  (p = 0.016). Counting only passes our verifier also accepts, 5 against 0 (p = 0.06, not significant at 0.05);
+- clean queue (32), strict: 5 against 0 (p = 0.06, not significant at 0.05);
+- the verified@8 system: 13/53 (14.9–37.6%) against the base model's 1/53 with the same system; 12 against 0
+  (p = 0.0005).
 
 - **Held-out tasks are graded by our 5 checks** (contract, values and dtypes on all 4 backends; gradients and JIT on jax), because synthetic ops have no Keras tests.
 - **¹ Two passes are not right.** `arccosh` (log2 instead of the natural log) and `rgb_to_grayscale` (float32 for
@@ -79,10 +85,13 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
   - A fifth, a pre-registered 27B run on the same data, was refused before it started: 27–35B models need at least
     10,000 rows, and ours has 2,298.
   - The one larger model accepted, gpt-oss-20b, is a different family, so we did not run it.
-Every AutoScientist run, for cross-checking against Adaption's logs. We fixed LoRA and loss on answers only;
-AutoScientist chose the rest. Selection followed the pre-registered chain: the original protocol picked run 2a on
-held-out v1 (`SELECTION_RESULT.md`), then Addendum 2 compared only run 3 with run 2a on held-out v2
-(`SELECTION_RESULT_2.md`). No pair of trained runs differs significantly on either held-out set.
+
+Every AutoScientist run, for cross-checking against Adaption's logs. Selection followed the pre-registered chain:
+the original protocol picked run 2a on held-out v1 (`SELECTION_RESULT.md`), then Addendum 2 compared only run 3
+with the incumbent, run 2a, on held-out v2 (`SELECTION_RESULT_2.md`). So run 1, despite the highest held-out v2
+count, was not a candidate at that step. No pair of trained runs differs significantly on either held-out set
+(smallest exact McNemar p = 0.12, `docs/NUMBERS.md`). Win rates come from Adaption's own judge on a split of each
+run's own training data, so they are not comparable across runs.
 
 | Run | AutoScientist run id | Base | Data | Settings AutoScientist chose | Adaption win rate | Held-out v1 / v2 | 53 Keras ops, strict (genuine) |
 |---|---|---|---|---|---:|---:|---:|
@@ -90,9 +99,9 @@ held-out v1 (`SELECTION_RESULT.md`), then Addendum 2 compared only run 3 with ru
 | 2a | `40f3b0b4-8f63-4a84-95b4-469abb7f5c2d` | Qwen3.5-4B | v3, 1,818 rows | LoRA r 32, 3 epochs, lr 1e-4 | 0.6791 | 93/128 · 88/103 | 12 (9) |
 | 2b | `21dffc53-2890-4327-96ef-cdb83908e360` | Qwen3.5-9B | v3, 1,818 rows | LoRA r 16, 6 epochs, lr 1e-4 | 0.6383 | 89/128 · 86/103 | 12 (11) |
 | **3 (selected)** | `ac601297-09c4-4d1e-a620-27028f0a2935` | Qwen3.5-4B | v4, 2,298 rows | LoRA r 32, 3 epochs, lr 1.5e-4 (stopped after 2 of 3 rounds) | 0.6602 | 91/128 · 91/103 | 10 (8) |
-| 27B attempt | none: refused before a run was created | Qwen3.6-27B | v4, 2,298 rows | needs at least 10,000 rows | – | – | – |
+| 27B attempt | none: refused before a run was created (27–35B models need at least 10,000 rows) | Qwen3.6-27B | v4, 2,298 rows | – | – | – | – |
 | *Base 4B* | – | Qwen3.5-4B | – | – | – | 0/128 · 8/103 | 1 (1) |
-| *Base 9B* | – | Qwen3.5-9B | – | – | – | 0/128 · 0/103 | 0 |
+| *Base 9B* | – | Qwen3.5-9B | – | – | – | 0/128 · 0/103 | 0 (0) |
 
 - **Visualize:** 5 charts of the training data (its growth from v2 to v4, and code features by family and kind)
   and a row lookup, each number checked against the CSV (`visualize/`).
