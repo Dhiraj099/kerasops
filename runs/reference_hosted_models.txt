@@ -1,0 +1,16 @@
+# Output of scripts/adaption_reference.py on Dhiraj's computer, 2026-12-15 00:39 IST (adaption SDK 0.21.0),
+# as pasted by Dhiraj. The addendum-5 rule (largest Qwen3.5 model) picked qwen3.5-397b.
+Hosted models:
+  qwen3.5-397b                                              397.0B  Qwen 3.5 397B
+  qwen-SEA-LION-v5-397b-a17b-plus                           397.0B  Qwen-SEA-LION-v5-397B-A17B-Plus
+  nemotron-SEA-LION-v4.8-120b-a12b                          120.0B  Nemotron-SEA-LION-v4.8-120B-A12B
+  gemma-4-31b-it                                             31.0B  Gemma 4 31B Instruct
+  qwen3.8-27b                                                27.0B  Qwen 3.8 27B
+  gemma-4-26b-a4b-it                                         26.0B  Gemma 4 26B A4B Instruct
+  glm-5.3-flash                                               0.0B  GLM 5.3 Flash
+  glm-5.2                                                     0.0B  GLM 5.2
+  deepseek-v4-flash                                           0.0B  DeepSeek V4 Flash
+  deepseek-v4.1-flash-1017                                    0.0B  DeepSeek V4.1 Flash
+
+Reference model: qwen3.5-397b  (picked by the addendum's rule)
+156 tasks, 0 already done, 156 to go -> runs/completions_ref_qwen3.5_397b.jsonl

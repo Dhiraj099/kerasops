@@ -63,7 +63,7 @@ def stage_dataset(tmp):
                            + glob.glob(str(ROOT / "runs/results_table*")) + glob.glob(str(ROOT / "runs/baseline_*.json"))
                            + glob.glob(str(ROOT / "runs/run*_adaption_result.json")) + glob.glob(str(ROOT / "runs/*error_analysis.md"))
                            + glob.glob(str(ROOT / "runs/tf_reference_check_*.jsonl")) + glob.glob(str(ROOT / "runs/verifier_*.jsonl"))
-                           + [str(ROOT / "runs/oracle_results.jsonl"), str(ROOT / "runs/merged_check.json")]))
+                           + [str(ROOT / "runs/oracle_results.jsonl"), str(ROOT / "runs/merged_check.json"), str(ROOT / "runs/reference_hosted_models.txt")]))
     for f in [str(Path(x).relative_to(ROOT)) for x in run_files if "selftest" not in x and "sanity" not in x and "rsqrt_check" not in x and "gold3" not in x]:
         p = ROOT / f
         if p.exists():
