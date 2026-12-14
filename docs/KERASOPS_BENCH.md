@@ -31,6 +31,8 @@ keras-mlx@ccf75b0, keras-openvino@89acd6a.
 | **Run 3** | data v4; **selected** by the pre-registered rule (held-out v2, against run 2a) | 91/103 | 91/128 | 10 | 8 | 6 |
 | Base 9B | base model | 0/103 | 0/128 | 0 | 0 | 0 |
 | Run 2b | data v3 | 86/103 | 89/128 | 12 | 11 | 9 |
+| Reference: qwen3.5-397b, as asked | untuned; pre-registered, descriptive (addendum 5) | 16/103 | – | 1 | 1 | 1 |
+| Reference: qwen3.5-397b, function paths fixed afterwards | post hoc, descriptive (`REFERENCE_RESULT.md`) | 77/103 | – | 18 | 18 | 14 |
 
 - Rows are not ranked: the trained runs do not differ significantly from each other on either held-out set
   (exact McNemar for all 6 run pairs on both held-out sets, smallest p = 0.12;
@@ -39,3 +41,8 @@ keras-mlx@ccf75b0, keras-openvino@89acd6a.
   and not acted on (protocol rule 4).
 - Run 3 with verified@8 (8 samples, the first one the verifier accepts) reaches 13/53 strict, all genuine;
   the base 4B model with the same system reaches 1/53 (`docs/NUMBERS.md`).
+- **Reference rows** (`SELECTION_PROTOCOL_ADDENDUM_5.md`, `REFERENCE_RESULT.md`): one large untuned model served
+  by Adaption, same prompts, temperature 0, up to 4,096 new tokens, reasoning off. Most of its answers call
+  `backend.ops.<fn>` paths that do not exist; the second row rewrites only those paths (e.g. `backend.ops.sqrt`
+  -> `backend.ops.numpy.sqrt`) and is post hoc. It may have seen Keras source in pre-training. Paired tests
+  against run 3 are in `docs/NUMBERS.md`.

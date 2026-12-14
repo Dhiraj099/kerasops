@@ -1051,5 +1051,116 @@
    "accepted_pass_keras": 2,
    "precision": "2/2"
   }
- }
+ },
+ "reference": [
+  {
+   "label": "Reference: qwen3.5-397b, as asked",
+   "heldout_v2": [
+    16,
+    103
+   ],
+   "all53_strict": 1,
+   "all53_genuine": 1,
+   "all53_strict_and_verifier": 1,
+   "clean32_strict": 1,
+   "strict_passes": [
+    "arcsinh"
+   ],
+   "vs_run3_heldout_v2": {
+    "n": 103,
+    "a": 91,
+    "b": 16,
+    "b_only": 1,
+    "a_only": 76,
+    "p_exact_mcnemar": 1.03e-21
+   },
+   "vs_run3_all53_strict": {
+    "n": 53,
+    "a": 10,
+    "b": 1,
+    "b_only": 1,
+    "a_only": 10,
+    "p_exact_mcnemar": 0.0117
+   },
+   "vs_run3_all53_genuine": {
+    "n": 53,
+    "a": 8,
+    "b": 1,
+    "b_only": 1,
+    "a_only": 8,
+    "p_exact_mcnemar": 0.0391
+   },
+   "vs_run3_all53_strict_and_verifier": {
+    "n": 53,
+    "a": 6,
+    "b": 1,
+    "b_only": 1,
+    "a_only": 6,
+    "p_exact_mcnemar": 0.125
+   }
+  },
+  {
+   "label": "Reference: qwen3.5-397b, function paths fixed afterwards",
+   "heldout_v2": [
+    77,
+    103
+   ],
+   "all53_strict": 18,
+   "all53_genuine": 18,
+   "all53_strict_and_verifier": 14,
+   "clean32_strict": 12,
+   "strict_passes": [
+    "arccosh",
+    "arcsinh",
+    "cross",
+    "divide_no_nan",
+    "empty_like",
+    "exp2",
+    "fabs",
+    "geomspace",
+    "histogram",
+    "lcm",
+    "meshgrid",
+    "rgb_to_hsv",
+    "rsqrt",
+    "trace",
+    "trapezoid",
+    "tril",
+    "triu",
+    "trunc"
+   ],
+   "vs_run3_heldout_v2": {
+    "n": 103,
+    "a": 91,
+    "b": 77,
+    "b_only": 7,
+    "a_only": 21,
+    "p_exact_mcnemar": 0.0125
+   },
+   "vs_run3_all53_strict": {
+    "n": 53,
+    "a": 10,
+    "b": 18,
+    "b_only": 13,
+    "a_only": 5,
+    "p_exact_mcnemar": 0.0963
+   },
+   "vs_run3_all53_genuine": {
+    "n": 53,
+    "a": 8,
+    "b": 18,
+    "b_only": 13,
+    "a_only": 3,
+    "p_exact_mcnemar": 0.0213
+   },
+   "vs_run3_all53_strict_and_verifier": {
+    "n": 53,
+    "a": 6,
+    "b": 14,
+    "b_only": 10,
+    "a_only": 2,
+    "p_exact_mcnemar": 0.0386
+   }
+  }
+ ]
 }

@@ -235,25 +235,60 @@ def write_bench(out, tasks, per_task):
         both = sum(strict[t] and v.get(t, False) for t in strict) if v else None
         a = m["ops"]["all 53"]
         rows.append((name, NOTES[name], m["heldout_v2"], m["heldout_v1"], a["strict"], a["genuine"], both))
-    ref = None
-    rs, rh = R / "results_ref_ops_strict.jsonl", R / "results_ref_hv2.jsonl"
-    comp = sorted(R.glob("completions_ref_*.jsonl"))
-    if rs.exists() and rh.exists() and comp:
-        model = json.loads(open(comp[0]).readline())["model"]
-        strict = {r["task_id"]: r["passed"] for r in jl(rs.name) if r["task_id"] in tasks}
-        answers = {c["task_id"]: c["raw_output"] for c in jl(comp[0].name)}
+    def ref_row(label, note, tag, strict_file, hv2_file, comp_file):
+        """Large-model reference rows (addendum 5): as asked, and with function paths fixed (post hoc)."""
+        if not ((R / strict_file).exists() and (R / hv2_file).exists() and (R / comp_file).exists()):
+            return None
+        strict = {r["task_id"]: r["passed"] for r in jl(strict_file) if r["task_id"] in tasks}
+        answers = {c["task_id"]: c["raw_output"] for c in jl(comp_file)}
         pt = {t for t, ok in strict.items() if ok and native_passthrough(extract_code_and_spec(answers[t])[0], tasks[t]["op"])}
-        v = verifier_ok("ref")
-        hv2 = {r["task_id"]: r["passed"] for r in jl(rh.name)}
-        ref = (f"Reference: {model}", "untuned, descriptive (addendum 5)", [sum(hv2.values()), len(hv2)], None,
-               sum(strict.values()), sum(strict[t] and t not in pt for t in strict),
-               sum(strict[t] and v.get(t, False) for t in strict) if v else None)
+        gen = {t: ok and t not in pt for t, ok in strict.items()}
+        v = verifier_ok(tag)
+        both = {t: ok and v.get(t, False) for t, ok in strict.items()} if v else None
+        hv2 = {r["task_id"]: r["passed"] for r in jl(hv2_file)}
         r3 = per_task["Run 3"]
-        out["reference"] = {"model": model, "heldout_v2": ref[2], "all53_strict": ref[4], "all53_genuine": ref[5],
-                            "all53_strict_and_verifier": ref[6],
-                            "vs_run3_heldout_v2": paired(hv2, r3["hv2"]), "vs_run3_all53_strict": paired(strict, r3["strict"])}
+        r3_gen = {t: ok and t not in out["models"]["Run 3"]["passthrough_passes"] for t, ok in r3["strict"].items()}
+        vr3 = verifier_ok("r3")
+        clean = [t for t, x in tasks.items() if x["split"] == "eval_queue" and x["op"] not in EXPOSED]
+        rec = {"label": label, "heldout_v2": [sum(hv2.values()), len(hv2)], "all53_strict": sum(strict.values()),
+               "all53_genuine": sum(gen.values()), "all53_strict_and_verifier": sum(both.values()) if both else None,
+               "clean32_strict": sum(strict[t] for t in clean),
+               "strict_passes": sorted(t.split(":")[1] for t, ok in strict.items() if ok),
+               "vs_run3_heldout_v2": paired(r3["hv2"], hv2),
+               "vs_run3_all53_strict": paired(r3["strict"], strict),
+               "vs_run3_all53_genuine": paired(r3_gen, gen)}
+        if both:
+            rec["vs_run3_all53_strict_and_verifier"] = paired({t: ok and vr3[t] for t, ok in r3["strict"].items()}, both)
+        return rec, (label, note, rec["heldout_v2"], None, rec["all53_strict"], rec["all53_genuine"],
+                     rec["all53_strict_and_verifier"])
+
+    comp = sorted(p.name for p in R.glob("completions_ref_*.jsonl") if "pathfix" not in p.name)
+    refs = []
+    if comp:
+        model = json.loads(open(R / comp[0]).readline())["model"]
+        for args in ((f"Reference: {model}, as asked", "untuned; pre-registered, descriptive (addendum 5)", "ref",
+                      "results_ref_ops_strict.jsonl", "results_ref_hv2.jsonl", comp[0]),
+                     (f"Reference: {model}, function paths fixed afterwards", "post hoc, descriptive (`REFERENCE_RESULT.md`)",
+                      "ref_pathfix", "results_ref_pathfix_ops_strict.jsonl", "results_ref_pathfix_hv2.jsonl",
+                      "completions_ref_pathfix.jsonl")):
+            got = ref_row(*args)
+            if got:
+                refs.append(got[0]); rows.append(got[1])
+    if refs:
+        out["reference"] = refs
         (ROOT / "docs/NUMBERS.json").write_text(json.dumps(out, indent=1))
-        rows.append(ref)
+        N = ["", "## Large-model reference (addendum 5; descriptive)", "",
+             "Paired comparisons are run 3 against the reference (exact McNemar; 'r3 only' / 'ref only').", ""]
+        for rec in refs:
+            pp = lambda k: (f"{rec[k]['a_only']} r3 only / {rec[k]['b_only']} ref only, p = {rec[k]['p_exact_mcnemar']:.2g}"
+                            if k in rec else "–")
+            N.append(f"- **{rec['label']}:** held-out v2 {rec['heldout_v2'][0]}/{rec['heldout_v2'][1]} ({pp('vs_run3_heldout_v2')}); "
+                     f"53 ops strict {rec['all53_strict']} ({pp('vs_run3_all53_strict')}), genuine {rec['all53_genuine']} "
+                     f"({pp('vs_run3_all53_genuine')}), strict + verifier {rec['all53_strict_and_verifier']} "
+                     f"({pp('vs_run3_all53_strict_and_verifier')}); clean queue strict {rec['clean32_strict']}/32. "
+                     f"Passes: {', '.join(rec['strict_passes'])}.")
+        with open(ROOT / "docs/NUMBERS.md", "a") as f:
+            f.write("\n".join(N) + "\n")
     fmt = lambda x: "–" if x is None else (f"{x[0]}/{x[1]}" if isinstance(x, list) else str(x))
     B = ["# KerasOps-Bench", "",
          "*Generated by `scripts/final_numbers.py` from the raw graded files; do not edit.*", "",
@@ -286,12 +321,12 @@ def write_bench(out, tasks, per_task):
           "  and not acted on (protocol rule 4).",
           "- Run 3 with verified@8 (8 samples, the first one the verifier accepts) reaches 13/53 strict, all genuine;",
           "  the base 4B model with the same system reaches 1/53 (`docs/NUMBERS.md`)."]
-    if ref:
-        rr = out["reference"]
-        B += [f"- The reference row is descriptive (`SELECTION_PROTOCOL_ADDENDUM_5.md`): one large untuned model, temperature 0,",
-              "  up to 4,096 new tokens. Against run 3: held-out v2 "
-              f"p = {rr['vs_run3_heldout_v2']['p_exact_mcnemar']:.2g}, 53 ops strict p = {rr['vs_run3_all53_strict']['p_exact_mcnemar']:.2g}"
-              " (exact McNemar). It may have seen Keras source in pre-training."]
+    if refs:
+        B += ["- **Reference rows** (`SELECTION_PROTOCOL_ADDENDUM_5.md`, `REFERENCE_RESULT.md`): one large untuned model served",
+              "  by Adaption, same prompts, temperature 0, up to 4,096 new tokens, reasoning off. Most of its answers call",
+              "  `backend.ops.<fn>` paths that do not exist; the second row rewrites only those paths (e.g. `backend.ops.sqrt`",
+              "  -> `backend.ops.numpy.sqrt`) and is post hoc. It may have seen Keras source in pre-training. Paired tests",
+              "  against run 3 are in `docs/NUMBERS.md`."]
     (ROOT / "docs/KERASOPS_BENCH.md").write_text("\n".join(B) + "\n")
 
 

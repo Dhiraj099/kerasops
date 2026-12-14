@@ -1,0 +1,13 @@
+{
+ "n": 53,
+ "pass@1": 0.33962264150943394,
+ "tests_pass_rate": 0.33962264150943394,
+ "categories": {
+  "ok": 18,
+  "test_failure": 35
+ },
+ "by_split": {
+  "eval_recent_gold": 0.35294117647058826,
+  "eval_queue": 0.3333333333333333
+ }
+}

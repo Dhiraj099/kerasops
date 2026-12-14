@@ -41,6 +41,8 @@ Every synthetic training task and held-out task passed 5 automated verification 
     footnote ¹ below);
   - with verified@8, the system answers 18 of 53 ops, and 13 of those (72%) pass Keras's tests and our
     verifier, all genuine.
+  - for scale, untuned Qwen3.5-397B gets 16/103 and 1/53 as asked, and 77/103 and 18/53 once its invented
+    function paths are rewritten afterwards (post hoc; `REFERENCE_RESULT.md`, `docs/KERASOPS_BENCH.md`).
 - **Also released:**
   - a Verifier Space (Keras's tests, the passthrough check and our test-blind verifier);
   - KerasOps-Bench (`docs/KERASOPS_BENCH.md`): the evaluation as a reusable benchmark, with a leaderboard of all 6 models;

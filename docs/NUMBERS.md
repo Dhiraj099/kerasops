@@ -69,3 +69,10 @@ Strict passes and native passthroughs:
 | base4b | 3 | 0/32 (gen 0) | 0/4 (gen 0) | 0/36 (gen 0) | 1/17 (gen 1) | 1/53 (gen 1) |
 | base4b | 4 | 1/32 (gen 1) | 0/4 (gen 0) | 1/36 (gen 1) | 1/17 (gen 1) | 2/53 (gen 2) |
 | base4b | precision | 2/2 accepted answers pass Keras's tests | | | | |
+
+## Large-model reference (addendum 5; descriptive)
+
+Paired comparisons are run 3 against the reference (exact McNemar; 'r3 only' / 'ref only').
+
+- **Reference: qwen3.5-397b, as asked:** held-out v2 16/103 (76 r3 only / 1 ref only, p = 1e-21); 53 ops strict 1 (10 r3 only / 1 ref only, p = 0.012), genuine 1 (8 r3 only / 1 ref only, p = 0.039), strict + verifier 1 (6 r3 only / 1 ref only, p = 0.12); clean queue strict 1/32. Passes: arcsinh.
+- **Reference: qwen3.5-397b, function paths fixed afterwards:** held-out v2 77/103 (21 r3 only / 7 ref only, p = 0.013); 53 ops strict 18 (5 r3 only / 13 ref only, p = 0.096), genuine 18 (3 r3 only / 13 ref only, p = 0.021), strict + verifier 14 (2 r3 only / 10 ref only, p = 0.039); clean queue strict 12/32. Passes: arccosh, arcsinh, cross, divide_no_nan, empty_like, exp2, fabs, geomspace, histogram, lcm, meshgrid, rgb_to_hsv, rsqrt, trace, trapezoid, tril, triu, trunc.

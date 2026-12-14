@@ -77,7 +77,7 @@ def stage_dataset(tmp):
               "VERIFIED8_IMPLEMENTATION.md", "VERIFIER_KNOWN_LIMITATIONS.md",
               "SELECTION_PROTOCOL_ADDENDUM_3.md", "ADAPTIVE_DATA_STUDY.md", "SELECTION_PROTOCOL_ADDENDUM_4.md",
               "MODEL_CARD.md", "KAGGLE_MODEL_DESCRIPTION.md", "LICENSE",
-              "REPAIR_RESULT.md", "PHASE2_SCALING_PROTOCOL.md", "PHASE2_LOG.md", "SELECTION_PROTOCOL_ADDENDUM_5.md"]:
+              "REPAIR_RESULT.md", "PHASE2_SCALING_PROTOCOL.md", "PHASE2_LOG.md", "SELECTION_PROTOCOL_ADDENDUM_5.md", "REFERENCE_RESULT.md"]:
         if (ROOT / f).exists():
             shutil.copy2(ROOT / f, out / f)
     if (ROOT / "docs").exists():

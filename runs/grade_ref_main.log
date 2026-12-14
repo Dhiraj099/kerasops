@@ -1,0 +1,4 @@
+156 rows {'qwen3.5-397b': 156} cut off: 0 reasoning_effort: {'none': 156}
+strict: 0 op(s) lost to the TF-referenced tests; wrote runs/results_ref_ops_strict.jsonl
+held-out v2: held-out pass@1: 16/103 = 15.5% | {'forward_mismatch': 79, 'ok': 16, 'dtype_promotion_error': 8}
+verifier: verified: 1/53 | {'gate2_forward': 50, 'symbolic_or_jit_violation': 2, 'ok': 1}
