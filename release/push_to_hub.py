@@ -63,13 +63,13 @@ def stage_dataset(tmp):
                            + glob.glob(str(ROOT / "runs/results_table*")) + glob.glob(str(ROOT / "runs/baseline_*.json"))
                            + glob.glob(str(ROOT / "runs/run*_adaption_result.json")) + glob.glob(str(ROOT / "runs/*error_analysis.md"))
                            + glob.glob(str(ROOT / "runs/tf_reference_check_*.jsonl")) + glob.glob(str(ROOT / "runs/verifier_*.jsonl"))
-                           + [str(ROOT / "runs/oracle_results.jsonl")]))
+                           + [str(ROOT / "runs/oracle_results.jsonl"), str(ROOT / "runs/merged_check.json")]))
     for f in [str(Path(x).relative_to(ROOT)) for x in run_files if "selftest" not in x and "sanity" not in x and "rsqrt_check" not in x and "gold3" not in x]:
         p = ROOT / f
         if p.exists():
             (out / f).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, out / f)
-    for d in ["explorer", "patches", "visualize"]:
+    for d in ["explorer", "patches", "visualize", "upstream"]:
         if (ROOT / d).exists():
             shutil.copytree(ROOT / d, out / d, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"), dirs_exist_ok=True)
     for f in ["SELECTION_PROTOCOL.md", "SELECTION_PROTOCOL_ADDENDUM_2.md", "SELECTION_RESULT.md", "SELECTION_RESULT_2.md",
@@ -77,7 +77,7 @@ def stage_dataset(tmp):
               "VERIFIED8_IMPLEMENTATION.md", "VERIFIER_KNOWN_LIMITATIONS.md",
               "SELECTION_PROTOCOL_ADDENDUM_3.md", "ADAPTIVE_DATA_STUDY.md", "SELECTION_PROTOCOL_ADDENDUM_4.md",
               "MODEL_CARD.md", "KAGGLE_MODEL_DESCRIPTION.md", "LICENSE",
-              "REPAIR_RESULT.md", "PHASE2_SCALING_PROTOCOL.md", "PHASE2_LOG.md"]:
+              "REPAIR_RESULT.md", "PHASE2_SCALING_PROTOCOL.md", "PHASE2_LOG.md", "SELECTION_PROTOCOL_ADDENDUM_5.md"]:
         if (ROOT / f).exists():
             shutil.copy2(ROOT / f, out / f)
     if (ROOT / "docs").exists():
