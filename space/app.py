@@ -19,9 +19,10 @@ SRC_KEYS = {label: key for key, label in SRC_LABELS.items()}
 SRC_BASE, SRC_R3 = SRC_LABELS["base"], SRC_LABELS["r3"]
 DEFAULT_OP = "hypot" if "hypot" in vc.TASKS_BY_OP else vc.TASKS[0]["op"]
 
-MODEL_REPO_URL = os.environ.get("KOPS_MODEL_URL", "https://huggingface.co/<user>/<model-repo>")  # set as a Space variable
-DATASET_REPO_URL = os.environ.get("KOPS_DATASET_URL", "https://huggingface.co/datasets/<user>/<dataset-repo>")  # set as a Space variable
-CODE_REPO_URL = os.environ.get("KOPS_CODE_URL", "https://github.com/<user>/<code-repo>")  # set as a Space variable
+MODEL_REPO_URL = os.environ.get("KOPS_MODEL_URL", "https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora")
+DATASET_REPO_URL = os.environ.get("KOPS_DATASET_URL", "https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops")
+# code lives in the dataset repo; a separate code repo (e.g. GitHub) is shown only if KOPS_CODE_URL is set
+CODE_REPO_URL = os.environ.get("KOPS_CODE_URL", DATASET_REPO_URL)
 
 PLACEHOLDER = '''# Paste a `_<op>()` helper, or a full model answer (<spec> + ```python block).
 # Example shape:
@@ -314,8 +315,9 @@ with gr.Blocks(title="KerasOps Verifier") as demo:
                     with gr.Accordion("Task prompt given to the model", open=False):
                         prompt_box = gr.Markdown(vc.TASKS_BY_OP[DEFAULT_OP]["prompt"])
                 with gr.Column(scale=4):
-                    report = gr.Markdown("Results appear here. A run takes ~30-90 s per op "
-                                         "(Keras's tests and the verifier, on numpy + jax).")
+                    report = gr.Markdown("Results appear here. A run takes about a minute per op "
+                                         "(Keras's tests and the verifier, on numpy + jax); the first run after "
+                                         "the Space wakes up also waits for the Keras checkout.")
                     with gr.Accordion("Raw result (JSON)", open=False):
                         raw_json = gr.JSON()
 

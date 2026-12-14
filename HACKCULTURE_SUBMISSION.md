@@ -22,7 +22,7 @@ From base to ours: held-out tasks rise from 8 to 91 of 103. All 53 Keras ops ris
 genuine; 6 also pass our verifier), or to 13/53, all genuine, when our test-blind verifier picks from 8 samples.
 
 Three model answers are released as `.patch` files. Our verifier caught answers that Keras's tests wrongly pass
-(native passthroughs; a log2 arccosh). We reproduced open Keras bug #23702 (patch authored outside the model (with Claude, not model output)) and found
+(native passthroughs; a log2 arccosh). We reproduced open Keras bug #23702 (patch authored outside the model, with Claude; not model output) and found
 that OpenVINO's max/min ignore NaN.
 
 Selection was pre-registered, and negative results are reported. Open weights, data, a Verifier Space and Kaggle
@@ -44,7 +44,7 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
 | **Run 3 (selected), one greedy answer** | **91 (88.3%)** | **5 (15.6%)**¹ | **10 (18.9%); 8 genuine**¹ |
 | Run 3 + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%), all genuine** |
 
-**In one line:** held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed 8.0% → 57.0% (descriptive); ops passing *every* Keras test on all 4 backends 1 → 10 of 53; and with verified@8 the system answers 18 of 53 ops, 13 of them right (72%), abstaining on the other 35.
+**In one line:** held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed, of those that ran, 8.0% → 57.0% (descriptive); ops passing *every* Keras test on all 4 backends 1 → 10 of 53 (8 genuine; 6 also pass our verifier); and with verified@8 the system answers 18 of 53 ops, and 13 of those (72%) pass Keras's tests and our verifier, abstaining on the other 35.
 
 - **Held-out tasks are graded by our 5 checks** (contract, values and dtypes on all 4 backends; gradients and JIT on jax), because synthetic ops have no Keras tests.
 - **¹ Two passes are not right.** `arccosh` (log2 instead of the natural log) and `rgb_to_grayscale` (float32 for
@@ -113,7 +113,7 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
 - **Real-world impact:**
   - 3 model answers released as ready-to-apply Keras `.patch` files, each passing both Keras's tests and our
     verifier (not submitted upstream);
-  - an open upstream bug reproduced and patched (patch authored outside the model (with Claude, not model output));
+  - an open upstream bug reproduced and patched (patch authored outside the model, with Claude; not model output);
   - two grading blind spots (native passthrough; Keras's arccosh test) and a CI gap documented;
   - an OpenVINO divergence found;
   - a public Space anyone can paste a helper into (Keras's tests on numpy and jax, plus the passthrough check and our test-blind verifier).

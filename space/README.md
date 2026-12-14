@@ -45,7 +45,8 @@ The `squareplus` bug (keras-team/keras#23702) is reproduced by `scripts/repro_sq
 repo. This Space can't run `nn_test.py`, which needs torch to collect.
 
 The full evaluation also runs mlx and openvino; this Space uses numpy and jax to stay fast on CPU
-(about 30-90 s per check, Keras's tests and the verifier). Pasted code that tries to import modules or reach the system is blocked before it runs.
+(about a minute per check, Keras's tests and the verifier; the first run after the Space wakes up also waits for the
+Keras checkout). Pasted code that tries to import modules or reach the system is blocked before it runs.
 
 **Examples tab:** greedy answers for the 53 eval Keras ops from two sources, **Base Qwen3.5-4B** (untrained) and
 **Run 3 (selected adapter)**, each with its recorded grade (strict for run 3), a *genuine* flag from the
@@ -64,11 +65,14 @@ Keras-op results were graded (`SELECTION_RESULT_2.md`). Keras-op cells are stric
 | Recent gold (17) | 1 / 1 | 4 / 3 |
 | All 53 Keras ops | 1 / 1 | **10 / 8 = 18.9% / 15.1%** |
 
-Run 3's two non-genuine passes are `gcd` and `arctanh` (the fallback calls the native op). Two more of its passes are not right even though they pass Keras's tests: `arccosh` uses log2 instead of the natural log (Keras's only arccosh value test uses inputs ≤ 1), and `rgb_to_grayscale` returns float32 for integer images (Keras's dtype test is float-only). The Examples tab shows the recorded Keras verdicts. On the Keras ops,
+Run 3's two non-genuine passes are `gcd` and `arctanh` (the fallback calls the native op). Two more of its passes are not right even though they pass Keras's tests: `arccosh` uses log2 instead of the natural log (Keras's only arccosh value test uses inputs ≤ 1), and `rgb_to_grayscale` returns float32 for integer images (Keras's dtype test is float-only). Check 3 rejects both, so 6 of
+run 3's 10 strict passes pass every check here. The Examples tab shows the recorded Keras verdicts beside the verifier's.
+On the Keras ops,
 run 3 scores below runs 2a and 2b (12 strict each); reported, not acted on, because selection uses held-out v2.
 
-**System result (verified@8):** a separate verifier (`scripts/op_verifier.py` in the dataset repo), frozen before
-any sample and never running Keras's tests, picks the first of 8 answers it accepts. That takes run 3 to 13/53, all genuine (clean queue 8/32), and 13 of the 18 answers it accepted pass
+**System result (verified@8):** the same verifier as check 3 (`scripts/op_verifier.py` in the dataset repo; the project
+runs it on 4 backends), frozen before any sample and never running Keras's tests, picks the first of 8 answers it
+accepts. That takes run 3 to 13/53, all genuine (clean queue 8/32), and 13 of the 18 answers it accepted pass
 Keras's tests. It is never used to choose the model.
 
 ## Data (`data/`)
@@ -79,6 +83,8 @@ Keras's tests. It is never used to choose the model.
   `results_r3_ops_strict.jsonl`: their strict grades (grader stops an op at its first failing backend).
 - `passthrough_audit.json`: the project's check-1b audit (`scripts/passthrough_audit.py`), used for the
   *genuine* flags.
+- `verifier_retro_base4b.jsonl`, `verifier_retro_r3.jsonl`: the verifier's recorded verdicts on the greedy answers
+  (4 backends), shown in the Examples tab.
 
 `op_gate_checks.py`, `keras_test_grader.py` and `force_agnostic_plugin.py` are unmodified copies of the
 project's `scripts/` files; `native_passthrough` in `verify_core.py` is copied from `scripts/op_verifier.py`.
@@ -87,4 +93,3 @@ Self-test: `python selftest.py` (no gradio needed).
 Part of KerasOps, built for the Adaption "Adaptive Intelligence Challenge". Links to the model, dataset and code
 repositories are on the About tab.
 
-Repository links: set Space variables `KOPS_MODEL_URL`, `KOPS_DATASET_URL` and `KOPS_CODE_URL` (Settings -> Variables).

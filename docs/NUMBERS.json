@@ -37,6 +37,7 @@
    "strict_passes": [
     "gold:fabs"
    ],
+   "mean_numpy_test_share": 8.0,
    "heldout_v1": [
     0,
     128
@@ -91,6 +92,7 @@
     "queue:rsqrt",
     "queue:sinc"
    ],
+   "mean_numpy_test_share": 56.7,
    "heldout_v1": [
     87,
     128
@@ -152,6 +154,7 @@
     "queue:rsqrt",
     "queue:sinc"
    ],
+   "mean_numpy_test_share": 59.2,
    "heldout_v1": [
     93,
     128
@@ -210,6 +213,7 @@
     "queue:rsqrt",
     "queue:sinc"
    ],
+   "mean_numpy_test_share": 57.0,
    "heldout_v1": [
     91,
     128
@@ -254,6 +258,7 @@
    },
    "passthrough_passes": [],
    "strict_passes": [],
+   "mean_numpy_test_share": 6.8,
    "heldout_v1": [
     0,
     128
@@ -313,6 +318,7 @@
     "queue:sinc",
     "queue:vdot"
    ],
+   "mean_numpy_test_share": 56.7,
    "heldout_v1": [
     89,
     128

@@ -153,3 +153,9 @@ audit, we judge run 3's rejection by that check to be a real divergence: the nat
 `compute_output_spec` keep the input dtype, and Keras's dtype test covers float dtypes only. That patch is
 withdrawn.
 
+Two more rejections listed above as spec artifacts are, on re-reading the answers, real divergences:
+- run 1's `rsqrt` returns 0 at x = 0, where the native op returns inf (row 3);
+- run 2b's `erfc` casts its result back to the input dtype, so integer inputs come back truncated (row 10).
+
+The results explorer flags both as "Keras's tests accept this, but it is not right".
+

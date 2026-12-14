@@ -36,7 +36,7 @@ The published page (explorer/index.html), six models, Keras-op counts strict:
       --verifier "run 1:runs/verifier_retro_r1.jsonl" --verifier "run 2b (9B):runs/verifier_retro_r2b.jsonl" \
       --verifier "run 2a:runs/verifier_retro_r2a.jsonl" --verifier "run 3 (selected):runs/verifier_retro_r3.jsonl" \
       --selected "run 3 (selected)" --versus "run 2a" \
-      --banner "Keras-op counts are strict: the TF-free Keras test selection plus the 3 tf.image-referenced correctness tests, re-run with TensorFlow." \
+      --banner "Keras-op counts are strict: the TF-free Keras test selection plus the 3 tf.image-referenced correctness tests, re-run with TensorFlow. Answers that pass Keras's tests but that our test-blind verifier rejects carry a note (e.g. run 3's arccosh, which uses log2)." \
       --out explorer/index.html
 
 --passthrough reads scripts/passthrough_audit.py's JSON. Its model names are matched to --model names

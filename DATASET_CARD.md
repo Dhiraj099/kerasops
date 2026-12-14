@@ -25,13 +25,22 @@ A curated SFT dataset (**v2: 1,494 rows**; **v3: 1,818 rows**; **v4: 2,298 rows*
 
 Every synthetic training task and held-out task passed 5 automated verification gates on **4 real Keras 3 backends** (`numpy`, `jax`, `mlx`, `openvino`): contract (Gate 1), values (Gate 2) and dtypes (Gate 4) on all 4, gradients (Gate 3) and JIT (Gate 5) on jax, on `keras@5c5480d`.
 
+**Links:**
+- [Model on Hugging Face](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora)
+- [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier)
+- [One-click Kaggle reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
+- Project overview: `PROJECT_README.md` in this repository
+
 **At a glance:**
 - **Results:** training Qwen3.5-4B on v4 (run 3) moves held-out v2 from 8 to 91 of 103. On the 53 real Keras
   ops:
-  - the mean share of each op's NumPy tests passed goes from 8.0% to 57.0% (descriptive);
-  - ops passing every Keras test on all 4 backends go from 1 to 10.
-  - With verified@8, the system answers 18 of 53 ops and 13 of them are right (72%), all genuine.
+  - the mean share of each op's NumPy tests passed (of those that ran) goes from 8.0% to 57.0% (descriptive);
+  - ops passing every Keras test on all 4 backends go from 1 to 10 (8 genuine; 6 also pass our verifier;
+    footnote ¹ below);
+  - with verified@8, the system answers 18 of 53 ops, and 13 of those (72%) pass Keras's tests and our
+    verifier, all genuine.
 - **Also released:**
+  - a Verifier Space (Keras's tests, the passthrough check and our test-blind verifier);
   - 5 Adaption Visualize charts and a row lookup;
   - a gated 300-row Adaptive Data pilot;
   - 3 model-written Keras `.patch` files.

@@ -24,7 +24,7 @@ Order matters: results → final cards → audit → private upload → check �
 7. **GitHub.** Claude sends `kops.bundle`, the full history.
    - `git clone kops.bundle kerasops && cd kerasops`
    - `git remote set-url origin https://github.com/<you>/kerasops.git`
-   - Make the release commit yourself: add the authorship line, then `git tag v1.0-submission`.
+   - Tag the release yourself: `git tag v1.0-submission` (the authorship line is already in the cards).
    - `git push -u origin main --tags`
 8. **Go public** (submission day). Rerun `kaggle_publish.ipynb` with `MAKE_PUBLIC = True`. It refuses if a
    placeholder is left. Set the Kaggle model and notebook to Public.

@@ -31,7 +31,7 @@ Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** clean-queue Keras ops right.
 | **Run 3 (selected), one greedy answer** | **91 (88.3%)** | **5 (15.6%)**¹ | **10 (18.9%); 8 genuine**¹ |
 | Run 3 + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%), all genuine** |
 
-**In one line:** held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed 8.0% → 57.0% (descriptive); ops passing *every* Keras test on all 4 backends 1 → 10 of 53; and with verified@8 the system answers 18 of 53 ops, 13 of them right (72%), abstaining on the other 35.
+**In one line:** held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed, of those that ran, 8.0% → 57.0% (descriptive); ops passing *every* Keras test on all 4 backends 1 → 10 of 53 (8 genuine; 6 also pass our verifier); and with verified@8 the system answers 18 of 53 ops, and 13 of those (72%) pass Keras's tests and our verifier, abstaining on the other 35.
 
 - **What the 53 are:** the 32 clean-queue ops, 4 "exposed" ops that are close to training functions, and
   17 "recent gold" ops whose helpers were merged after our training cut-off.
@@ -45,8 +45,8 @@ Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** clean-queue Keras ops right.
 
   Our verifier rejects both. So of the 10, 6 pass both Keras's tests and our verifier.
 - **verified@8 is a system result, never used to choose the model.** It draws 8 answers and keeps the first one
-  our verifier accepts. The verifier never sees Keras's tests. The system offers an answer for 18 of the 53 ops,
-  and 13 of those are right; for the rest, it abstains instead of returning broken code. The base model with
+  our verifier accepts. The verifier never sees Keras's tests. The system offers an answer for 18 of the 53 ops.
+  13 of those pass Keras's tests and 5 fail them, and for the other 35 ops it abstains. The base model with
   the same system gets 1/53.
 - **Run 3 was selected on held-out v2,** by a rule committed in git before its Keras results existed. Runs 2a
   and 2b score a little higher on the real ops (12/53 strict). We report that and do not switch. Rule 4 of our
@@ -175,7 +175,7 @@ prompt = json.loads(open("data/tasks_eval_v2.jsonl").readline())["prompt"]  # an
 | `patches/` | run 3's released Keras patches, the `squareplus` fix, and withdrawn patches in `not_released/` (`patches/INDEX.md`) |
 | `visualize/` | Adaption Visualize charts, each checked |
 | `explorer/` | interactive results explorer (a single HTML file) |
-| `space/` | KerasOps Verifier (Hugging Face Space, CPU) |
+| `space/` | KerasOps Verifier, published as the Hugging Face Space (not part of the dataset upload) |
 | `docs/` | `NUMBERS.md` (every results-table number, recomputed), `RESEARCH_LOG.md` (the full history), release checklist |
 | `kaggle_*.ipynb` | generation, release, verified@8, repair and one-click reproduction notebooks |
 | `release/` | Hugging Face and Kaggle upload scripts |

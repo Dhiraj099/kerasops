@@ -73,6 +73,14 @@ def main():
             m["ops"][sname] = {"tasks": len(ids), "tf_free": sum(tf[i] for i in ids),
                                "strict": sum(strict[i] for i in ids),
                                "genuine": sum(strict[i] and i not in passthrough for i in ids)}
+        shares = []  # descriptive: per op, share of the NumPy Keras tests that ran and passed (0 if none ran)
+        for f in tf_files:
+            for r in jl(f):
+                if r["task_id"] in tasks:
+                    b = (r.get("backends") or {}).get("numpy") or {}
+                    ran = b.get("passed", 0) + b.get("failed", 0)
+                    shares.append(b.get("passed", 0) / ran if ran else 0.0)
+        m["mean_numpy_test_share"] = round(100 * sum(shares) / len(shares), 1)
         hv1, hv2 = jl(h1), jl(h2)
         m["heldout_v1"] = [sum(r["passed"] for r in hv1), len(hv1)]
         m["heldout_v2"] = [sum(r["passed"] for r in hv2), len(hv2)]
@@ -91,6 +99,8 @@ def main():
         cells = [f"{c['strict']} / {c['genuine']} ({c['tf_free']})" for c in m["ops"].values()]
         L.append(f"| {name} | {m['heldout_v2'][0]}/{m['heldout_v2'][1]} | {m['heldout_v1'][0]}/{m['heldout_v1'][1]} | "
                  + " | ".join(cells) + " |")
+    L += ["", "Mean share of each Keras op's NumPy tests passed, of those that ran (descriptive, all 53 ops): "
+          + "; ".join(f"{n} {m['mean_numpy_test_share']}%" for n, m in out["models"].items())]
     L += ["", "Strict and genuine counts are test-based (Keras's own tests), as pre-registered. Two of run 3's passes",
           "are not right even so: `arccosh` (log2 instead of the natural log; Keras's only arccosh value test uses inputs",
           "<= 1) and `rgb_to_grayscale` (float32 for integer images; Keras's dtype test is float-only). Our verifier",

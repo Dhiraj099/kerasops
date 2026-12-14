@@ -11,6 +11,8 @@
 | Base 9B | 0/103 | 0/128 | 0 / 0 (0) | 0 / 0 (0) | 0 / 0 (0) | 0 / 0 (0) | 0 / 0 (0) |
 | Run 2b | 86/103 | 89/128 | 7 / 7 (7) | 1 / 1 (1) | 8 / 8 (8) | 4 / 3 (4) | 12 / 11 (12) |
 
+Mean share of each Keras op's NumPy tests passed, of those that ran (descriptive, all 53 ops): Base 4B 8.0%; Run 1 56.7%; Run 2a 59.2%; Run 3 57.0%; Base 9B 6.8%; Run 2b 56.7%
+
 Strict and genuine counts are test-based (Keras's own tests), as pre-registered. Two of run 3's passes
 are not right even so: `arccosh` (log2 instead of the natural log; Keras's only arccosh value test uses inputs
 <= 1) and `rgb_to_grayscale` (float32 for integer images; Keras's dtype test is float-only). Our verifier

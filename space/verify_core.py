@@ -667,6 +667,10 @@ def render_report(res, max_failures=4):
                      "gradients and JIT on jax). It never reads Keras's tests.")
         if vr is not None and not vr.get("available"):
             lines.append(f"- {vr.get('reason')}")
+        if vr is not None and vr.get("accepted") and res.get("native_passthrough"):
+            lines.append("- Its values match because it calls the native op. Check 3 only compares values and dtypes; "
+                         "check 1b is the check that catches a passthrough (in the project's verifier it is part of "
+                         "Gate 1).")
         if vr is not None and vr.get("error"):
             lines.append("- error:\n" + _fence(vr["error"], 500))
         for b, x in (vr or {}).get("backends", {}).items():
