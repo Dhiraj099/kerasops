@@ -1,0 +1,13 @@
+{
+ "source": "kaggle_release_adapter.ipynb step 7, run by Dhiraj on Kaggle (GPU T4), 2026-12-15; uploaded with the weights to Bond789/kerasops-qwen3.5-4b",
+ "n_tasks": 284,
+ "n_tokens": 74794,
+ "dtype": "float16",
+ "merge_dtype": "float32",
+ "adapter_vs_recorded_pct": 99.58,
+ "merged_vs_recorded_pct": 99.56,
+ "merged_vs_adapter_pct": 99.96,
+ "tasks_all_tokens_match_merged_vs_adapter": 260,
+ "greedy_example": {"task_id": "queue:kaiser", "identical_to_recorded": true},
+ "verdict": "PASS"
+}

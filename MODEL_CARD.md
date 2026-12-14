@@ -62,7 +62,7 @@ That fallback is what a new backend needs when it doesn't implement the op nativ
 test suite** runs on 4 backends: numpy, jax, mlx and openvino. An op passes only if every collected test passes
 on all 4 backends. Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (contract, values and dtypes on all 4 backends; gradients and JIT on jax).
 
-**Merged full weights** (no PEFT needed): [Bond789/kerasops-qwen3.5-4b](https://huggingface.co/Bond789/kerasops-qwen3.5-4b).
+**Merged full weights** (no PEFT needed): [Bond789/kerasops-qwen3.5-4b](https://huggingface.co/Bond789/kerasops-qwen3.5-4b). Checked against this adapter on run 3's 284 recorded answers: the same top prediction at 99.96% of 74,794 positions, and a fresh greedy answer identical to the recorded one (`runs/merged_check.json`).
 
 ![Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/resolve/main/docs/headline.png)
 

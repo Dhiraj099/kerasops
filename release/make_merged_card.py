@@ -69,7 +69,9 @@ def merged_card(card: str, check: dict | None) -> str:
 SWAPS = [
     ("- **Repository:** `Bond789/kerasops-qwen3.5-4b-lora` (AutoScientist run",
      f"- **Repository:** `{MERGED_REPO}`, merged from `{ADAPTER_REPO}` (AutoScientist run"),
-    ("**Merged full weights** (no PEFT needed): [Bond789/kerasops-qwen3.5-4b](https://huggingface.co/Bond789/kerasops-qwen3.5-4b).\n\n",
+    ("**Merged full weights** (no PEFT needed): [Bond789/kerasops-qwen3.5-4b](https://huggingface.co/Bond789/kerasops-qwen3.5-4b). "
+     "Checked against this adapter on run 3's 284 recorded answers: the same top prediction at 99.96% of 74,794 positions, "
+     "and a fresh greedy answer identical to the recorded one (`runs/merged_check.json`).\n\n",
      ""),
     ("A LoRA adapter for `Qwen/Qwen3.5-4B`, trained with",
      "Run 3's LoRA adapter for `Qwen/Qwen3.5-4B`, merged into the base weights. The adapter was trained with"),
