@@ -43,6 +43,7 @@ Every synthetic training task and held-out task passed 5 automated verification 
     verifier, all genuine.
 - **Also released:**
   - a Verifier Space (Keras's tests, the passthrough check and our test-blind verifier);
+  - KerasOps-Bench (`docs/KERASOPS_BENCH.md`): the evaluation as a reusable benchmark, with a leaderboard of all 6 models;
   - 5 Adaption Visualize charts and a row lookup;
   - a gated 300-row Adaptive Data pilot;
   - 3 model-written Keras `.patch` files.

@@ -220,7 +220,7 @@ prompt = json.loads(open("data/tasks_eval_v2.jsonl").readline())["prompt"]  # an
 | `visualize/` | Adaption Visualize charts, each checked |
 | `explorer/` | interactive results explorer (a single HTML file) |
 | `space/` | KerasOps Verifier, published as the Hugging Face Space (not part of the dataset upload) |
-| `docs/` | `NUMBERS.md` (every results-table number, recomputed), `RESEARCH_LOG.md` (the full history), release checklist |
+| `docs/` | `NUMBERS.md` (every results-table number, recomputed), `KERASOPS_BENCH.md` (the benchmark and a leaderboard of all 6 models), `headline.png`, `RESEARCH_LOG.md` (the full history), release checklist |
 | `kaggle_*.ipynb` | generation, release, verified@8, repair and one-click reproduction notebooks |
 | `release/` | Hugging Face and Kaggle upload scripts |
 

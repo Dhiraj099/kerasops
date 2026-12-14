@@ -140,7 +140,9 @@ held-out v1 (`SELECTION_RESULT.md`), then Addendum 2 compared only run 3 with ru
 - **Quality and originality of the dataset:**
   - every synthetic task (643 of 679) passed 5 gates (values and dtypes on all 4 real backends; gradients and JIT on jax) before any of its rows was written;
   - leakage-checked against every eval and held-out op;
-  - its strengths and weaknesses measured and published ([dataset card](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)).
+  - its strengths and weaknesses measured and published ([dataset card](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops));
+  - the evaluation is packaged as a reusable benchmark with a leaderboard of all 6 models
+    ([KerasOps-Bench](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/KERASOPS_BENCH.md)).
 - **Real-world impact:**
   - 3 model answers released as ready-to-apply Keras `.patch` files, each passing both Keras's tests and our
     verifier (not submitted upstream);
