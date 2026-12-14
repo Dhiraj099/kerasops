@@ -27,6 +27,14 @@ Strict passes and native passthroughs:
 - **Base 9B:** none
 - **Run 2b:** divide_no_nan, empty_like, fabs, gcd, arccosh, arcsinh, arctanh, erfc, lcm, rsqrt, sinc, vdot (passthrough: gcd)
 
+## Uncertainty: base 4B vs run 3 (Wilson 95% intervals; exact paired McNemar tests)
+
+- **Held-out v2:** base 8/103 (4.0-14.6%) -> run 3 91/103 (80.7-93.2%); 83 tasks pass only with run 3, 0 only with base; p = 2.1e-25
+- **All 53 Keras ops, strict:** base 1/53 (0.3-9.9%) -> run 3 10/53 (10.6-31.4%); 9 tasks pass only with run 3, 0 only with base; p = 0.0039
+- **Run 3, clean queue, strict:** 5/32 (6.9-31.8%)
+- **Run 3 + verified@8, all 53:** 13/53 (14.9-37.6%)
+- **Run 3 + verified@8, accepted answers that pass Keras's tests:** 13/18 (49.1-87.5%)
+
 ## verified@k (system result)
 
 | Model | k | clean queue | exposed | all queue | recent gold | all 53 |

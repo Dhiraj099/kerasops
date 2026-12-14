@@ -13,6 +13,7 @@ Sources (all in runs/ unless noted):
   verified@k:          verified8_report.json      repair@k: repair_report_<tag>.json
 """
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -40,6 +41,30 @@ MODELS = {  # name: (tf-free ops files, strict ops file, completions for the ops
 }
 
 
+def wilson(k, n, z=1.96):
+    """Wilson score 95% interval, in percent."""
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [round(100 * (c - h), 1), round(100 * (c + h), 1)]
+
+
+def mcnemar_exact(b, c):
+    """Two-sided exact McNemar p-value from the two discordant counts."""
+    n, k = b + c, min(b, c)
+    return min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n) if n else 1.0
+
+
+def paired(a, b):
+    """a, b: {task_id: passed}. Returns counts and the exact McNemar p for b vs a."""
+    assert set(a) == set(b)
+    only_b = sum(1 for t in a if b[t] and not a[t])
+    only_a = sum(1 for t in a if a[t] and not b[t])
+    return {"n": len(a), "a": sum(a.values()), "b": sum(b.values()), "b_only": only_b, "a_only": only_a,
+            "p_exact_mcnemar": float(f"{mcnemar_exact(only_b, only_a):.3g}")}
+
+
 def jl(name):
     return [json.loads(line) for line in open(R / name) if line.strip()]
 
@@ -54,6 +79,7 @@ def main():
         "all 53": lambda t: True,
     }
     out = {"models": {}}
+    per_task = {}
     for name, (tf_files, strict_file, comp_files, h1, h2) in MODELS.items():
         tf = {r["task_id"]: r["passed"] for f in tf_files for r in jl(f) if r["task_id"] in tasks}
         strict = ({r["task_id"]: r["passed"] for r in jl(strict_file) if r["task_id"] in tasks}
@@ -82,10 +108,28 @@ def main():
                     shares.append(b.get("passed", 0) / ran if ran else 0.0)
         m["mean_numpy_test_share"] = round(100 * sum(shares) / len(shares), 1)
         hv1, hv2 = jl(h1), jl(h2)
+        per_task[name] = {"strict": strict, "hv2": {r["task_id"]: r["passed"] for r in hv2}}
         m["heldout_v1"] = [sum(r["passed"] for r in hv1), len(hv1)]
         m["heldout_v2"] = [sum(r["passed"] for r in hv2), len(hv2)]
         out["models"][name] = m
     out["verified_at_k"] = json.load(open(R / "verified8_report.json"))
+    # Uncertainty for the headline comparison (base 4B vs run 3): Wilson 95% intervals and exact paired McNemar tests
+    b4, r3 = per_task["Base 4B"], per_task["Run 3"]
+    clean = [tid for tid, t in tasks.items() if splits["clean queue (32)"](t)]
+    v8 = out["verified_at_k"]["r3"]["verified_at_k"]["8"]
+    st = {"heldout_v2": {"base4b": [b4_k := sum(b4["hv2"].values()), len(b4["hv2"]), wilson(b4_k, len(b4["hv2"]))],
+                         "r3": [r3_k := sum(r3["hv2"].values()), len(r3["hv2"]), wilson(r3_k, len(r3["hv2"]))],
+                         "paired": paired(b4["hv2"], r3["hv2"])},
+          "all53_strict": {"base4b": [k1 := sum(b4["strict"].values()), 53, wilson(k1, 53)],
+                           "r3": [k2 := sum(r3["strict"].values()), 53, wilson(k2, 53)],
+                           "paired": paired(b4["strict"], r3["strict"])},
+          "clean32_strict_r3": [k3 := sum(r3["strict"][t] for t in clean), 32, wilson(k3, 32)],
+          "verified8_all53_r3": [v8["all_53"]["strict"], 53, wilson(v8["all_53"]["strict"], 53)],
+          "verified8_precision_r3": [out["verified_at_k"]["r3"]["accepted_pass_keras"],
+                                     out["verified_at_k"]["r3"]["accepted"],
+                                     wilson(out["verified_at_k"]["r3"]["accepted_pass_keras"],
+                                            out["verified_at_k"]["r3"]["accepted"])]}
+    out["uncertainty"] = st
     out["repair_at_k"] = {t: json.load(open(R / f"repair_report_{t}.json")) for t in ("r3", "base4b")}
     (ROOT / "docs").mkdir(exist_ok=True)
     (ROOT / "docs/NUMBERS.json").write_text(json.dumps(out, indent=1))
@@ -109,6 +153,16 @@ def main():
         L.append(f"- **{name}:** {', '.join(x.split(':')[1] for x in m['strict_passes']) or 'none'}"
                  + (f" (passthrough: {', '.join(x.split(':')[1] for x in m['passthrough_passes'])})"
                     if m["passthrough_passes"] else ""))
+    L += ["", "## Uncertainty: base 4B vs run 3 (Wilson 95% intervals; exact paired McNemar tests)", ""]
+    for key, label in (("heldout_v2", "Held-out v2"), ("all53_strict", "All 53 Keras ops, strict")):
+        u = st[key]; pr = u["paired"]
+        L.append(f"- **{label}:** base {u['base4b'][0]}/{u['base4b'][1]} ({u['base4b'][2][0]}-{u['base4b'][2][1]}%) -> "
+                 f"run 3 {u['r3'][0]}/{u['r3'][1]} ({u['r3'][2][0]}-{u['r3'][2][1]}%); "
+                 f"{pr['b_only']} tasks pass only with run 3, {pr['a_only']} only with base; p = {pr['p_exact_mcnemar']:.2g}")
+    for key, label in (("clean32_strict_r3", "Run 3, clean queue, strict"), ("verified8_all53_r3", "Run 3 + verified@8, all 53"),
+                       ("verified8_precision_r3", "Run 3 + verified@8, accepted answers that pass Keras's tests")):
+        k, n, ci = st[key]
+        L.append(f"- **{label}:** {k}/{n} ({ci[0]}-{ci[1]}%)")
     for title, key, data in (("verified@k (system result)", "verified_at_k", out["verified_at_k"]),
                              ("repair@k (system result)", "repair_at_k", out["repair_at_k"])):
         L += ["", f"## {title}", "", "| Model | k | clean queue | exposed | all queue | recent gold | all 53 |",

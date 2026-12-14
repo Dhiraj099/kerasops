@@ -587,6 +587,84 @@
    "accepted_but_fail_keras": {}
   }
  },
+ "uncertainty": {
+  "heldout_v2": {
+   "base4b": [
+    8,
+    103,
+    [
+     4.0,
+     14.6
+    ]
+   ],
+   "r3": [
+    91,
+    103,
+    [
+     80.7,
+     93.2
+    ]
+   ],
+   "paired": {
+    "n": 103,
+    "a": 8,
+    "b": 91,
+    "b_only": 83,
+    "a_only": 0,
+    "p_exact_mcnemar": 2.07e-25
+   }
+  },
+  "all53_strict": {
+   "base4b": [
+    1,
+    53,
+    [
+     0.3,
+     9.9
+    ]
+   ],
+   "r3": [
+    10,
+    53,
+    [
+     10.6,
+     31.4
+    ]
+   ],
+   "paired": {
+    "n": 53,
+    "a": 1,
+    "b": 10,
+    "b_only": 9,
+    "a_only": 0,
+    "p_exact_mcnemar": 0.00391
+   }
+  },
+  "clean32_strict_r3": [
+   5,
+   32,
+   [
+    6.9,
+    31.8
+   ]
+  ],
+  "verified8_all53_r3": [
+   13,
+   53,
+   [
+    14.9,
+    37.6
+   ]
+  ],
+  "verified8_precision_r3": [
+   13,
+   18,
+   [
+    49.1,
+    87.5
+   ]
+  ]
+ },
  "repair_at_k": {
   "r3": {
    "repair_at_k": {

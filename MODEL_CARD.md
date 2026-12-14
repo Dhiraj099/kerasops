@@ -15,6 +15,39 @@ tags:
 - autoscientist
 - qwen3.5
 pipeline_tag: text-generation
+datasets:
+- Bond789/kerasops-backend-agnostic-ops
+model-index:
+- name: kerasops-qwen3.5-4b-lora
+  results:
+  - task:
+      type: text-generation
+      name: Keras 3 backend-agnostic op fallbacks (held-out synthetic ops)
+    dataset:
+      type: Bond789/kerasops-backend-agnostic-ops
+      name: KerasOps held-out v2 (103 ops; 5 checks on numpy, jax, mlx, openvino)
+      split: heldout_v2
+    metrics:
+    - type: pass@1
+      value: 88.3
+      name: greedy pass@1, % (base Qwen3.5-4B 7.8)
+      verified: false
+  - task:
+      type: text-generation
+      name: Keras 3 backend-agnostic op fallbacks (real Keras ops)
+    dataset:
+      type: Bond789/kerasops-backend-agnostic-ops
+      name: 53 Keras ops graded by Keras's own tests on numpy, jax, mlx, openvino (keras@5c5480d)
+      split: eval_v2
+    metrics:
+    - type: pass@1
+      value: 18.9
+      name: greedy strict pass@1, % (base Qwen3.5-4B 1.9)
+      verified: false
+    - type: pass@1
+      value: 24.5
+      name: verified@8 system pass rate, % (all genuine)
+      verified: false
 ---
 
 # KerasOps: Keras 3 backend-agnostic op writer (Qwen3.5-4B LoRA)
