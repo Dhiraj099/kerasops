@@ -80,7 +80,7 @@ Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** clean-queue Keras ops right.
 | Base Qwen3.5-4B | 8 (7.8%) | 0 | 1 |
 | **Run 3 (selected), one greedy answer** | **91 (88.3%)** | **5 (15.6%)**¹ | **10 (18.9%); 8 genuine**¹ |
 | Run 3 + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%), all genuine** |
-| Untuned Qwen3.5-397B, as asked *(reference, 100× larger)* | 16 (15.5%) | 1 | 1 |
+| Untuned Qwen3.5-397B, as asked *(reference; 397B-parameter mixture of experts)* | 16 (15.5%) | 1 | 1 (1 genuine; 1 also passes our verifier) |
 
 **In one line:** held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed, of those that ran, 8.0% → 57.0% (descriptive); ops passing *every* Keras test on all 4 backends 1 → 10 of 53 (8 genuine; 6 also pass our verifier); and with verified@8 the system answers 18 of 53 ops, and 13 of those (72%) pass Keras's tests and our verifier, abstaining on the other 35.
 
@@ -92,7 +92,7 @@ Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** clean-queue Keras ops right.
 - the verified@8 system: 13/53 (14.9–37.6%) against the base model's 1/53 with the same system; 12 against 0
   (p = 0.0005).
 
-**For scale: a model 100 times larger** (pre-registered reference; details in [`REFERENCE_RESULT.md`](REFERENCE_RESULT.md)). Untuned Qwen3.5-397B, served by Adaption, with the same prompts and grading, gets 16/103 held-out and 1/53 Keras ops, like our base model on the real ops. Most of its answers call `backend.ops` functions that do not exist, such as `backend.ops.sqrt` for `backend.ops.numpy.sqrt` (75 of its 87 held-out failures). With only those paths rewritten afterwards (post hoc), it gets 77/103 held-out, where run 3 still leads (91; p = 0.013), and 18/53 Keras ops, all genuine, where it leads run 3 (genuine passes 18 against 8; p = 0.021). So fine-tuning taught the 4B model Keras's internal layout and dtype rules, which the larger model does not follow; the larger model knows more about the ops themselves, where most of run 3's real-op failures are.
+**For scale: a much larger model** (pre-registered reference; details in [`REFERENCE_RESULT.md`](REFERENCE_RESULT.md)). Untuned Qwen3.5-397B (a mixture of experts: 397B parameters, about 17B active), served by Adaption with the same prompts and grading, gets 16/103 held-out and 1/53 Keras ops (1 genuine, 1 passing our verifier), like our base model on the real ops. Against run 3 (exact McNemar): held-out 76 tasks vs 1 (p ≈ 10⁻²¹); Keras ops strict 10 vs 1 (p = 0.012), genuine 8 vs 1 (p = 0.039). Most of its answers call `backend.ops` functions that do not exist, such as `backend.ops.sqrt` for `backend.ops.numpy.sqrt` (the first error in 74 of its 87 held-out failures): our prompt does not say where each function lives, and our training data teaches it. *Post hoc*, with only those paths rewritten, it gets 77/103 held-out, where run 3 still leads (21 vs 7, p = 0.013), and 18/53 Keras ops, more than run 3 (strict 13 vs 5, p = 0.096, not significant; genuine 13 vs 3, p = 0.021), though 6 of its 18 are merged ops it may have seen in pre-training. In short: fine-tuning taught a 4B model Keras's layout and dtype rules, which a far larger model does not follow as prompted; with its paths fixed for it, the larger model passes more real ops. Caveats: possible pre-training exposure to Keras source; it runs on Adaption's servers, run 3 on a free T4.
 
 - **What the 53 are:** the 32 clean-queue ops, 4 "exposed" ops that are close to training functions, and
   17 "recent gold" ops whose helpers were merged after our training cut-off.

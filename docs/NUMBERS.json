@@ -1100,7 +1100,7 @@
    }
   },
   {
-   "label": "Reference: qwen3.5-397b, function paths fixed afterwards",
+   "label": "Reference: qwen3.5-397b, function paths fixed afterwards (post hoc, not pre-registered)",
    "heldout_v2": [
     77,
     103

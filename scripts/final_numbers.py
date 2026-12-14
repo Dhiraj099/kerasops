@@ -266,9 +266,9 @@ def write_bench(out, tasks, per_task):
     refs = []
     if comp:
         model = json.loads(open(R / comp[0]).readline())["model"]
-        for args in ((f"Reference: {model}, as asked", "untuned; pre-registered, descriptive (addendum 5)", "ref",
+        for args in ((f"Reference: {model}, as asked", "untuned 397B-parameter mixture of experts; pre-registered, descriptive (addendum 5)", "ref",
                       "results_ref_ops_strict.jsonl", "results_ref_hv2.jsonl", comp[0]),
-                     (f"Reference: {model}, function paths fixed afterwards", "post hoc, descriptive (`REFERENCE_RESULT.md`)",
+                     (f"Reference: {model}, function paths fixed afterwards (post hoc, not pre-registered)", "descriptive (`REFERENCE_RESULT.md`)",
                       "ref_pathfix", "results_ref_pathfix_ops_strict.jsonl", "results_ref_pathfix_hv2.jsonl",
                       "completions_ref_pathfix.jsonl")):
             got = ref_row(*args)

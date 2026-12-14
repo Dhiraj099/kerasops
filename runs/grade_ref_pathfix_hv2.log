@@ -1,0 +1,1 @@
+held-out pass@1: 77/103 = 74.8% | {'ok': 77, 'forward_mismatch': 6, 'dtype_promotion_error': 18, 'autodiff_nan_or_error': 2}

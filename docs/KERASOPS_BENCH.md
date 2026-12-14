@@ -31,8 +31,8 @@ keras-mlx@ccf75b0, keras-openvino@89acd6a.
 | **Run 3** | data v4; **selected** by the pre-registered rule (held-out v2, against run 2a) | 91/103 | 91/128 | 10 | 8 | 6 |
 | Base 9B | base model | 0/103 | 0/128 | 0 | 0 | 0 |
 | Run 2b | data v3 | 86/103 | 89/128 | 12 | 11 | 9 |
-| Reference: qwen3.5-397b, as asked | untuned; pre-registered, descriptive (addendum 5) | 16/103 | – | 1 | 1 | 1 |
-| Reference: qwen3.5-397b, function paths fixed afterwards | post hoc, descriptive (`REFERENCE_RESULT.md`) | 77/103 | – | 18 | 18 | 14 |
+| Reference: qwen3.5-397b, as asked | untuned 397B-parameter mixture of experts; pre-registered, descriptive (addendum 5) | 16/103 | – | 1 | 1 | 1 |
+| Reference: qwen3.5-397b, function paths fixed afterwards (post hoc, not pre-registered) | descriptive (`REFERENCE_RESULT.md`) | 77/103 | – | 18 | 18 | 14 |
 
 - Rows are not ranked: the trained runs do not differ significantly from each other on either held-out set
   (exact McNemar for all 6 run pairs on both held-out sets, smallest p = 0.12;
