@@ -1,0 +1,7 @@
+adapted rows: 2298; changed code with a reference: 2095; verified as written: 1778 (85%; pilot: 107 of 281 = 38%)
+  repair: 775 of 829 verified
+  decompose: 466 of 630 verified
+  decompose_ref: 537 of 636 verified
+prompt integrity (reported, not used): 0 rows fail; format: 6 rows fail
+extra rows: 1918 ({('decompose', 'verified'): 465, ('repair', 'unchanged'): 111, ('repair', 'verified'): 775, ('decompose_ref', 'verified'): 537, ('decompose_ref', 'unchanged'): 7, ('decompose', 'unchanged'): 13, ('gold_repair', 'unchanged'): 7, ('gold', 'unchanged'): 3}); training set: 4216 rows -> data/adaption_sft_4ad.csv
+GO: train run 4-AD
