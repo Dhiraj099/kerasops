@@ -1,0 +1,107 @@
+op,split,model,outcome,cause
+arccosh,clean queue (32),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+arccosh,clean queue (32),KerasOps run 3,pass,passed
+arcsinh,clean queue (32),base Qwen3.5-4B,fail,forbidden import
+arcsinh,clean queue (32),KerasOps run 3,fail,wrong logic
+cdist,clean queue (32),base Qwen3.5-4B,fail,invented API path
+cdist,clean queue (32),KerasOps run 3,pass,passed
+count_nonzero,clean queue (32),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+count_nonzero,clean queue (32),KerasOps run 3,fail,invented API path
+cross,clean queue (32),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+cross,clean queue (32),KerasOps run 3,fail,wrong logic
+digitize,clean queue (32),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+digitize,clean queue (32),KerasOps run 3,fail,undefined name
+erfc,clean queue (32),base Qwen3.5-4B,fail,forbidden import
+erfc,clean queue (32),KerasOps run 3,fail,wrong logic
+gaussian_blur,clean queue (32),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+gaussian_blur,clean queue (32),KerasOps run 3,fail,invented API path
+hsv_to_rgb,clean queue (32),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+hsv_to_rgb,clean queue (32),KerasOps run 3,fail,wrong logic
+kaiser,clean queue (32),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+kaiser,clean queue (32),KerasOps run 3,fail,wrong logic
+lcm,clean queue (32),base Qwen3.5-4B,fail,invented API path
+lcm,clean queue (32),KerasOps run 3,fail,wrong logic
+ldexp,clean queue (32),base Qwen3.5-4B,fail,forbidden import
+ldexp,clean queue (32),KerasOps run 3,fail,wrong logic
+logspace,clean queue (32),base Qwen3.5-4B,fail,forbidden import
+logspace,clean queue (32),KerasOps run 3,fail,wrong logic
+logsumexp,clean queue (32),base Qwen3.5-4B,fail,forbidden import
+logsumexp,clean queue (32),KerasOps run 3,fail,wrong logic
+lstsq,clean queue (32),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+lstsq,clean queue (32),KerasOps run 3,fail,wrong logic
+meshgrid,clean queue (32),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+meshgrid,clean queue (32),KerasOps run 3,fail,wrong logic
+nan_to_num,clean queue (32),base Qwen3.5-4B,fail,invented API path
+nan_to_num,clean queue (32),KerasOps run 3,fail,wrong logic
+pinv,clean queue (32),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+pinv,clean queue (32),KerasOps run 3,fail,undefined name
+ptp,clean queue (32),base Qwen3.5-4B,fail,forbidden import
+ptp,clean queue (32),KerasOps run 3,fail,wrong logic
+rgb_to_grayscale,clean queue (32),base Qwen3.5-4B,fail,forbidden import
+rgb_to_grayscale,clean queue (32),KerasOps run 3,pass,passed
+rgb_to_hsv,clean queue (32),base Qwen3.5-4B,fail,invented API path
+rgb_to_hsv,clean queue (32),KerasOps run 3,fail,wrong logic
+rsqrt,clean queue (32),base Qwen3.5-4B,fail,invented API path
+rsqrt,clean queue (32),KerasOps run 3,pass,passed
+sinc,clean queue (32),base Qwen3.5-4B,fail,forbidden import
+sinc,clean queue (32),KerasOps run 3,pass,passed
+tensordot,clean queue (32),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+tensordot,clean queue (32),KerasOps run 3,fail,wrong logic
+trace,clean queue (32),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+trace,clean queue (32),KerasOps run 3,fail,wrong logic
+trapezoid,clean queue (32),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+trapezoid,clean queue (32),KerasOps run 3,fail,wrong logic
+tril,clean queue (32),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+tril,clean queue (32),KerasOps run 3,fail,wrong logic
+triu,clean queue (32),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+triu,clean queue (32),KerasOps run 3,fail,wrong logic
+trunc,clean queue (32),base Qwen3.5-4B,fail,invented API path
+trunc,clean queue (32),KerasOps run 3,fail,wrong logic
+unravel_index,clean queue (32),base Qwen3.5-4B,fail,invented API path
+unravel_index,clean queue (32),KerasOps run 3,fail,wrong logic
+vander,clean queue (32),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+vander,clean queue (32),KerasOps run 3,fail,wrong logic
+vdot,clean queue (32),base Qwen3.5-4B,fail,invented API path
+vdot,clean queue (32),KerasOps run 3,fail,wrong logic
+arctanh,exposed (4),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+arctanh,exposed (4),KerasOps run 3,pass,passed
+logaddexp,exposed (4),base Qwen3.5-4B,fail,invented API path
+logaddexp,exposed (4),KerasOps run 3,fail,wrong logic
+logaddexp2,exposed (4),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+logaddexp2,exposed (4),KerasOps run 3,fail,wrong logic
+tri,exposed (4),base Qwen3.5-4B,fail,forbidden import
+tri,exposed (4),KerasOps run 3,fail,wrong logic
+corrcoef,recent gold (17),base Qwen3.5-4B,fail,invented API path
+corrcoef,recent gold (17),KerasOps run 3,fail,wrong logic
+correlate,recent gold (17),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+correlate,recent gold (17),KerasOps run 3,fail,invented API path
+divide_no_nan,recent gold (17),base Qwen3.5-4B,fail,invented API path
+divide_no_nan,recent gold (17),KerasOps run 3,pass,passed
+dstack,recent gold (17),base Qwen3.5-4B,fail,invented API path
+dstack,recent gold (17),KerasOps run 3,fail,undefined name
+empty_like,recent gold (17),base Qwen3.5-4B,fail,wrong logic
+empty_like,recent gold (17),KerasOps run 3,fail,contract (Gate 1)
+exp2,recent gold (17),base Qwen3.5-4B,fail,invented API path
+exp2,recent gold (17),KerasOps run 3,pass,passed
+fabs,recent gold (17),base Qwen3.5-4B,pass,passed
+fabs,recent gold (17),KerasOps run 3,pass,passed
+fliplr,recent gold (17),base Qwen3.5-4B,fail,invented API path
+fliplr,recent gold (17),KerasOps run 3,fail,wrong logic
+flipud,recent gold (17),base Qwen3.5-4B,fail,invented API path
+flipud,recent gold (17),KerasOps run 3,fail,wrong logic
+gcd,recent gold (17),base Qwen3.5-4B,fail,forbidden import
+gcd,recent gold (17),KerasOps run 3,pass,passed
+geomspace,recent gold (17),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+geomspace,recent gold (17),KerasOps run 3,fail,wrong logic
+hamming,recent gold (17),base Qwen3.5-4B,fail,forbidden import
+hamming,recent gold (17),KerasOps run 3,fail,wrong logic
+hanning,recent gold (17),base Qwen3.5-4B,fail,wrong logic
+hanning,recent gold (17),KerasOps run 3,fail,wrong logic
+histogram,recent gold (17),base Qwen3.5-4B,fail,cut off (ran out of tokens)
+histogram,recent gold (17),KerasOps run 3,fail,wrong logic
+hypot,recent gold (17),base Qwen3.5-4B,fail,forbidden import
+hypot,recent gold (17),KerasOps run 3,fail,wrong logic
+i0,recent gold (17),base Qwen3.5-4B,fail,forbidden import
+i0,recent gold (17),KerasOps run 3,fail,cut off (ran out of tokens)
+inner,recent gold (17),base Qwen3.5-4B,fail,invented API path
+inner,recent gold (17),KerasOps run 3,fail,wrong logic

@@ -132,6 +132,9 @@ run's own training data, so they are not comparable across runs.
     174 rejected rewrites pass, so 231 of 281 (82%) verify. On the code, Keras's private layout was the main
     problem. The prompt checks are unaffected, so the gate decision stands. The study, the 107 + 124 verified
     rewrites, and our suggestion to Adaption are released (`ADAPTIVE_DATA_STUDY.md`).
+  - *Next, pre-registered before it runs* (`SELECTION_PROTOCOL_ADDENDUM_6.md`): `run 4-AD` adapts all 2,298
+    training rows with Keras's function layout in the blueprint, keeps only rewrites that pass the same check,
+    and trains an ablation adapter on them. Run 3 stays the released model.
 
 ## Findings
 1. **Keras's tests can pass a wrong fallback, in two ways.**
@@ -224,5 +227,5 @@ run's own training data, so they are not comparable across runs.
 - **Kaggle reproduction notebook** (about 25 minutes on a free Kaggle T4; grades on numpy and jax, while the full
   4-backend grading runs on any CPU machine): https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb
 
-**Authorship and tools.** Individual entry by Dhiraj (Google Summer of Code 2025 contributor with the Keras team: [final report](https://docs.google.com/document/d/1lSHaGIklScyBom974Uner6lNIJvKeXMZFCr_1YXhBgA/edit?usp=sharing); merged PRs in keras-team/keras-hub [#2290](https://github.com/keras-team/keras-hub/pull/2290) and [#2346](https://github.com/keras-team/keras-hub/pull/2346) and keras-team/kinetic [#275](https://github.com/keras-team/kinetic/pull/275)), who conceived and directed the project: chose the problem (`keras#24167`), designed the 4-backend grading, verification gates and pre-registered protocols, ran the Adaption and Kaggle jobs, and reviewed every result and release. AI tools were used under Dhiraj's direction under HackCulture Rule 2: Claude Code wrote nearly all code and documentation and ran the grading (nearly all git commits carry its author tag); Gemini drafted the synthetic task batches and early versions of the gate checks, prompt schema and cards, and reviewed code and documentation.
+**Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor: [GSoC 2025 final report](https://docs.google.com/document/d/1lSHaGIklScyBom974Uner6lNIJvKeXMZFCr_1YXhBgA/edit?usp=sharing); merged PRs keras-hub [#2290](https://github.com/keras-team/keras-hub/pull/2290) and [#2346](https://github.com/keras-team/keras-hub/pull/2346), keras-team/kinetic [#275](https://github.com/keras-team/kinetic/pull/275)), who conceived and directed the project, set the requirements for the 4-backend grading, verification gates, and pre-registered protocols, ran the Adaption and Kaggle jobs, and reviewed all results and releases. AI tools were used throughout under his direction (Claude Code for scripts, harness, grading runs, and documentation—carrying most git commits; Gemini for synthetic task batches, early prototypes, and reviews).
 Dhiraj's accounts: Hugging Face `Bond789`, Kaggle `dhirajmatam`, GitHub `Dhiraj099`.

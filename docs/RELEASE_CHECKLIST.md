@@ -31,6 +31,15 @@ Order matters: results → final cards → audit → private upload → check �
 10. **Clean-room check, logged out:** every link in README, MODEL_CARD, DATASET_CARD and the Kaggle Model page;
     the static Space; the merged weights load with `AutoModelForCausalLM` from the public repo.
 
+## Run 4-AD (`SELECTION_PROTOCOL_ADDENDUM_6.md`), alongside the release
+- Dhiraj: `python adaptive_data_4ad.py upload`, `quote`, `adapt`, `download` (Adaption key on his Mac only).
+- Claude: `scripts/build_4ad_data.py prep`, `scripts/verify_adapted.py`, `scripts/build_4ad_data.py build`
+  (prints GO / NO-GO).
+- If GO, Dhiraj: `python adaption_run.py prepare --csv adaption_sft_4ad.csv --state state_4ad_train.json
+  --expect-rows <N>`, then `launch --state state_4ad_train.json --max-iterations 3 --target-win-rate 0.7`, then
+  `wait --state state_4ad_train.json --out adapter_4ad.tar`.
+- Kaggle generation and Claude's grading as for run 3; results go into the cards by Dec 17.
+
 ## Upstream and submission
 11. **Keras** (Dhiraj, in his own words, under Keras's AI-assisted contribution policy): the `arccosh` domain-test
     PR (`upstream/arccosh_domain_test.patch`) and the comment on keras-team/keras#23702 (`upstream/NOTES.md`).
