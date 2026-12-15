@@ -1,0 +1,15 @@
+rgb_to_grayscale sample=0 tests=  1 -> ok numpy:1/1 jax:1/1 mlx:1/1 openvino:1/1
+rgb_to_hsv       sample=0 tests=  1 -> test_failure numpy:0/1 jax:0/1 mlx:0/1 openvino:0/1
+hsv_to_rgb       sample=0 tests=  1 -> test_failure numpy:0/1 jax:0/1 mlx:0/1 openvino:0/1
+{
+ "n": 3,
+ "pass@1": 0.3333333333333333,
+ "tests_pass_rate": 0.3333333333333333,
+ "categories": {
+  "ok": 1,
+  "test_failure": 2
+ },
+ "by_split": {
+  "eval_queue": 0.3333333333333333
+ }
+}

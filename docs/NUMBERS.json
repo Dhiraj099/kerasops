@@ -1187,6 +1187,60 @@
    }
   },
   {
+   "label": "Run 4-AD: run 3's data + 1,918 verified Adaptive Data rewrites (Addendum 6; ablation)",
+   "heldout_v2": [
+    92,
+    103
+   ],
+   "all53_strict": 9,
+   "all53_genuine": 8,
+   "all53_strict_and_verifier": 7,
+   "clean32_strict": 5,
+   "strict_passes": [
+    "arccosh",
+    "cross",
+    "divide_no_nan",
+    "empty_like",
+    "exp2",
+    "fabs",
+    "rgb_to_grayscale",
+    "rsqrt",
+    "sinc"
+   ],
+   "vs_run3_heldout_v2": {
+    "n": 103,
+    "a": 91,
+    "b": 92,
+    "b_only": 7,
+    "a_only": 6,
+    "p_exact_mcnemar": 1.0
+   },
+   "vs_run3_all53_strict": {
+    "n": 53,
+    "a": 10,
+    "b": 9,
+    "b_only": 2,
+    "a_only": 3,
+    "p_exact_mcnemar": 1.0
+   },
+   "vs_run3_all53_genuine": {
+    "n": 53,
+    "a": 8,
+    "b": 8,
+    "b_only": 1,
+    "a_only": 1,
+    "p_exact_mcnemar": 1.0
+   },
+   "vs_run3_all53_strict_and_verifier": {
+    "n": 53,
+    "a": 6,
+    "b": 7,
+    "b_only": 3,
+    "a_only": 2,
+    "p_exact_mcnemar": 1.0
+   }
+  },
+  {
    "label": "Base Qwen3.5-4B, function paths fixed afterwards (post hoc, not pre-registered)",
    "heldout_v2": [
     39,

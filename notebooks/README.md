@@ -14,3 +14,4 @@ fallback the way the project does) and `kaggle_reproduce.ipynb` (regenerate and 
 | `kaggle_repair.ipynb` | repair@4 rounds (`REPAIR_RESULT.md`) |
 | `kaggle_release_adapter.ipynb` | Adapter key fix, merge into full weights, merged-weights check, Hugging Face upload |
 | `kaggle_model_upload.ipynb` | Kaggle Model upload of the `lora` and `merged` variations |
+| `kaggle_release_4ad.ipynb` | Key fix and Hugging Face upload of the run 4-AD ablation adapter (`SELECTION_PROTOCOL_ADDENDUM_6.md`) |

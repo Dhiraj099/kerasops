@@ -38,7 +38,8 @@ Order matters: results → final cards → audit → private upload → check �
 - If GO, Dhiraj: `python adaption_run.py prepare --csv adaption_sft_4ad.csv --state state_4ad_train.json
   --expect-rows <N>`, then `launch --state state_4ad_train.json --max-iterations 3 --target-win-rate 0.7`, then
   `wait --state state_4ad_train.json --out adapter_4ad.tar`.
-- Kaggle generation and Claude's grading as for run 3; results go into the cards by Dec 17.
+- Done Dec 16: 85% of 2,095 changed-code rewrites verified; GO; AutoScientist run `ab239356`; graded like run 3
+  (indistinguishable from run 3). Release the ablation adapter with `notebooks/kaggle_release_4ad.ipynb`.
 
 ## Upstream and submission
 11. **Keras** (Dhiraj, in his own words, under Keras's AI-assisted contribution policy): the `arccosh` domain-test

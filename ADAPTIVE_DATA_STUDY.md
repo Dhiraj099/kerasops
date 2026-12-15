@@ -126,8 +126,26 @@ every row (`runs/adaptive_4ad_check.*`; `scripts/build_4ad_data.py` prints the f
   rows plus those 1,918, each with the original prompt and Adaptive Data's completion (`data/adaption_sft_4ad.csv`;
   Adaptive Data's full output is `data/adaptive_4ad_0b4b7ef0.jsonl`).
 - **Trained** with AutoScientist on run 3's settings: run `ab239356`, 2 of 3 rounds, rank 64
-  (`runs/run4ad_adaption_result.json`). Its evaluation, graded exactly like run 3, is reported in the cards; run 3
-  stays the released model either way.
+  (`runs/run4ad_adaption_result.json`).
+- **Evaluated exactly like run 3** (`scripts/grade_4ad.sh`; answers committed before grading). Paired exact
+  McNemar tests against run 3 (run 3 only / run 4-AD only):
+
+  | | Run 3 | Run 4-AD | Paired |
+  |---|---:|---:|---|
+  | Held-out v2 (103 synthetic ops) | 91 | 92 | 6 / 7, p = 1 |
+  | Held-out v1 (128, diagnostic) | 91 | 94 | 14 / 17, p = 0.72 |
+  | All 53 Keras ops, strict | 10 | 9 | 3 / 2, p = 1 |
+  | ... genuine (not a native passthrough) | 8 | 8 | 1 / 1, p = 1 |
+  | ... also passing our verifier | 6 | 7 | 2 / 3, p = 1 |
+  | Clean queue (32), strict | 5 | 5 | 1 / 1, p = 1 |
+
+- **A null result: training on Adaptive Data's verified rewrites gave a model indistinguishable from run 3.** The
+  mix of ops differs. Run 4-AD's `arccosh` uses the natural log and our verifier accepts it, where run 3's used log2;
+  its `rgb_to_grayscale` is also accepted. It loses `cdist`, and its `sinc` passes Keras's tests but not our
+  verifier. On the clean queue, answers passing both Keras's tests and our verifier are 3 against 3.
+- Run 3 stays the released model (addendum 6, section 2). Run 4-AD's adapter is released separately as an
+  ablation: [`Bond789/kerasops-qwen3.5-4b-4ad-lora`](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-4ad-lora)
+  (`notebooks/kaggle_release_4ad.ipynb`).
 - **What it shows:** one sentence about the target library's real function layout in the blueprint turned
   Adaptive Data's verified yield on framework-internal code from 38% to 85%.
 

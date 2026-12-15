@@ -71,10 +71,11 @@ Strict passes and native passthroughs:
 | base4b | 4 | 1/32 (gen 1) | 0/4 (gen 0) | 1/36 (gen 1) | 1/17 (gen 1) | 2/53 (gen 2) |
 | base4b | precision | 2/2 accepted answers pass Keras's tests | | | | |
 
-## Large-model reference (addendum 5) and base 4B with paths fixed (post-hoc plan 2); descriptive
+## Large-model reference (addendum 5), run 4-AD (addendum 6) and base 4B with paths fixed (post-hoc plan 2); descriptive
 
 Paired comparisons are run 3 against each row (exact McNemar; 'r3 only' / 'ref only' = that row only).
 
 - **Reference: qwen3.5-397b, as asked:** held-out v2 16/103 (76 r3 only / 1 ref only, p = 1e-21); 53 ops strict 1 (10 r3 only / 1 ref only, p = 0.012), genuine 1 (8 r3 only / 1 ref only, p = 0.039), strict + verifier 1 (6 r3 only / 1 ref only, p = 0.12); clean queue strict 1/32. Passes: arcsinh.
 - **Reference: qwen3.5-397b, function paths fixed afterwards (post hoc, not pre-registered):** held-out v2 77/103 (21 r3 only / 7 ref only, p = 0.013); 53 ops strict 18 (5 r3 only / 13 ref only, p = 0.096), genuine 18 (3 r3 only / 13 ref only, p = 0.021), strict + verifier 14 (2 r3 only / 10 ref only, p = 0.039); clean queue strict 12/32. Passes: arccosh, arcsinh, cross, divide_no_nan, empty_like, exp2, fabs, geomspace, histogram, lcm, meshgrid, rgb_to_hsv, rsqrt, trace, trapezoid, tril, triu, trunc.
+- **Run 4-AD: run 3's data + 1,918 verified Adaptive Data rewrites (Addendum 6; ablation):** held-out v2 92/103 (6 r3 only / 7 ref only, p = 1); 53 ops strict 9 (3 r3 only / 2 ref only, p = 1), genuine 8 (1 r3 only / 1 ref only, p = 1), strict + verifier 7 (2 r3 only / 3 ref only, p = 1); clean queue strict 5/32. Passes: arccosh, cross, divide_no_nan, empty_like, exp2, fabs, rgb_to_grayscale, rsqrt, sinc.
 - **Base Qwen3.5-4B, function paths fixed afterwards (post hoc, not pre-registered):** held-out v2 39/103 (56 r3 only / 4 ref only, p = 9.1e-13); 53 ops strict 5 (7 r3 only / 2 ref only, p = 0.18), genuine 5 (5 r3 only / 2 ref only, p = 0.45), strict + verifier 4 (3 r3 only / 1 ref only, p = 0.62); clean queue strict 3/32. Passes: divide_no_nan, fabs, lcm, rsqrt, trunc.

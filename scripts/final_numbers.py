@@ -279,6 +279,12 @@ def write_bench(out, tasks, per_task):
             got = ref_row(*args)
             if got:
                 refs.append(got[0]); rows.append(got[1])
+    # SELECTION_PROTOCOL_ADDENDUM_6.md: run 4-AD, the Adaptive Data ablation (pre-registered; never a selection candidate)
+    got = ref_row("Run 4-AD: run 3's data + 1,918 verified Adaptive Data rewrites (Addendum 6; ablation)",
+                  "pre-registered ablation (`SELECTION_PROTOCOL_ADDENDUM_6.md`): Adaptive Data in training; run 3 stays the released model",
+                  "r4ad", "results_r4ad_ops_strict.jsonl", "results_r4ad_hv2.jsonl", "completions_r4ad.jsonl")
+    if got:
+        refs.append(got[0]); rows.append(got[1])
     # POSTHOC_PLAN_2.md: the base 4B with the same function-path fix (post hoc, descriptive)
     got = ref_row("Base Qwen3.5-4B, function paths fixed afterwards (post hoc, not pre-registered)",
                   "descriptive (`POSTHOC_PLAN_2.md`): how much of run 3's gain is only knowing where functions live",
@@ -289,7 +295,7 @@ def write_bench(out, tasks, per_task):
     if refs:
         out["reference"] = refs
         (ROOT / "docs/NUMBERS.json").write_text(json.dumps(out, indent=1))
-        N = ["", "## Large-model reference (addendum 5) and base 4B with paths fixed (post-hoc plan 2); descriptive", "",
+        N = ["", "## Large-model reference (addendum 5), run 4-AD (addendum 6) and base 4B with paths fixed (post-hoc plan 2); descriptive", "",
              "Paired comparisons are run 3 against each row (exact McNemar; 'r3 only' / 'ref only' = that row only).", ""]
         for rec in refs:
             pp = lambda k: (f"{rec[k]['a_only']} r3 only / {rec[k]['b_only']} ref only, p = {rec[k]['p_exact_mcnemar']:.2g}"

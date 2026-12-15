@@ -1,0 +1,68 @@
+skipping 231 completions not in data/tasks_eval_v2.jsonl (e.g. held-out tasks; grade those with heldout_eval.py)
+corrcoef         sample=0 tests= 25 -> test_failure numpy:1/25
+correlate        sample=0 tests=123 -> test_failure numpy:3/123
+divide_no_nan    sample=0 tests=116 -> ok numpy:114/114 jax:116/116 mlx:116/116 openvino:114/114
+dstack           sample=0 tests=114 -> test_failure numpy:2/114
+empty_like       sample=0 tests= 24 -> ok numpy:24/24 jax:24/24 mlx:24/24 openvino:24/24
+exp2             sample=0 tests= 26 -> ok numpy:26/26 jax:26/26 mlx:26/26 openvino:26/26
+fabs             sample=0 tests= 26 -> ok numpy:26/26 jax:26/26 mlx:26/26 openvino:26/26
+fliplr           sample=0 tests=  4 -> test_failure numpy:2/4
+flipud           sample=0 tests=  4 -> test_failure numpy:2/4
+gcd              sample=0 tests= 34 -> test_failure numpy:2/34
+geomspace        sample=0 tests= 76 -> test_failure numpy:74/76
+hamming          sample=0 tests= 28 -> test_failure numpy:22/28
+hanning          sample=0 tests= 28 -> test_failure numpy:0/28
+histogram        sample=0 tests= 20 -> test_failure numpy:4/16
+hypot            sample=0 tests=116 -> test_failure numpy:112/114
+i0               sample=0 tests= 15 -> test_failure numpy:2/15
+inner            sample=0 tests=114 -> test_failure numpy:96/114
+kaiser           sample=0 tests= 14 -> test_failure numpy:0/14
+lcm              sample=0 tests= 18 -> test_failure numpy:3/18
+ldexp            sample=0 tests= 69 -> test_failure numpy:68/69
+logaddexp2       sample=0 tests= 59 -> test_failure numpy:57/58
+logspace         sample=0 tests= 51 -> test_failure numpy:38/51
+nan_to_num       sample=0 tests= 12 -> test_failure numpy:0/12
+ptp              sample=0 tests= 14 -> test_failure numpy:2/13
+sinc             sample=0 tests= 14 -> ok numpy:14/14 jax:14/14 mlx:14/14 openvino:14/14
+trace            sample=0 tests= 14 -> test_failure numpy:2/14
+trapezoid        sample=0 tests= 14 -> test_failure numpy:11/14
+tri              sample=0 tests= 12 -> test_failure numpy:12/12 jax:1/12
+tril             sample=0 tests= 17 -> test_failure numpy:13/15
+vander           sample=0 tests= 14 -> test_failure numpy:4/13
+vdot             sample=0 tests= 58 -> test_failure numpy:2/58
+logsumexp        sample=0 tests=  8 -> test_failure numpy:2/8
+rsqrt            sample=0 tests= 12 -> ok numpy:12/12 jax:12/12 mlx:12/12 openvino:12/12
+cdist            sample=0 tests= 41 -> test_failure numpy:4/41
+rgb_to_grayscale sample=0 tests=  9 -> ok numpy:8/8 jax:8/8 mlx:8/8 openvino:8/8
+logaddexp        sample=0 tests= 59 -> test_failure numpy:58/58 jax:58/59
+meshgrid         sample=0 tests= 14 -> test_failure numpy:12/13
+trunc            sample=0 tests= 14 -> test_failure numpy:13/14
+tensordot        sample=0 tests= 58 -> test_failure numpy:2/58
+triu             sample=0 tests= 16 -> test_failure numpy:13/15
+unravel_index    sample=0 tests=  9 -> test_failure numpy:2/9
+count_nonzero    sample=0 tests= 14 -> test_failure numpy:13/14
+cross            sample=0 tests= 58 -> ok numpy:58/58 jax:58/58 mlx:58/58 openvino:58/58
+digitize         sample=0 tests= 13 -> test_failure numpy:12/13
+arcsinh          sample=0 tests= 14 -> test_failure numpy:13/14
+arctanh          sample=0 tests= 14 -> test_failure numpy:2/14
+arccosh          sample=0 tests= 14 -> ok numpy:14/14 jax:14/14 mlx:14/14 openvino:14/14
+erfc             sample=0 tests=  7 -> test_failure numpy:5/7
+pinv             sample=0 tests=  7 -> test_failure numpy:2/7
+lstsq            sample=0 tests=  4 -> test_failure numpy:0/4
+rgb_to_hsv       sample=0 tests= 10 -> test_failure numpy:5/9
+hsv_to_rgb       sample=0 tests= 10 -> symbolic_or_jit_violation numpy:9/9 jax:9/9 mlx:9/9 openvino:9/9
+gaussian_blur    sample=0 tests= 11 -> test_failure numpy:3/11
+{
+ "n": 53,
+ "pass@1": 0.16981132075471697,
+ "tests_pass_rate": 0.18867924528301888,
+ "categories": {
+  "test_failure": 43,
+  "ok": 9,
+  "symbolic_or_jit_violation": 1
+ },
+ "by_split": {
+  "eval_queue": 0.1388888888888889,
+  "eval_recent_gold": 0.23529411764705882
+ }
+}
