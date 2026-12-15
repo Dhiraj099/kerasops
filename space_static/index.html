@@ -79,7 +79,7 @@
   <p class="note">A Keras op passes only if every Keras test for it passes on all 4 backends. Two of run 3's 10 pass
     Keras's tests but are wrong, and two only call the native op; our verifier rejects all four, so 6 of the 10 pass
     both. Used as intended (8 samples, keeping one only if the verifier accepts it), the system offers fallbacks for 18
-    of the 53 ops and skips 35: 13 of the 18 pass all of Keras's tests, and Keras's own CI would reject the other 5.
+    of the 53 ops and skips 35: 13 of the 18 pass all of Keras's tests, and those tests, run with the fallback path forced on, catch the other 5.
     With its invented function paths fixed afterwards (post hoc), the 397B model passes 77 held-out and 18 Keras
     ops. Every number, with intervals and paired tests:
     <a href="https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md">docs/NUMBERS.md</a>.</p>

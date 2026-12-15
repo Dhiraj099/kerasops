@@ -12,7 +12,7 @@
 
 **In short:** a 4B model, fine-tuned with Adaption AutoScientist, that writes the backend-agnostic fallback a Keras 3 op needs. Held-out tasks go from 8 to 91 of 103. Real Keras ops passing every Keras test on 4 backends go from 1 to 10 of 53, or 13 when our verifier picks from 8 samples.
 
-**How it's meant to be used: a drafting tool with two checks.** Sample 8 answers for an op, keep the first one our test-blind verifier accepts, and skip the op if it accepts none. On the 53 real Keras ops, that offers fallbacks for 18 ops and skips 35. 13 of the 18 (72%) pass all of Keras's tests on 4 backends; the other 5 fail them, so Keras's own CI would reject them. Single greedy answers are often partly right: on average they pass 57% of an op's NumPy tests that run (base model: 8%).
+**How it's meant to be used: a drafting tool with two checks.** Sample 8 answers for an op, keep the first one our test-blind verifier accepts, and skip the op if it accepts none. On the 53 real Keras ops, that offers fallbacks for 18 ops and skips 35. 13 of the 18 (72%) pass all of Keras's tests on 4 backends; the other 5 fail them, so running Keras's tests with the fallback path forced on, as we do, catches them before merging. Single greedy answers are often partly right: on average they pass 57% of an op's NumPy tests that run (base model: 8%).
 
 ![Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8](docs/headline.png)
 

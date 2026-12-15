@@ -34,7 +34,7 @@ checkable rewrites passed). Real Keras ops are graded by Keras's own tests on al
 Results, base to ours: held-out tasks 8 → 91 of 103. Real Keras ops passing every Keras test 1 → 10 of 53 (8
 genuine, i.e. not just calling the native op; 6 also pass our verifier). Used as intended, sampling 8 answers and keeping one only if our
 test-blind verifier accepts it, the system offers fallbacks for 18 ops and skips 35: 13 of the 18 pass all of
-Keras's tests, and Keras's own CI would reject the other 5.
+Keras's tests, and those tests, run with the fallback path forced on, catch the other 5.
 
 Three answers are ready-to-apply Keras patches (`cdist`, `rsqrt`, `sinc`) for ops that still have no fallback on
 Keras master. Our verifier caught answers that Keras's tests wrongly pass (native passthroughs; a log2 `arccosh`),
