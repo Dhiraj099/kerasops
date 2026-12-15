@@ -85,8 +85,8 @@
     of the 53 ops and skips 35: 13 of the 18 pass all of Keras's tests, and those tests, run with the fallback path forced on, catch the other 5.
     The 397B model, prompted the same way, fails mostly on Keras's internal function layout; with only its paths fixed
     afterwards (post hoc), it passes more real ops than run 3. The same fix lifts the base 4B model to 39 held-out and 5
-    real ops: on held-out run 3 still leads by far (p ≈ 10⁻¹²); on the real ops about half of run 3's gain is the
-    layout, and the rest is not significant (p = 0.18). Every number, with intervals and paired tests:
+    real ops: on held-out run 3 still leads by far (p ≈ 10⁻¹²); on the real ops run 3's remaining lead (7 vs 2) is
+    not significant (p = 0.18), so part of its real-op gain may be the layout alone. Every number, with intervals and paired tests:
     <a href="https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md">docs/NUMBERS.md</a>.</p>
 
   <h2>What the verifier catches</h2>
@@ -107,7 +107,7 @@
 
   <footer>
     Individual entry by Dhiraj (Hugging Face <code>Bond789</code>, Kaggle <code>dhirajmatam</code>, GitHub <code>Dhiraj099</code>) for the Adaption Adaptive Intelligence Challenge. AI tools were used under his direction: Claude Code
-    wrote nearly all code and documentation and ran the grading; Gemini drafted the synthetic tasks (details in the model card). Apache-2.0. Keras pinned at <code>5c5480d</code>.
+    wrote nearly all code and documentation and ran the grading; Gemini drafted most of the synthetic tasks (details in the model card). Apache-2.0. Keras pinned at <code>5c5480d</code>.
   </footer>
 </main>
 </body>

@@ -33,10 +33,11 @@ def main():
     print(f"verified: {sum(state(r) == 'verified' for r in before.values())} of {checkable_before} as written; "
           f"{verified_after} after the path fix")
     print("rows passing every check:", sum(r["passes"] for r in before.values()), "->", sum(r["passes"] for r in after.values()))
-    by_kind = collections.Counter((after[i]["kind"], state(after[i])) for i in after)
-    for kind in ("repair", "decompose", "decompose_ref"):
-        v, rj = by_kind[(kind, "verified")], by_kind[(kind, "rejected")]
-        print(f"after, {kind}: {v} of {v + rj} checkable rewrites verified")
+    for label, rows_ in (("as written", before), ("after", after)):
+        by_kind = collections.Counter((rows_[i]["kind"], state(rows_[i])) for i in rows_)
+        for kind in ("repair", "decompose", "decompose_ref"):
+            v, rj = by_kind[(kind, "verified")], by_kind[(kind, "rejected")]
+            print(f"{label}, {kind}: {v} of {v + rj} checkable rewrites verified")
     rows = []
     for i in sorted(after):
         if state(before[i]) == "rejected" and state(after[i]) == "verified":

@@ -68,9 +68,10 @@ fix, and rarely when it has to be written from the description:
 - completion quality 7.93 → 9.48.
 
 ## Decision
-- **The pre-registered gate stopped the ablation training run.**
-  - Code verification was 38%, below 70%.
-  - Strict checks 1 or 3 failed on 120/300 rows (40%: 119 prompt integrity, 1 completion format), above 30%.
+- **The pre-registered gate stopped the ablation training run** (`SELECTION_PROTOCOL_ADDENDUM_3.md` §3):
+  - code verification was 38%, below 70%, so completions would have been locked to the original code (rule a);
+  - strict checks 1 or 3 failed on 120/300 rows (40%: 119 prompt integrity, 1 completion format), above 30%,
+    which stops the ablation at study-only.
 - **The lenient 10% figure is reported but not used:** it was computed after the strict result.
 - **Run 3 stays the released model, unchanged.**
 
@@ -95,14 +96,15 @@ changes (722 calls in 169 rows); the checker (`scripts/verify_adapted.py`) is un
 
 - All 107 that verified as written still verify; 124 of the 174 rejected now verify.
 - By row kind, after the fix: repair 94 of 102, decompose 66 of 86, decompose_ref 71 of 89 (before: 68 of 104,
-  23 of 87, 16 of 90).
+  23 of 87, 16 of 90). These add to 277, not 281: the 4 rewrites that became identical to their original code
+  leave the count.
 - Rows passing every check, prompt checks included: 58 → 142 of 300. The prompt-integrity failures (119) are
   untouched by a code fix.
-- **The gate decision stands.** Code verification would now clear the 70% bar, but the strict prompt checks still
-  fail on 40% of rows (bar: 30%), and the fix was applied after the fact.
+- **The gate decision stands.** The stop came from the strict prompt checks (40% of rows fail; bar: 30%), which a
+  code fix does not touch. Code verification would now clear the 70% bar, but the fix was applied after the fact.
 - Released: `data/adaptive_pilot_verified_pathfix.jsonl` (the 124 rows; 83 of them also pass the strict prompt
   check), `runs/adaptive_pilot_pathfix.jsonl`, `runs/adaptive_pilot_check_pathfix.*`, and
-  `scripts/adaptive_pathfix_release.py`, which prints this table. No model was trained on these rows.
+  `scripts/adaptive_pathfix_release.py`, which prints these figures. No model was trained on these rows.
 
 ## Takeaway for Adaptive Data on code
 Adaptive Data's rewrites are fluent and score well, and its repairs of code shown in the prompt are often
@@ -112,5 +114,6 @@ exist) from `backend.ops.numpy.multiply` (correct).
 
 The path-fix result makes this concrete: once Keras's private layout is fixed, 82% of the rewrites verify. A
 single mechanical check (does every called function exist?) run on Adaptive Data's output, or a short list of the
-target library's real function paths in the blueprint, would likely have caught most of the 38% → 82% gap. We
+target library's real function paths in the blueprint, would likely have flagged or prevented most of the rejected
+rewrites behind the 38% → 82% gap. We
 offer that as product feedback; we have not tested the blueprint change.

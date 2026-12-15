@@ -46,8 +46,8 @@ Every synthetic training task and held-out task passed 5 automated verification 
   - for scale, untuned Qwen3.5-397B (a 397B-parameter mixture of experts) gets 16/103 and 1/53 as asked
     (pre-registered), and 77/103 and 18/53 once its invented function paths are rewritten afterwards (post hoc;
     `REFERENCE_RESULT.md`, `docs/KERASOPS_BENCH.md`);
-  - the base 4B model with the same path rewrite gets 39/103 and 5/53 (post hoc; `POSTHOC_PLAN_2.md`): on the real
-    ops about half of run 3's gain is the function layout, and the rest is not significant (p = 0.18).
+  - the base 4B model with the same path rewrite gets 39/103 and 5/53 (post hoc; `POSTHOC_PLAN_2.md`): run 3 still
+    leads far on held-out (p ≈ 10⁻¹²); on the real ops its remaining lead (7 vs 2) is not significant (p = 0.18).
 - **Also released:**
   - a verifier notebook on Kaggle (`kaggle_verifier.ipynb`: Keras's tests, the passthrough check and our test-blind
     verifier) and a static results explorer Space (`space_static/`);
@@ -168,10 +168,11 @@ and we did not run it.
 - **What our verifier found:** 107 of 281 checkable rewrites (38%) pass 4-backend verification. Of the 174
   rejected, 148 call `backend.ops.*` functions that do not exist. Our own blueprint text may have encouraged this
   (see the study's fairness note).
-- **Outcome:** the gate stopped us from training on it.
+- **Outcome:** the gate stopped us from training on it: 40% of rows failed our prompt-integrity or format checks
+  (the bar was 30%). The low code yield alone would have locked completions to the original code.
 - **Post hoc** (`POSTHOC_PLAN_2.md`, planned before it ran): with only those function paths rewritten, 124 of the
-  174 rejected rewrites pass the same check, so 231 of 281 (82%) verify. Adaptive Data's code was mostly right;
-  Keras's private layout was the problem.
+  174 rejected rewrites pass the same check, so 231 of 281 (82%) verify. On the code, Keras's private layout was
+  the main problem. The prompt checks are unaffected, so the gate decision stands.
 - **Released:** `data/adaptive_pilot_831aaf21.jsonl` (all 300 rows), `data/adaptive_pilot_verified.jsonl`
   (the 107 rewrites verified as written) and `data/adaptive_pilot_verified_pathfix.jsonl` (the 124 that verify
   after the path fix, with the number of paths fixed in each).

@@ -29,7 +29,8 @@ backend (MLX, OpenVINO, new accelerators) otherwise needs for hundreds of ops by
 
 Trained with Adaption AutoScientist on 2,298 training rows from 679 tasks (643 synthetic tasks checked on numpy, jax,
 mlx and openvino, plus 36 merged Keras helpers). Visualize charts describe the final data; a pre-registered Adaptive
-Data pilot was gated out (38% of checkable rewrites passed; 82% once Keras's function paths are fixed, post hoc).
+Data pilot was stopped by its gate (40% of rows failed our prompt checks); its code rewrites verified 38% as written
+and 82% once Keras's function paths are fixed (post hoc).
 Real Keras ops are graded by Keras's own tests on all 4 backends.
 
 Results, base to ours. Pre-registered headline, the 32 real Keras ops with no fallback upstream: 0 → 5 with one greedy
@@ -77,7 +78,7 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
 
 **For scale: a much larger model** (pre-registered reference; details in [`REFERENCE_RESULT.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/REFERENCE_RESULT.md)). Untuned Qwen3.5-397B (a mixture of experts: 397B parameters, about 17B active), served by Adaption with the same prompts and grading (but up to 4,096 new tokens, against our 1,536), gets 16/103 held-out and 1/53 Keras ops (1 genuine, 1 passing our verifier), like our base model on the real ops. Against run 3 (exact McNemar): held-out 76 tasks vs 1 (p ≈ 10⁻²¹); Keras ops strict 10 vs 1 (p = 0.012), genuine 8 vs 1 (p = 0.039). Most of its answers call `backend.ops` functions that do not exist, such as `backend.ops.sqrt` for `backend.ops.numpy.sqrt` (the first error in 74 of its 87 held-out failures): our prompt does not say where each function lives, and our training data teaches it. *Post hoc*, with only those paths rewritten, it gets 77/103 held-out, where run 3 still leads (21 vs 7, p = 0.013), and 18/53 Keras ops, more than run 3 (strict 13 vs 5, p = 0.096, not significant; genuine 13 vs 3, p = 0.021), though 6 of its 18 are merged ops it may have seen in pre-training. In short: fine-tuning taught a 4B model Keras's layout and dtype rules, which a far larger model does not follow as prompted; with its paths fixed for it, the larger model passes more real ops. Caveats: possible pre-training exposure to Keras source; it runs on Adaption's servers, run 3 on a free T4.
 
-**How much of run 3's gain is only the function layout?** *(Post hoc, planned in [`POSTHOC_PLAN_2.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/POSTHOC_PLAN_2.md) before it ran.)* The same path rewrite, applied to the base 4B model's answers, lifts it to 39/103 held-out and 5/53 Keras ops (3 of the 32 clean-queue ops; all 5 genuine, 4 also pass our verifier). On held-out, run 3 still leads by far (56 tasks vs 4, p ≈ 10⁻¹²). On the real ops, about half of run 3's gain is the layout: run 3 leads 7 vs 2, which is not significant (p = 0.18). 21 of the base model's 53 answers still never close their code block within the 1,536-token budget; 1 of run 3's does not.
+**How much of run 3's gain is only the function layout?** *(Post hoc, planned in [`POSTHOC_PLAN_2.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/POSTHOC_PLAN_2.md) before it ran.)* The same path rewrite, applied to the base 4B model's answers, lifts it to 39/103 held-out and 5/53 Keras ops (3 of the 32 clean-queue ops; all 5 genuine, 4 also pass our verifier). On held-out, run 3 still leads by far (56 tasks vs 4, p ≈ 10⁻¹²). On the real ops the picture is less clear: the fix lifts the base from 1 to 5 (run 3: 10), but only 2 of its 4 new passes are ops run 3 also gained, and neither step is significant (as asked vs fixed: 4 vs 0, p = 0.125; fixed vs run 3: 7 vs 2, p = 0.18). So part of run 3's real-op gain may be the layout alone; 53 ops are too few to say how much. 21 of the base model's 53 answers still end before a complete code block (run 3: 1).
 
 - **Held-out tasks are graded by our 5 checks** (contract, values and dtypes on all 4 backends; gradients and JIT on jax), because synthetic ops have no Keras tests.
 - **¹ Two passes are not right.** `arccosh` (log2 instead of the natural log) and `rgb_to_grayscale` (float32 for
@@ -125,11 +126,12 @@ run's own training data, so they are not comparable across runs.
     rewritten or had no reference to check against.
   - Most failures called `backend.ops.*` functions that do not exist, which our own blueprint wording may have
     encouraged.
-  - So the gate stopped us from training on it.
+  - The gate stopped us from training on it: 40% of rows failed our prompt-integrity or format checks (the bar
+    was 30%). The low code yield alone would have locked completions to the original code.
   - *Post hoc* (`POSTHOC_PLAN_2.md`, planned before it ran): with only those function paths rewritten, 124 of the
-    174 rejected rewrites pass, so 231 of 281 (82%) verify. Adaptive Data's code was mostly right; Keras's
-    private layout was the problem. The study, the 107 + 124 verified rewrites, and our suggestion to Adaption
-    are released (`ADAPTIVE_DATA_STUDY.md`).
+    174 rejected rewrites pass, so 231 of 281 (82%) verify. On the code, Keras's private layout was the main
+    problem. The prompt checks are unaffected, so the gate decision stands. The study, the 107 + 124 verified
+    rewrites, and our suggestion to Adaption are released (`ADAPTIVE_DATA_STUDY.md`).
 
 ## Findings
 1. **Keras's tests can pass a wrong fallback, in two ways.**
