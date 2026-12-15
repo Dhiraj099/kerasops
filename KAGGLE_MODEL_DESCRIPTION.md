@@ -119,6 +119,13 @@ def _sinc(x):
   - Adaptive Data: a pre-registered 300-row pilot, gated out because only 107 of 281 checkable rewrites (38%) passed our checks.
   - Hosted inference: the pre-registered Qwen3.5-397B reference ran through Adaption's API.
 
+**Made with Adaption Visualize** from plain-language questions over our training data: how it grew from v2 to v4,
+and which kinds of repair each version added.
+
+![Adaption Visualize: rows by family and data version](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/resolve/main/visualize/1_family_by_version.png)
+
+![Adaption Visualize: repair families by data version](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/resolve/main/visualize/3_repair_family_by_version.png)
+
 ## Findings
 - **Test-based grading has blind spots.**
   - A "fallback" that just calls the native op passes all of Keras's tests, because every test backend has the
