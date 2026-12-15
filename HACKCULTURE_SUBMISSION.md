@@ -24,24 +24,24 @@
    `scripts/final_numbers.py`.
 
 ## Brief description (for the form)
-KerasOps is an open-weights Qwen3.5-4B LoRA that writes Keras 3 backend-agnostic op fallbacks. This is the code a
-new backend (MLX, OpenVINO, new accelerators) needs instead of hand-implementing hundreds of ops.
+KerasOps is an open-weights Qwen3.5-4B model that writes Keras 3 backend-agnostic op fallbacks: the code every new
+backend (MLX, OpenVINO, new accelerators) otherwise needs for hundreds of ops by hand.
 
-We trained it with Adaption AutoScientist on 2,298 rows: 643 synthetic tasks, each checked on numpy, jax, mlx and
-openvino (gradients and JIT on jax), plus 36 merged Keras helpers. Visualize charted the training data; a
-pre-registered Adaptive Data pilot was gated out (38% of checkable rewrites passed). On real Keras ops, answers
-are spliced into Keras and graded by Keras's own tests on all 4 backends.
+Trained with Adaption AutoScientist on 2,298 rows (643 synthetic tasks checked on numpy, jax, mlx and openvino, plus
+36 merged Keras helpers). Visualize charted the data; a pre-registered Adaptive Data pilot was gated out (38% of
+checkable rewrites passed). Real Keras ops are graded by Keras's own tests on all 4 backends.
 
-From base to ours: held-out tasks rise from 8 to 91 of 103. Of all 53 Keras ops, those passing every Keras test
-on all 4 backends rise from 1 to 10. 8 of the 10 are genuine (they don't just call the native op), and 6 also
-pass our verifier. When our test-blind verifier picks from 8 samples, 13/53 pass, all genuine.
+Results, base to ours: held-out tasks 8 → 91 of 103. Real Keras ops passing every Keras test 1 → 10 of 53 (8
+genuine, i.e. not just calling the native op; 6 also pass our verifier). Used as intended, sampling 8 answers and keeping one only if our
+test-blind verifier accepts it, the system offers fallbacks for 18 ops and skips 35: 13 of the 18 pass all of
+Keras's tests, and Keras's own CI would reject the other 5.
 
-Three model answers are released as `.patch` files (not submitted upstream). Our verifier caught answers that Keras's tests wrongly pass
-(native passthroughs; a log2 arccosh). We reproduced open Keras bug #23702 (patch authored outside the model, with Claude; not model output) and found
-that OpenVINO's max/min ignore NaN.
+Three answers are ready-to-apply Keras patches (`cdist`, `rsqrt`, `sinc`) for ops that still have no fallback on
+Keras master. Our verifier caught answers that Keras's tests wrongly pass (native passthroughs; a log2 `arccosh`),
+and we reproduced open Keras bug #23702 (patch authored outside the model, with Claude; not model output).
 
-Selection was pre-registered, and negative results are reported. Open weights (adapter and merged), data, a verifier notebook and Kaggle
-reproduction.
+Selection was pre-registered, and negative results are reported. Open weights (adapter and merged), data, a verifier
+notebook and Kaggle reproduction.
 
 ## The baseline
 The task is tracked upstream in [keras-team/keras#24167](https://github.com/keras-team/keras/issues/24167). Untuned

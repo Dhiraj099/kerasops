@@ -12,6 +12,8 @@
 
 **In short:** a 4B model, fine-tuned with Adaption AutoScientist, that writes the backend-agnostic fallback a Keras 3 op needs. Held-out tasks go from 8 to 91 of 103. Real Keras ops passing every Keras test on 4 backends go from 1 to 10 of 53, or 13 when our verifier picks from 8 samples.
 
+**How it's meant to be used: a drafting tool with two checks.** Sample 8 answers for an op, keep the first one our test-blind verifier accepts, and skip the op if it accepts none. On the 53 real Keras ops, that offers fallbacks for 18 ops and skips 35. 13 of the 18 (72%) pass all of Keras's tests on 4 backends; the other 5 fail them, so Keras's own CI would reject them. Single greedy answers are often partly right: on average they pass 57% of an op's NumPy tests that run (base model: 8%).
+
 ![Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8](docs/headline.png)
 
 **Check it yourself:**
@@ -119,8 +121,8 @@ Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** clean-queue Keras ops right.
   (`SELECTION_RESULT_2.md`).
 
 **At a glance:**
-- **Patches:** 3 of the model's answers are released as ready-to-apply Keras `.patch` files (not submitted
-  upstream).
+- **Patches:** 3 of the model's answers are released as ready-to-apply Keras `.patch` files, for ops that still have
+  no fallback on Keras master (checked Dec 14, 2026); not submitted upstream.
 - **Findings:** two blind spots in Keras's tests, and an open Keras bug reproduced and patched (patch authored
   outside the model, with Claude; not model output).
 - **All three Adaption tools used:**

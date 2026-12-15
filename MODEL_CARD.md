@@ -78,6 +78,8 @@ on all 4 backends. Held-out synthetic ops have no Keras tests, so they are grade
 - **Strict:** every Keras test for the op passes on all 4 backends. **Genuine:** it also does its own computation instead of calling the native op. **verified@8:** 8 answers, keeping the first one our test-blind verifier accepts (a system result, never used to choose the model).
 - **¹** Two of run 3's 10 pass Keras's tests but are wrong (`arccosh` uses log2; `rgb_to_grayscale` returns float32 for integer images). Our verifier rejects both, and the 2 that just call the native op, so 6 of the 10 pass both. Uncertainty, the 397B reference and the footnotes are under *Results in detail*.
 
+**How it's meant to be used: a drafting tool with two checks.** Sample 8 answers for an op, keep the first one our test-blind verifier accepts, and skip the op if it accepts none. On the 53 real Keras ops, that offers fallbacks for 18 ops and skips 35. 13 of the 18 (72%) pass all of Keras's tests on 4 backends; the other 5 fail them, so Keras's own CI would reject them. Single greedy answers are often partly right: on average they pass 57% of an op's NumPy tests that run (base model: 8%).
+
 **Check it yourself:**
 1. **See our verifier catch a bug that Keras's tests miss.** Open the [verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier):
    its saved output shows run 3's `arccosh` passing all 14 of Keras's tests on numpy and jax, while our test-blind
@@ -146,7 +148,7 @@ def _sinc(x):
   gold" ops merged after the training cut-off.
 - **Released:**
   - 3 of the model's answers as ready-to-apply Keras `.patch` files (`cdist`, `rsqrt`, `sinc`), each passing
-    both Keras's tests and our verifier;
+    both Keras's tests and our verifier, for ops that still have no fallback on Keras master (Dec 14, 2026);
   - a [verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) and a [results explorer](https://huggingface.co/spaces/Bond789/kerasops);
   - the code on [GitHub](https://github.com/Dhiraj099/kerasops);
   - a [one-click Kaggle reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb).
