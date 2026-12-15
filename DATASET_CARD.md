@@ -30,7 +30,7 @@ Every synthetic training task and held-out task passed 5 automated verification 
 - [Model on Kaggle](https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b) (variations `lora` and `merged`)
 - [Verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) · [results explorer (Space)](https://huggingface.co/spaces/Bond789/kerasops)
 - [Code on GitHub](https://github.com/Dhiraj099/kerasops)
-- [One-click Kaggle reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
+- [Kaggle reproduction notebook](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
 - Project overview: `PROJECT_README.md` in this repository (the code repository's `README.md`)
 
 ![Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8](docs/headline.png)
@@ -38,7 +38,7 @@ Every synthetic training task and held-out task passed 5 automated verification 
 **At a glance:**
 - **Results:** training Qwen3.5-4B on v4 (run 3) moves held-out v2 from 8 to 91 of 103. On the 53 real Keras
   ops:
-  - the mean share of each op's NumPy tests passed (of those that ran) goes from 8.0% to 57.0% (descriptive);
+  - the mean share of each op's NumPy tests passed (0 when none could run) goes from 8.0% to 57.0% (descriptive);
   - ops passing every Keras test on all 4 backends go from 1 to 10 (8 genuine; 6 also pass our verifier;
     footnote ¹ below);
   - with verified@8, the system answers 18 of 53 ops, and 13 of those (72%) pass Keras's tests and our
@@ -129,7 +129,7 @@ Keras-op cells are **strict / genuine**:
 **Strengths:**
 - 2,298 rows, with 0 duplicate prompts.
 - None of the 53 Keras eval ops, held-out v1 or held-out v2 appears among the training ops.
-- Every synthetic task (643 of 679) passed the 5 gates before any of its rows was written.
+- Every synthetic task (all 643; the other 36 of the 679 tasks are merged Keras helpers) passed the 5 gates before any of its rows was written.
 
 **A caveat on the gold rows.** The other 36 tasks are merged Keras helpers (72 rows), used as merged and not run
 through our gates. They include:

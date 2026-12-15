@@ -656,6 +656,22 @@
    "a_only": 0,
    "p_exact_mcnemar": 0.0625
   },
+  "clean32_strict_base4b": [
+   0,
+   32,
+   [
+    0.0,
+    10.7
+   ]
+  ],
+  "clean32_verified8_r3": [
+   8,
+   32,
+   [
+    13.3,
+    42.1
+   ]
+  ],
   "verified8_all53_r3": [
    13,
    53,
@@ -695,6 +711,14 @@
    "b_only": 12,
    "a_only": 0,
    "p_exact_mcnemar": 0.000488
+  },
+  "clean32_verified8_paired": {
+   "n": 32,
+   "a": 0,
+   "b": 8,
+   "b_only": 8,
+   "a_only": 0,
+   "p_exact_mcnemar": 0.00781
   },
   "trained_run_pairs": [
    {

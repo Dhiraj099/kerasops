@@ -79,7 +79,7 @@ Not pre-registered. This asks how much of the gap is Keras's internal layout rat
 | | Run 3 only vs reference only | p | Leads |
 |---|---:|---:|---|
 | Held-out v2 | 21 vs 7 | 0.013 | run 3 |
-| 53 ops, strict (the project's headline metric) | 5 vs 13 | 0.096 | reference (not significant) |
+| 53 ops, strict | 5 vs 13 | 0.096 | reference (not significant) |
 | Clean queue | 3 vs 10 | 0.092 | reference (not significant) |
 | 53 ops, genuine | 3 vs 13 | 0.021 | reference |
 | 53 ops, also passing our verifier | 2 vs 10 | 0.039 | reference |

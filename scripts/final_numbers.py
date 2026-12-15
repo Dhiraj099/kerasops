@@ -125,6 +125,9 @@ def main():
                            "paired": paired(b4["strict"], r3["strict"])},
           "clean32_strict_r3": [k3 := sum(r3["strict"][t] for t in clean), 32, wilson(k3, 32)],
           "clean32_strict_paired": paired({t: b4["strict"][t] for t in clean}, {t: r3["strict"][t] for t in clean}),
+          "clean32_strict_base4b": [k0 := sum(b4["strict"][t] for t in clean), 32, wilson(k0, 32)],
+          "clean32_verified8_r3": [k4 := v8["clean_queue"]["strict"] if "clean_queue" in v8 else None, 32,
+                                   wilson(k4, 32) if k4 is not None else None],
           "verified8_all53_r3": [v8["all_53"]["strict"], 53, wilson(v8["all_53"]["strict"], 53)],
           "verified8_precision_r3": [out["verified_at_k"]["r3"]["accepted_pass_keras"],
                                      out["verified_at_k"]["r3"]["accepted"],
@@ -139,6 +142,7 @@ def main():
                                                     {t: ok and vr[t] for t, ok in r3["strict"].items()})
     v8p = {t: set(out["verified_at_k"][t]["passing_ops"]) for t in ("base4b", "r3")}
     st["verified8_all53_paired"] = paired({t: t in v8p["base4b"] for t in tasks}, {t: t in v8p["r3"] for t in tasks})
+    st["clean32_verified8_paired"] = paired({t: t in v8p["base4b"] for t in clean}, {t: t in v8p["r3"] for t in clean})
     # every pair of trained runs on both held-out sets (exact McNemar)
     runs = ["Run 1", "Run 2a", "Run 2b", "Run 3"]
     pairs = []
@@ -184,7 +188,8 @@ def main():
     for key, label in (("all53_genuine_paired", "All 53 Keras ops, genuine passes only"),
                        ("all53_strict_and_verifier_paired", "All 53 Keras ops, passes the verifier also accepts"),
                        ("clean32_strict_paired", "Clean queue (32), strict"),
-                       ("verified8_all53_paired", "All 53 Keras ops, verified@8 system (base 4B with the same system)")):
+                       ("verified8_all53_paired", "All 53 Keras ops, verified@8 system (base 4B with the same system)"),
+                       ("clean32_verified8_paired", "Clean queue (32, the pre-registered headline), verified@8 system")):
         pr = st[key]
         L.append(f"- **{label}:** base {pr['a']} -> run 3 {pr['b']}; {pr['b_only']} only with run 3, {pr['a_only']} only "
                  f"with base; p = {pr['p_exact_mcnemar']:.2g}")

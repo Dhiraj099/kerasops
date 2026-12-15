@@ -9,7 +9,7 @@
 - [Dataset, code and every result](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)
 - [Verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) · [results explorer (Space)](https://huggingface.co/spaces/Bond789/kerasops)
 - [Code on GitHub](https://github.com/Dhiraj099/kerasops)
-- [One-click Kaggle reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
+- [Kaggle reproduction notebook](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
 
 ![Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/resolve/main/docs/headline.png)
 
@@ -27,18 +27,21 @@
 KerasOps is an open-weights Qwen3.5-4B model that writes Keras 3 backend-agnostic op fallbacks: the code every new
 backend (MLX, OpenVINO, new accelerators) otherwise needs for hundreds of ops by hand.
 
-Trained with Adaption AutoScientist on 2,298 rows (643 synthetic tasks checked on numpy, jax, mlx and openvino, plus
-36 merged Keras helpers). Visualize charted the data; a pre-registered Adaptive Data pilot was gated out (38% of
-checkable rewrites passed). Real Keras ops are graded by Keras's own tests on all 4 backends.
+Trained with Adaption AutoScientist on 2,298 training rows from 679 tasks (643 synthetic tasks checked on numpy, jax,
+mlx and openvino, plus 36 merged Keras helpers). Visualize charts describe the final data; a pre-registered Adaptive
+Data pilot was gated out (38% of checkable rewrites passed). Real Keras ops are graded by Keras's own tests on all 4
+backends.
 
-Results, base to ours: held-out tasks 8 → 91 of 103. Real Keras ops passing every Keras test 1 → 10 of 53 (8
-genuine, i.e. not just calling the native op; 6 also pass our verifier). Used as intended, sampling 8 answers and keeping one only if our
-test-blind verifier accepts it, the system offers fallbacks for 18 ops and skips 35: 13 of the 18 pass all of
-Keras's tests, and those tests, run with the fallback path forced on, catch the other 5.
+Results, base to ours. Pre-registered headline, the 32 real Keras ops with no fallback upstream: 0 → 5 with one greedy
+answer (2 of the 5 are wrong in ways Keras's tests miss) and 0 → 8 with verified@8 (p = 0.008). All 53 real Keras ops:
+1 → 10 (8 genuine, i.e. not just calling the native op; 6 also pass our verifier). Used as intended, sampling 8
+answers and keeping one only if our test-blind verifier accepts it, the system offers fallbacks for 18 ops and skips
+35: 13 of the 18 pass all of Keras's tests, and those tests, run with the fallback path forced on, catch the other 5.
+Synthetic held-out tasks: 8 → 91 of 103.
 
-Three answers are ready-to-apply Keras patches (`cdist`, `rsqrt`, `sinc`) for ops that still have no fallback on
-Keras master. Our verifier caught answers that Keras's tests wrongly pass (native passthroughs; a log2 `arccosh`),
-and we reproduced open Keras bug #23702 (patch authored outside the model, with Claude; not model output).
+Three answers are Keras patches (`cdist`, `rsqrt`, `sinc`) for ops that still have no fallback upstream, and they apply
+cleanly to current Keras master. Our verifier caught answers that Keras's tests wrongly pass (native passthroughs; a
+log2 `arccosh`).
 
 Selection was pre-registered, and negative results are reported. Open weights (adapter and merged), data, a verifier
 notebook and Kaggle reproduction.
@@ -53,14 +56,15 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
 
 ## Results (every table number recomputed from the raw graded files in `docs/NUMBERS.md`)
 
-| | Held-out v2 (103 synthetic ops) | Clean Keras op queue (32) | All 53 Keras ops |
+| | Held-out v2 (103 synthetic ops) | Clean queue (32): pre-registered headline | All 53 Keras ops |
 |---|---:|---:|---:|
 | Base Qwen3.5-4B | 8 (7.8%) | 0 | 1 |
 | **Run 3 (selected), one greedy answer** | **91 (88.3%)** | **5 (15.6%)**¹ | **10 (18.9%); 8 genuine**¹ |
 | Run 3 + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%), all genuine** |
 | Untuned Qwen3.5-397B, as asked *(reference; 397B-parameter mixture of experts)* | 16 (15.5%) | 1 | 1 (1 genuine; 1 also passes our verifier) |
+| Untuned Qwen3.5-397B, function paths fixed afterwards *(post hoc)* | 77 (74.8%) | 12 | 18 (all genuine; 14 also pass our verifier) |
 
-**In one line:** held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed, of those that ran, 8.0% → 57.0% (descriptive); ops passing *every* Keras test on all 4 backends 1 → 10 of 53 (8 genuine; 6 also pass our verifier); and with verified@8 the system answers 18 of 53 ops, and 13 of those (72%) pass Keras's tests and our verifier, abstaining on the other 35.
+**In one line:** on the pre-registered headline (the 32 clean-queue ops) 0 → 5 with one greedy answer and 0 → 8 with verified@8; on all 53 Keras ops, those passing *every* Keras test on all 4 backends 1 → 10 (8 genuine; 6 also pass our verifier), and with verified@8 the system answers 18 of 53 ops, 13 of them (72%) passing Keras's tests and our verifier, and abstains on the other 35; synthetic held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed (0 when none could run) 8.0% → 57.0% (descriptive).
 
 **Uncertainty** (Wilson 95% intervals; exact paired McNemar tests against the base model, computed after the fact; selection used only the pre-registered rule):
 - held-out v2: 91/103 (80.7–93.2%); 83 tasks pass only with run 3 and none only with the base (p ≈ 2×10⁻²⁵);
@@ -70,7 +74,7 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
 - the verified@8 system: 13/53 (14.9–37.6%) against the base model's 1/53 with the same system; 12 against 0
   (p = 0.0005).
 
-**For scale: a much larger model** (pre-registered reference; details in [`REFERENCE_RESULT.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/REFERENCE_RESULT.md)). Untuned Qwen3.5-397B (a mixture of experts: 397B parameters, about 17B active), served by Adaption with the same prompts and grading, gets 16/103 held-out and 1/53 Keras ops (1 genuine, 1 passing our verifier), like our base model on the real ops. Against run 3 (exact McNemar): held-out 76 tasks vs 1 (p ≈ 10⁻²¹); Keras ops strict 10 vs 1 (p = 0.012), genuine 8 vs 1 (p = 0.039). Most of its answers call `backend.ops` functions that do not exist, such as `backend.ops.sqrt` for `backend.ops.numpy.sqrt` (the first error in 74 of its 87 held-out failures): our prompt does not say where each function lives, and our training data teaches it. *Post hoc*, with only those paths rewritten, it gets 77/103 held-out, where run 3 still leads (21 vs 7, p = 0.013), and 18/53 Keras ops, more than run 3 (strict 13 vs 5, p = 0.096, not significant; genuine 13 vs 3, p = 0.021), though 6 of its 18 are merged ops it may have seen in pre-training. In short: fine-tuning taught a 4B model Keras's layout and dtype rules, which a far larger model does not follow as prompted; with its paths fixed for it, the larger model passes more real ops. Caveats: possible pre-training exposure to Keras source; it runs on Adaption's servers, run 3 on a free T4.
+**For scale: a much larger model** (pre-registered reference; details in [`REFERENCE_RESULT.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/REFERENCE_RESULT.md)). Untuned Qwen3.5-397B (a mixture of experts: 397B parameters, about 17B active), served by Adaption with the same prompts and grading (but up to 4,096 new tokens, against our 1,536), gets 16/103 held-out and 1/53 Keras ops (1 genuine, 1 passing our verifier), like our base model on the real ops. Against run 3 (exact McNemar): held-out 76 tasks vs 1 (p ≈ 10⁻²¹); Keras ops strict 10 vs 1 (p = 0.012), genuine 8 vs 1 (p = 0.039). Most of its answers call `backend.ops` functions that do not exist, such as `backend.ops.sqrt` for `backend.ops.numpy.sqrt` (the first error in 74 of its 87 held-out failures): our prompt does not say where each function lives, and our training data teaches it. *Post hoc*, with only those paths rewritten, it gets 77/103 held-out, where run 3 still leads (21 vs 7, p = 0.013), and 18/53 Keras ops, more than run 3 (strict 13 vs 5, p = 0.096, not significant; genuine 13 vs 3, p = 0.021), though 6 of its 18 are merged ops it may have seen in pre-training. In short: fine-tuning taught a 4B model Keras's layout and dtype rules, which a far larger model does not follow as prompted; with its paths fixed for it, the larger model passes more real ops. Caveats: possible pre-training exposure to Keras source; it runs on Adaption's servers, run 3 on a free T4.
 
 - **Held-out tasks are graded by our 5 checks** (contract, values and dtypes on all 4 backends; gradients and JIT on jax), because synthetic ops have no Keras tests.
 - **¹ Two passes are not right.** `arccosh` (log2 instead of the natural log) and `rgb_to_grayscale` (float32 for
@@ -103,7 +107,7 @@ run's own training data, so they are not comparable across runs.
 | 1 | `da0f12cb-b9f5-4d6d-9d61-7b368e87760a` | Qwen3.5-4B | v2, 1,494 rows | LoRA r 32, 3 epochs, lr 5e-5 | 0.6241 | 87/128 · 94/103 | 7 (6) |
 | 2a | `40f3b0b4-8f63-4a84-95b4-469abb7f5c2d` | Qwen3.5-4B | v3, 1,818 rows | LoRA r 32, 3 epochs, lr 1e-4 | 0.6791 | 93/128 · 88/103 | 12 (9) |
 | 2b | `21dffc53-2890-4327-96ef-cdb83908e360` | Qwen3.5-9B | v3, 1,818 rows | LoRA r 16, 6 epochs, lr 1e-4 | 0.6383 | 89/128 · 86/103 | 12 (11) |
-| **3 (selected)** | `ac601297-09c4-4d1e-a620-27028f0a2935` | Qwen3.5-4B | v4, 2,298 rows | LoRA r 32, 3 epochs, lr 1.5e-4 (stopped after 2 of 3 rounds) | 0.6602 | 91/128 · 91/103 | 10 (8) |
+| **3 (selected)** | `ac601297-09c4-4d1e-a620-27028f0a2935` | Qwen3.5-4B | v4, 2,298 rows | LoRA r 32, 3 epochs, lr 1.5e-4 (search used 2 of 3 allowed rounds) | 0.6602 | 91/128 · 91/103 | 10 (8) |
 | 27B attempt | none: refused before a run was created (27–35B models need at least 10,000 rows) | Qwen3.6-27B | v4, 2,298 rows | – | – | – | – |
 | *Base 4B* | – | Qwen3.5-4B | – | – | – | 0/128 · 8/103 | 1 (1) |
 | *Base 9B* | – | Qwen3.5-9B | – | – | – | 0/128 · 0/103 | 0 (0) |
@@ -152,20 +156,20 @@ run's own training data, so they are not comparable across runs.
   - clean queue: 0 → 5 of 32 (2 of which pass Keras's tests but are wrong);
   - all 53 Keras ops: 1 → 10 strict (8 genuine; 6 also pass our verifier), or 13 with verified@8 (all 13 also
     pass our verifier);
-  - mean per-op share of NumPy Keras tests passed, of those that ran: 8.0% → 57.0%.
+  - mean per-op share of NumPy Keras tests passed (0 when none could run): 8.0% → 57.0%.
 - **Quality and originality of the dataset:**
-  - every synthetic task (643 of 679) passed 5 gates (values and dtypes on all 4 real backends; gradients and JIT on jax) before any of its rows was written;
+  - every synthetic task (all 643; the other 36 of the 679 tasks are merged Keras helpers) passed 5 gates (values and dtypes on all 4 real backends; gradients and JIT on jax) before any of its rows was written;
   - leakage-checked against every eval and held-out op;
   - its strengths and weaknesses measured and published ([dataset card](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops));
   - the evaluation is packaged as a reusable benchmark with a leaderboard of all 6 models
     ([KerasOps-Bench](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/KERASOPS_BENCH.md)).
 - **Real-world impact:**
-  - 3 model answers released as ready-to-apply Keras `.patch` files, each passing both Keras's tests and our
+  - 3 model answers released as Keras `.patch` files that apply cleanly to current Keras master, each passing both Keras's tests and our
     verifier (not submitted upstream);
   - an open upstream bug reproduced and patched (patch authored outside the model, with Claude; not model output);
   - two grading blind spots (native passthrough; Keras's arccosh test) and a CI gap documented;
   - an OpenVINO divergence found;
-  - a public Space anyone can paste a helper into (Keras's tests on numpy and jax, plus the passthrough check and our test-blind verifier).
+  - a public Kaggle verifier notebook anyone can paste a helper into (Keras's tests on numpy and jax, plus the passthrough check and our test-blind verifier), and a static results-explorer Space.
 - **Technical use of Adaption:**
   - AutoScientist across 4 runs and 2 model sizes, with a pre-registered 27B attempt;
   - Visualize to inspect data growth;
@@ -174,7 +178,7 @@ run's own training data, so they are not comparable across runs.
   - open weights on Hugging Face and Kaggle, with model and dataset cards;
   - every completion and graded result;
   - a pre-registration trail in git;
-  - a one-click Kaggle reproduction on a free T4.
+  - a Kaggle reproduction notebook for a free T4.
 
 ## Integrity
 - **Rules before results:** every model-selection and evaluation protocol was committed in git before the
@@ -201,7 +205,7 @@ run's own training data, so they are not comparable across runs.
   verifier): https://www.kaggle.com/code/dhirajmatam/kerasops-verifier
 - **Results explorer** (static Space): https://huggingface.co/spaces/Bond789/kerasops
 - **Code on GitHub:** https://github.com/Dhiraj099/kerasops
-- **One-click reproduction** (about 25 minutes on a free Kaggle T4; grades on numpy and jax, while the full
+- **Kaggle reproduction notebook** (about 25 minutes on a free Kaggle T4; grades on numpy and jax, while the full
   4-backend grading runs on any CPU machine): https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb
 
 **Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor), who conceived, designed, directed, executed, and verified the project (problem framing around `keras#24167`, 4-backend test-grading design, verification gates, pre-registered protocols, Adaption and Kaggle runs, and final release). AI tools were used under Dhiraj's direction under HackCulture Rule 2: Claude Code for implementing scripts, harness code, and analysis (so most git commits carry its author tag) and Gemini for drafting synthetic task batches and documentation reviews.

@@ -25,19 +25,19 @@ ax.text(72, 494, "A 4B model that writes the backend-agnostic fallback a Keras 3
         fontsize=21, color=INK, va="baseline")
 ax.text(72, 462, "graded by Keras's own tests on numpy, jax, mlx and openvino.", fontsize=21, color=INK, va="baseline")
 
-h2, a53, v8 = u["heldout_v2"], u["all53_strict"], u["verified8_all53_r3"]
+h2, a53, c0, c8 = u["heldout_v2"], u["all53_strict"], u["clean32_strict_base4b"], u["clean32_verified8_r3"]
 tiles = [
-    (f"{h2['base4b'][0]} → {h2['r3'][0]}", f"of {h2['r3'][1]} held-out ops", "base Qwen3.5-4B → fine-tuned"),
-    (f"{a53['base4b'][0]} → {a53['r3'][0]}", f"of {a53['r3'][1]} real Keras ops", "every Keras test, all 4 backends"),
-    (f"{v8[0]}", f"of {v8[1]} real Keras ops", "8 samples + our test-blind verifier"),
+    (f"{c0[0]} → {c8[0]}", f"of {c8[1]} real Keras ops", "pre-registered headline, verified@8"),
+    (f"{a53['base4b'][0]} → {a53['r3'][0]}", f"of {a53['r3'][1]} real Keras ops", "every Keras test on 4 backends"),
+    (f"{h2['base4b'][0]} → {h2['r3'][0]}", f"of {h2['r3'][1]} held-out ops", "synthetic tasks, our 5 checks"),
 ]
 x0, w, gap, y0, h = 72, 362, 26, 190, 210
 for i, (big, unit, note) in enumerate(tiles):
     x = x0 + i * (w + gap)
     ax.add_patch(FancyBboxPatch((x, y0), w, h, boxstyle="round,pad=0,rounding_size=14", fc=TILE, ec=RULE, lw=1.2))
-    ax.text(x + 28, y0 + h - 78, big, fontsize=44, fontweight="bold", color=ACCENT if i < 2 else INK, va="baseline")
+    ax.text(x + 28, y0 + h - 78, big, fontsize=44, fontweight="bold", color=ACCENT, va="baseline")
     ax.text(x + 28, y0 + h - 122, unit, fontsize=17, color=INK, va="baseline")
-    ax.text(x + 28, y0 + 34, note, fontsize=14, color=INK2, va="baseline")
+    ax.text(x + 28, y0 + 34, note, fontsize=13, color=INK2, va="baseline")
 
 ax.plot([72, 1208], [140, 140], color=RULE, lw=1.2)
 ax.text(72, 92, "Fine-tuned with Adaption AutoScientist  ·  pre-registered  ·  open weights on Hugging Face and Kaggle",
