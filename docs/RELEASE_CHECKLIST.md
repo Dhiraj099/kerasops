@@ -2,46 +2,37 @@
 
 Order matters: results → final cards → audit → private upload → check → public → submit.
 
-1. **verified@8 results.** Done (Dec 10): run 3 13/53, base 4B 1/53.
-2. **repair@4, 3 rounds** (addendum 4). Done (Dec 10): run 3 7/53, base 4B 2/53 (`REPAIR_RESULT.md`).
-   The round-1 zips were not uploaded by the notebook (no `HF_TOKEN`); the same files are in `runs/` and ship
-   with the dataset.
-3. **Final cards.** Done (Dec 10), with the authorship line in place; the Kaggle URL (https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b) was filled in after
-   step 4.
-   - An independent agent audited every number (fixes in 52801df: `arccosh` and `rgb_to_grayscale` withdrawn).
-   - Gemini reviews next.
-   - **Dec 11–12:** the Space becomes two tabs (verifier with presets; 53-op explorer). The explorer and the
-     Space show the verifier's verdict beside Keras's, so `arccosh` and `rgb_to_grayscale` are visibly flagged.
-   - Then a final re-audit and the final kops zip.
-4. **Model (HF + Kaggle).** On Kaggle, upload the final zip as a dataset and attach it with `adapter-r3`.
-   Run `kaggle_release_adapter.ipynb` (`TAG = 'r3'`) in a **GPU T4** session. For the Kaggle Model, set
-   `KAGGLE_HANDLE = '<kaggle-username>/kerasops-qwen3.5-4b/transformers/lora'` and paste
-   `KAGGLE_MODEL_DESCRIPTION.md` into its description.
-   - Steps 6–8 of the notebook merge the adapter into the base weights, check the merged model against the
-     adapter and run 3's recorded greedy answers (the upload is refused if they disagree), and upload
-     `Bond789/kerasops-qwen3.5-4b` plus a `merged` variation of the Kaggle Model.
-   - Send Claude the printed `MERGED CHECK` line; it goes into `runs/merged_check.json` and the cards.
-   - If the check fails (`FAIL`, nothing uploaded), tell Claude: the merged-weights links and "adapter and merged"
-     come out of the cards before anything goes public.
-5. **Dataset + Space (HF).** Run `kaggle_publish.ipynb` with `MAKE_PUBLIC = False`, then open the three
-   pages and click around.
-6. **Kaggle notebook.** Import `kaggle_reproduce.ipynb` into Kaggle and save a version. It must run
-   end-to-end from public links only (do it after step 8), then set it to Public.
-7. **GitHub.** Claude sends `kops.bundle`, the full history.
-   - `git clone kops.bundle kerasops && cd kerasops`
-   - `git remote set-url origin https://github.com/<you>/kerasops.git`
-   - Tag the release yourself: `git tag v1.0-submission` (the authorship line is already in the cards).
-   - `git push -u origin main --tags`
-8. **Go public** (submission day). Rerun `kaggle_publish.ipynb` with `MAKE_PUBLIC = True`. It refuses if a
-   placeholder is left. Set the Kaggle model and notebook to Public.
-9. **Clean-room check, after everything is public (Dec 13–14), logged out / incognito:**
-   - every link in README, MODEL_CARD and DATASET_CARD;
-   - the verifier notebook on Kaggle (`kaggle_verifier.ipynb`, saved with outputs, title "KerasOps Verifier"):
-     the `arccosh` case (Keras's tests pass, the verifier rejects it), run 3's `sinc` (passes) and
-     run 2a's `cross` (flagged not genuine);
-   - the merged weights load with `AutoModelForCausalLM` from the public repo;
-   - `kaggle_reproduce.ipynb` in a fresh session with **no secrets attached and no private inputs**: it must
-     download everything from the public HF repos and run end-to-end. Save the version with its outputs; Claude
-     then points the cards' "Reproduce the results" link at the saved Kaggle notebook.
-10. **Submit on HackCulture:** the brief description (`HACKCULTURE_SUBMISSION.md`, "Brief description"), the
-    Kaggle link and the HF link, plus GitHub and Space as extra URLs.
+## Done
+1. **verified@8** (Dec 10): run 3 13/53, base 4B 1/53. **repair@4**, 3 rounds (addendum 4): run 3 7/53, base 4B
+   2/53 (`REPAIR_RESULT.md`).
+2. **Large-model reference** (addendum 5, Dec 14–15) and **post-hoc plan 2** (Dec 15): `REFERENCE_RESULT.md`,
+   `ADAPTIVE_DATA_STUDY.md`.
+3. **Final cards**, audited by independent agents and reviewed by Gemini; authorship paragraph in every card.
+4. **Model release** (`kaggle_release_adapter.ipynb`, Dec 15): adapter `Bond789/kerasops-qwen3.5-4b-lora` and
+   merged weights `Bond789/kerasops-qwen3.5-4b` (merged-weights check PASS, `runs/merged_check.json`); Kaggle Model
+   `dhirajmatam/kerasops-qwen3.5-4b` with `lora` and `merged` variations (`kaggle_model_upload.ipynb`).
+
+## Go public
+5. **GitHub.** From the release bundle (full history):
+   - `git clone kerasops.bundle kerasops && cd kerasops`
+   - `git remote set-url origin https://github.com/Dhiraj099/kerasops.git` (an empty public repo)
+   - `git push -u origin master:main`
+   - About box, social preview (`docs/social_card.png`), and a release tag (`v1.0`).
+6. **Kaggle dataset.** Upload the final kops zip as a new version of the private kops dataset.
+7. **Hugging Face.** `kaggle_publish.ipynb` (CPU, Internet on, `HF_TOKEN` secret, the kops dataset attached):
+   first `MAKE_PUBLIC = False` (private dry run: dataset repo, static Space `Bond789/kerasops`, both model
+   cards), check the pages, then `MAKE_PUBLIC = True` with `STEPS = []`. It refuses if a placeholder is left.
+8. **Kaggle Model:** set to Public.
+9. **Kaggle notebooks** (both need the Hugging Face repos public first):
+   - `kaggle_verifier.ipynb`, titled "KerasOps Verifier": CPU, Internet on, no secrets. Save a version with
+     outputs (`arccosh` rejected, `sinc` passes, `cross` flagged not genuine, broken `hypot` fails), then Public.
+   - `kaggle_reproduce.ipynb`: GPU T4, Internet on, no secrets; optionally the Kaggle Model `lora` variation as
+     input. Save a version with outputs, then Public. Claude then points the cards' "Reproduce" link at it.
+10. **Clean-room check, logged out:** every link in README, MODEL_CARD, DATASET_CARD and the Kaggle Model page;
+    the static Space; the merged weights load with `AutoModelForCausalLM` from the public repo.
+
+## Upstream and submission
+11. **Keras** (Dhiraj, in his own words, under Keras's AI-assisted contribution policy): the `arccosh` domain-test
+    PR (`upstream/arccosh_domain_test.patch`) and the comment on keras-team/keras#23702 (`upstream/NOTES.md`).
+12. **Submit on HackCulture** (deadline Dec 17, 11:59 PM IST): the brief description (`HACKCULTURE_SUBMISSION.md`),
+    the Kaggle and Hugging Face links, GitHub and the Space as extra URLs, and the LinkedIn post.
