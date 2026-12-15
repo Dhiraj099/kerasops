@@ -1,5 +1,7 @@
 # KerasOps: a small model that writes Keras 3 backend-agnostic op fallbacks, graded by Keras's own tests
 
+[![Model: LoRA adapter](https://img.shields.io/badge/%F0%9F%A4%97%20Model-LoRA%20adapter-ffcc4d)](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) [![Model: merged weights](https://img.shields.io/badge/%F0%9F%A4%97%20Model-merged%20weights-ffcc4d)](https://huggingface.co/Bond789/kerasops-qwen3.5-4b) [![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-code%20%2B%20every%20result-ffcc4d)](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops) [![Verifier Space](https://img.shields.io/badge/%F0%9F%A4%97%20Space-try%20the%20verifier-ffcc4d)](https://huggingface.co/spaces/Bond789/kerasops-verifier) [![Kaggle Model](https://img.shields.io/badge/Kaggle-model-20beff?logo=kaggle&logoColor=white)](https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b) [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+
 **Links:**
 - [Model on Hugging Face](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) (LoRA adapter) · [merged full weights](https://huggingface.co/Bond789/kerasops-qwen3.5-4b)
 - [Model on Kaggle](https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b) (variations `lora` and `merged`)
