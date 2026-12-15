@@ -124,7 +124,8 @@ def main(wt):
     wt = Path(wt).resolve()
     outdir = ROOT / "upstream/patches"
     outdir.mkdir(parents=True, exist_ok=True)
-    for op, fn in (("rsqrt", rsqrt), ("arccosh", arccosh)):
+    # rsqrt: superseded by patches/rsqrt.patch (same answer, code unedited); kept here only as a function.
+    for op, fn in (("arccosh", arccosh),):
         subprocess.run(["git", "-C", wt, "reset", "-q", "--hard"], check=True)   # never carry edits across ops
         subprocess.run(["git", "-C", wt, "checkout", "-q", "-f", "-B", f"kerasops-{op}", MASTER], check=True)
         files = fn(wt)

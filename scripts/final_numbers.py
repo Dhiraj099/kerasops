@@ -212,23 +212,43 @@ def main():
             acc = rep.get("accepted")
             passed = rep.get("accepted_pass_keras")
             L.append(f"| {tag} | precision | {passed}/{acc} accepted answers pass Keras's tests | | | | |")
-    # Replication: every fine-tuned run against its own base model on all 53 Keras ops (strict; exact McNemar).
-    # Descriptive; no selection uses it. Run 4-AD (addendum 6) is included when its results exist.
-    runs = [(n, "Base 9B" if "2b" in n else "Base 4B", per_task[n]["strict"]) for n in ("Run 1", "Run 2a", "Run 3", "Run 2b")]
+    # Replication: every fine-tuned run against its own base model on all 53 Keras ops (exact McNemar), strict and
+    # genuine (strict minus native passthroughs). Descriptive; no selection uses it. Run 4-AD (addendum 6) is
+    # included when its results exist; its passthroughs are computed here the same way as for the other models.
+    runs = [(n, "Base 9B" if "2b" in n else "Base 4B", per_task[n]["strict"], set(out["models"][n]["passthrough_passes"]))
+            for n in ("Run 1", "Run 2a", "Run 3", "Run 2b")]
     if (R / "results_r4ad_ops_strict.jsonl").exists():
-        runs.append(("Run 4-AD", "Base 4B", {r["task_id"]: r["passed"] for r in jl("results_r4ad_ops_strict.jsonl") if r["task_id"] in tasks}))
+        st4 = {r["task_id"]: r["passed"] for r in jl("results_r4ad_ops_strict.jsonl") if r["task_id"] in tasks}
+        c4 = {c["task_id"]: c["raw_output"] for c in jl("completions_r4ad.jsonl") if c["task_id"] in tasks}
+        pt4 = {t for t, ok in st4.items() if ok and native_passthrough(extract_code_and_spec(c4[t])[0], tasks[t]["op"])}
+        runs.append(("Run 4-AD", "Base 4B", st4, pt4))
+    DATA_VERSION = {"Run 1": "v2", "Run 2a": "v3", "Run 2b": "v3", "Run 3": "v4", "Run 4-AD": "v4 + Adaptive Data"}
     rep_rows = []
-    for name, base, st_ in runs:
-        pr = paired(per_task[base]["strict"], st_)
-        lost = sum(per_task[base]["strict"][t] and not st_[t] for t in tasks)
-        rep_rows.append({"run": name, "base": base, "base_strict": sum(per_task[base]["strict"].values()),
-                         "run_strict": sum(st_.values()), "gained": pr["b_only"], "lost": lost, "p_exact_mcnemar": pr["p_exact_mcnemar"]})
+    for name, base, st_, pt in runs:
+        bst, bpt = per_task[base]["strict"], set(out["models"][base]["passthrough_passes"])
+        pr = paired(bst, st_)
+        g_run = {t: ok and t not in pt for t, ok in st_.items()}
+        g_base = {t: ok and t not in bpt for t, ok in bst.items()}
+        prg = paired(g_base, g_run)
+        lost = sum(bst[t] and not st_[t] for t in tasks)
+        rep_rows.append({"run": name, "data": DATA_VERSION[name], "base": base,
+                         "base_strict": sum(bst.values()), "run_strict": sum(st_.values()),
+                         "gained": pr["b_only"], "lost": lost, "p_exact_mcnemar": pr["p_exact_mcnemar"],
+                         "base_genuine": sum(g_base.values()), "run_genuine": sum(g_run.values()),
+                         "p_exact_mcnemar_genuine": prg["p_exact_mcnemar"], "passthrough_passes": sorted(pt)})
     out["uncertainty"]["every_run_vs_base_all53"] = rep_rows
-    L += ["", "## Every fine-tuned run against its own base model (all 53 Keras ops, strict; descriptive)", "",
-          "| Run | Base | Base passes | Run passes | Gained | Lost | Exact McNemar p |", "|---|---|---:|---:|---:|---:|---:|"]
-    L += [f"| {r['run']} | {r['base']} | {r['base_strict']} | {r['run_strict']} | {r['gained']} | {r['lost']} | {r['p_exact_mcnemar']:.2g} |" for r in rep_rows]
-    L += ["", f"Largest p over the {len(rep_rows)} runs: {max(r['p_exact_mcnemar'] for r in rep_rows):.2g}. "
-          "These share the same 53 ops, so they are replications across training runs, not independent tests."]
+    L += ["", "## Every fine-tuned run against its own base model (all 53 Keras ops; descriptive)", "",
+          "| Run | Data | Base | Strict: base -> run | Lost | p (strict) | Genuine: base -> run | p (genuine) |",
+          "|---|---|---|---:|---:|---:|---:|---:|"]
+    L += [f"| {r['run']} | {r['data']} | {r['base']} | {r['base_strict']} -> {r['run_strict']} | {r['lost']} | "
+          f"{r['p_exact_mcnemar']:.2g} | {r['base_genuine']} -> {r['run_genuine']} | {r['p_exact_mcnemar_genuine']:.2g} |"
+          for r in rep_rows]
+    n_lt01 = sum(r["p_exact_mcnemar"] < 0.01 for r in rep_rows)
+    L += ["", f"Exact two-sided McNemar. Largest strict p over the {len(rep_rows)} runs: "
+          f"{max(r['p_exact_mcnemar'] for r in rep_rows):.2g}; {n_lt01} of {len(rep_rows)} are below 0.01 "
+          f"(Bonferroni over {len(rep_rows)} runs: 0.05/{len(rep_rows)} = 0.01). "
+          "The runs share the same 53 ops, overlapping training data (4 data versions) and, for 4 of them, the same "
+          "base model, so they show consistency across training runs; they are not independent replications."]
     (ROOT / "docs/NUMBERS.md").write_text("\n".join(L) + "\n")
     (ROOT / "docs/NUMBERS.json").write_text(json.dumps(out, indent=1))
     print("\n".join(L))

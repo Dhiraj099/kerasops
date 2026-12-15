@@ -70,9 +70,9 @@
   <h2>Results, one greedy answer per task</h2>
   <p>Across all 53 real Keras ops, one greedy answer passes every Keras test for 10 (base model: 1; p = 0.004). The
     pre-registered headline is the clean queue, the 32 of those ops with no fallback upstream: the base model passes
-    none and run 3 passes 5 (p = 0.06, not significant), 2 of them wrong in ways Keras's tests miss. The gain
-    replicates: each of our 5 fine-tuned runs beats its base model on the 53 ops (7–12 from 0–1; every paired
-    p ≤ 0.031).</p>
+    none and run 3 passes 5 (p = 0.06, not significant), 2 of them wrong in ways Keras's tests miss. The gain is
+    consistent across all 5 training runs (4 data versions, 2 model sizes): each beats its own base model on the
+    53 ops (7–12 from 0–1; strict p ≤ 0.031, below 0.01 for 4 of 5).</p>
   <table>
     <thead><tr><th></th><th class="num">Held-out (103)</th><th class="num">Clean queue (32), pre-registered headline</th><th class="num">All 53 Keras ops</th></tr></thead>
     <tbody>

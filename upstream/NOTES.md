@@ -39,3 +39,32 @@ KerasOps project; it is not model output.
   on, the merged code passes 5 of the 13 existing squareplus tests on each backend; with the cast removed and
   float promotion kept, 13/13, and 24/24 once the tests are parameterized over both paths (keras@5c5480d).
 - Authorship to disclose: the patch was written with Claude, not model output.
+
+## 3. Update, Dec 16 (Keras master `a228dc2`, Dec 15)
+
+- **Open backend-agnostic PRs by a maintainer** (all three opened Dec 14–15): sinc (#24627), signbit (#24628),
+  slogdet (#24637). The maintainer works through `numpy.py` roughly alphabetically. No PR touches rsqrt, cdist
+  or arccosh.
+- **sinc: don't file ours.** Run 3's sinc answer was committed on Dec 10 (`runs/completions_r3.jsonl`), four days
+  before #24627. It takes the same approach as the maintainer's version:
+  - promote to float;
+  - mask x = 0;
+  - divide sin(πx) by πx on a safe input;
+  - return 1 at 0.
+
+  Graded on #24627's branch (head `9d00ca77f`), it passes all 26 sinc tests that the PR adds or changes, on numpy,
+  jax, mlx and openvino (`runs/sinc_r3_vs_pr24627_tests.jsonl`). This is a post-hoc, descriptive check: the
+  approach is a standard one (NumPy's own sinc is similar), so it illustrates the task, it does not prove
+  anything new.
+- **rsqrt and cdist:** `patches/rsqrt.patch` and `patches/cdist.patch` (run 3, code unedited apart from ruff
+  formatting) still apply to the new master. No PR exists for either.
+- **arccosh, a second option:** `upstream/patches/arccosh.patch` (`scripts/make_upstream_patches.py`) combines
+  run 4-AD's arccosh, which uses the natural log, with the domain test change from section 1.
+  - **Code:** run 4-AD's answer is unedited apart from ruff formatting. Run 4-AD is the pre-registered Adaptive
+    Data ablation (addendum 6), not the selected model.
+  - **Tests, at master `a228dc2`:**
+    - the op's tests pass on numpy, jax, mlx and openvino, both normally and with the agnostic path forced;
+    - the full `numpy_test.py` passes on numpy (7,915 passed / 821 skipped) and jax (8,560 / 176);
+    - with run 3's log2 version swapped in, the new correctness test fails on the agnostic path.
+  - **Choice:** the standalone test PR (section 1) is smaller and the likelier merge. This patch is the version
+    for a fallback PR.

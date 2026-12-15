@@ -31,8 +31,8 @@ the hard way: each answer is spliced into Keras, and Keras's own tests run on nu
 
 Base model → ours, one greedy answer: all 53 real Keras ops 1 → 10 (p = 0.004); the pre-registered headline, the 32
 ops with no upstream fallback, 0 → 5 (p = 0.06), 2 of which our test-blind verifier rejects although Keras's tests
-pass them (an `arccosh` using log2); 103 synthetic held-out ops 8 → 91. The gain replicates: each of our 5
-fine-tuned runs beats its base on the real ops (7–12 of 53, from 0–1; every p ≤ 0.031). Sampling 8 answers and
+pass them (an `arccosh` using log2); 103 synthetic held-out ops 8 → 91. The gain is consistent: each of our 5
+fine-tuned runs beats its base on the real ops (7–12 of 53, from 0–1; strict p ≤ 0.031, below 0.01 for 4). Sampling 8 answers and
 keeping one the verifier accepts, the system passes 13 of the 53 ops and abstains on 35.
 
 Adaption: AutoScientist trained our runs; every synthetic training task was first verified on 4 backends, and
@@ -179,8 +179,9 @@ run's own training data, so they are not comparable across runs.
     wrong, and our verifier rejects both);
   - held-out v2 (103 synthetic ops): 8 → 91 (p ≈ 2×10⁻²⁵);
   - verified@8, a separate system result: 13 of 53, all genuine (base model with the same system: 1);
-  - it replicates: each of our 5 fine-tuned runs beats its own base model on the 53 ops (7–12 from 0–1; every
-    paired p ≤ 0.031), and none fails an op its base passed (`docs/NUMBERS.md`);
+  - consistent across all 5 training runs (4 data versions, 2 model sizes): each beats its own base model on the
+    53 ops (7–12 from 0–1, strict p ≤ 0.031 and below 0.01 for 4 of 5; genuine 6–11), and none fails an op its
+    base passed. Same 53 ops, so consistency rather than independent replication (`docs/NUMBERS.md`);
   - controls: run 3 leads an untuned 397B model as prompted (10 vs 1 real ops); with function paths fixed
     afterwards, the 397B model passes more real ops, and the same fix lifts our base model from 1 to 5
     (`REFERENCE_RESULT.md`);

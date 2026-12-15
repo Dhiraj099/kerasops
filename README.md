@@ -15,8 +15,10 @@ own test suite** on numpy, jax, mlx and openvino.
 - **Real Keras ops:** one greedy answer passes every Keras test for **10 of 53 ops** (base model: 1; p = 0.004).
   On the pre-registered headline, the 32 ops with no upstream fallback, it passes 5 (base: 0; p = 0.06, not
   significant).
-- **It replicates:** each of our 5 fine-tuned runs passes more real Keras ops than its base model (7–12 of 53,
-  from 0–1; every paired p ≤ 0.031), and none fails an op its base passed. The released model was chosen by a
+- **Consistent across all 5 training runs** (4 data versions, 2 model sizes): each passes more of the 53 real
+  Keras ops than its own base model (7–12 vs 0–1; 6–11 vs 0–1 counting only genuine fallbacks), and none fails
+  an op its base passed. Strict p ≤ 0.031 for every run and below 0.01 for 4 of 5. The runs share the same 53
+  ops, so this shows consistency, not independent replication. The released model was chosen by a
   pre-registered rule on synthetic held-out tasks, never on these.
 - **Our verifier catches what Keras's tests miss:** our test-blind verifier rejects 2 of those 5 although Keras's tests pass
   them, such as an `arccosh` that uses log2. Sampling 8 answers and keeping one it accepts, the system passes 13
@@ -162,6 +164,10 @@ A much larger model, and fixing function paths afterwards (same prompts and grad
   unedited apart from ruff formatting. Each passes every test for its op on all 4 backends, with the agnostic
   flag at its default and forced on, **and** passes our test-blind verifier. Two more answers pass Keras's tests
   but were withdrawn: `arccosh` (wrong maths) and `rgb_to_grayscale` (wrong dtype for integer images).
+- **A maintainer later wrote the same `sinc`.** On Dec 14 a Keras maintainer opened a sinc fallback PR
+  ([keras-team/keras#24627](https://github.com/keras-team/keras/pull/24627)). Run 3's answer, committed on Dec 10,
+  takes the same approach and passes all 26 tests on that PR's branch on all 4 backends (a post-hoc check;
+  `upstream/NOTES.md`).
 - **Keras's tests can pass a wrong fallback.** `arccosh` with log2 instead of the natural log is off by 44% at
   x = 2, yet it passes every Keras test: the only correctness test for arccosh uses inputs ≤ 1, where just x = 1
   is in the domain. Our verifier, which never sees Keras's tests, caught it.

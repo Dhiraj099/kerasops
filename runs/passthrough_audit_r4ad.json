@@ -1,0 +1,51 @@
+{
+ "Run 4-AD": {
+  "splits": {
+   "Clean queue (32)": {
+    "tasks": 32,
+    "keras_tests": 5,
+    "genuine": 4
+   },
+   "Exposed queue (4)": {
+    "tasks": 4,
+    "keras_tests": 0,
+    "genuine": 0
+   },
+   "All queue (36)": {
+    "tasks": 36,
+    "keras_tests": 5,
+    "genuine": 4
+   },
+   "Recent gold (17)": {
+    "tasks": 17,
+    "keras_tests": 4,
+    "genuine": 4
+   },
+   "All Keras ops (53)": {
+    "tasks": 53,
+    "keras_tests": 9,
+    "genuine": 8
+   }
+  },
+  "passing_but_passthrough": [
+   "queue:cross"
+  ],
+  "all_passthrough": {
+   "gold:dstack": [
+    "backend.ops.numpy.dstack"
+   ],
+   "gold:histogram": [
+    "backend.ops.numpy.histogram"
+   ],
+   "queue:logspace": [
+    "backend.ops.numpy.logspace"
+   ],
+   "queue:logsumexp": [
+    "backend.ops.numpy.logsumexp"
+   ],
+   "queue:cross": [
+    "backend.ops.numpy.cross"
+   ]
+  }
+ }
+}

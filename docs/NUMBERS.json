@@ -846,48 +846,86 @@
   "every_run_vs_base_all53": [
    {
     "run": "Run 1",
+    "data": "v2",
     "base": "Base 4B",
     "base_strict": 1,
     "run_strict": 7,
     "gained": 6,
     "lost": 0,
-    "p_exact_mcnemar": 0.0312
+    "p_exact_mcnemar": 0.0312,
+    "base_genuine": 1,
+    "run_genuine": 6,
+    "p_exact_mcnemar_genuine": 0.0625,
+    "passthrough_passes": [
+     "gold:empty_like"
+    ]
    },
    {
     "run": "Run 2a",
+    "data": "v3",
     "base": "Base 4B",
     "base_strict": 1,
     "run_strict": 12,
     "gained": 11,
     "lost": 0,
-    "p_exact_mcnemar": 0.000977
+    "p_exact_mcnemar": 0.000977,
+    "base_genuine": 1,
+    "run_genuine": 9,
+    "p_exact_mcnemar_genuine": 0.00781,
+    "passthrough_passes": [
+     "gold:empty_like",
+     "gold:gcd",
+     "queue:cross"
+    ]
    },
    {
     "run": "Run 3",
+    "data": "v4",
     "base": "Base 4B",
     "base_strict": 1,
     "run_strict": 10,
     "gained": 9,
     "lost": 0,
-    "p_exact_mcnemar": 0.00391
+    "p_exact_mcnemar": 0.00391,
+    "base_genuine": 1,
+    "run_genuine": 8,
+    "p_exact_mcnemar_genuine": 0.0156,
+    "passthrough_passes": [
+     "gold:gcd",
+     "queue:arctanh"
+    ]
    },
    {
     "run": "Run 2b",
+    "data": "v3",
     "base": "Base 9B",
     "base_strict": 0,
     "run_strict": 12,
     "gained": 12,
     "lost": 0,
-    "p_exact_mcnemar": 0.000488
+    "p_exact_mcnemar": 0.000488,
+    "base_genuine": 0,
+    "run_genuine": 11,
+    "p_exact_mcnemar_genuine": 0.000977,
+    "passthrough_passes": [
+     "gold:gcd"
+    ]
    },
    {
     "run": "Run 4-AD",
+    "data": "v4 + Adaptive Data",
     "base": "Base 4B",
     "base_strict": 1,
     "run_strict": 9,
     "gained": 8,
     "lost": 0,
-    "p_exact_mcnemar": 0.00781
+    "p_exact_mcnemar": 0.00781,
+    "base_genuine": 1,
+    "run_genuine": 8,
+    "p_exact_mcnemar_genuine": 0.0156,
+    "passthrough_passes": [
+     "queue:cross"
+    ]
    }
   ]
  },
