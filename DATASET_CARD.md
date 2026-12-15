@@ -27,6 +27,7 @@ Every synthetic training task and held-out task passed 5 automated verification 
 
 **Links:**
 - [Model on Hugging Face](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) (LoRA adapter) · [merged full weights](https://huggingface.co/Bond789/kerasops-qwen3.5-4b)
+- [Model on Kaggle](https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b) (variations `lora` and `merged`)
 - [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier)
 - [One-click Kaggle reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
 - Project overview: `PROJECT_README.md` in this repository (the code repository's `README.md`)

@@ -6,7 +6,7 @@ Order matters: results → final cards → audit → private upload → check �
 2. **repair@4, 3 rounds** (addendum 4). Done (Dec 10): run 3 7/53, base 4B 2/53 (`REPAIR_RESULT.md`).
    The round-1 zips were not uploaded by the notebook (no `HF_TOKEN`); the same files are in `runs/` and ship
    with the dataset.
-3. **Final cards.** Done (Dec 10), with the authorship line in place; `[KAGGLE_MODEL_URL]` is filled after
+3. **Final cards.** Done (Dec 10), with the authorship line in place; the Kaggle URL (https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b) was filled in after
    step 4.
    - An independent agent audited every number (fixes in 52801df: `arccosh` and `rgb_to_grayscale` withdrawn).
    - Gemini reviews next.

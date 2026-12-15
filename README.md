@@ -2,7 +2,7 @@
 
 **Links:**
 - [Model on Hugging Face](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) (LoRA adapter) · [merged full weights](https://huggingface.co/Bond789/kerasops-qwen3.5-4b)
-- Model on Kaggle: [KAGGLE_MODEL_URL]
+- [Model on Kaggle](https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b) (variations `lora` and `merged`)
 - [Dataset, code and every result](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)
 - [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier)
 - [One-click Kaggle reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
@@ -199,7 +199,7 @@ released completions, at no cost.
   5 checks.
 
 ## Links
-- **Model (LoRA adapter):** https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora · Kaggle: [KAGGLE_MODEL_URL]
+- **Model (LoRA adapter):** https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora · Kaggle: https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b (variations `lora` and `merged`)
 - **Dataset, code and all results:** https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops
 - **Verifier Space** (paste a helper; it runs Keras's tests on numpy and jax on CPU, plus the passthrough check and our test-blind verifier):
   https://huggingface.co/spaces/Bond789/kerasops-verifier
