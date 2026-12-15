@@ -1,0 +1,58 @@
+{
+ "run": "4-AD",
+ "protocol": "SELECTION_PROTOCOL_ADDENDUM_6.md",
+ "run_id": "ab239356-34df-48bf-91de-c51314fd998d",
+ "dataset_id": "26501f3d-6b73-42f2-9719-c52cc4b45699",
+ "rows": 4216,
+ "training_csv": "data/adaption_sft_4ad.csv",
+ "adaptive_data": {
+  "upload_dataset_id": "a4f7ac25-7d07-4996-89e1-e8feb1e6d880",
+  "adapt_output_dataset_id": "0b4b7ef0-0130-46e0-95b6-fc8ace6d08af",
+  "adapt_run_id": "dataset-0b4b7ef0-0130-46e0-95b6-fc8ace6d08af-1797343700496",
+  "rows_adapted": 2298,
+  "credits_estimated": 23.0,
+  "quality_grade": "C -> A (score 5.0 -> 9.5)"
+ },
+ "model": "Qwen/Qwen3.5-4B",
+ "launch_settings": {
+  "training_method": "instruction",
+  "data_format": "chat",
+  "augmentation": 0,
+  "hyperparams": {
+   "train_on_inputs": false,
+   "training_type": "lora"
+  },
+  "max_iterations": 3,
+  "target_win_rate": 0.7,
+  "warm_start": null
+ },
+ "status": "succeeded",
+ "iterations_completed": 2,
+ "max_iterations": 3,
+ "target_win_rate": 0.7,
+ "best_win_rate": 0.7343,
+ "best_hyperparams": {
+  "training_type": "lora",
+  "n_epochs": 3.0,
+  "learning_rate": 0.00015,
+  "batch_size": "max",
+  "lora_r": 64,
+  "lora_alpha": 128,
+  "lora_dropout": 0.05,
+  "lora_trainable_modules": "k_proj,up_proj,o_proj,q_proj,down_proj,v_proj,gate_proj",
+  "lr_scheduler_type": "cosine",
+  "min_lr_ratio": 0.1,
+  "warmup_ratio": 0.03,
+  "max_grad_norm": 1.0,
+  "weight_decay": 0.0
+ },
+ "derived_hyperparams_before_search": {
+  "n_epochs": 1.0,
+  "learning_rate": 1e-05,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.0
+ },
+ "adapter": "runs/run4ad_adapter_info.json",
+ "note": "Win rates are on each run's own split, so they are not compared across runs (addendum 6, section 4)."
+}
