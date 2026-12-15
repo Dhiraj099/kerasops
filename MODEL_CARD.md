@@ -177,8 +177,9 @@ Run 3's answer reuses the zero-safe division pattern of a training row, `_sinhc`
   - AutoScientist trained this adapter: 4 runs in all, plus a refused 27B attempt;
   - Visualize: 5 charts of the final training data and a row lookup;
   - a pre-registered Adaptive Data pilot was stopped by its gate (40% of rows failed our prompt checks); its code
-    rewrites verified 38% as written and 82% once Keras's function paths are fixed (post hoc;
-    `ADAPTIVE_DATA_STUDY.md`).
+    rewrites verified 38% as written. With Keras's function layout added to the blueprint (run 4-AD,
+    pre-registered), 85% of 2,095 rewrites verify, and those rows trained an ablation adapter
+    (`ADAPTIVE_DATA_STUDY.md`).
 - **Repository:** `Bond789/kerasops-qwen3.5-4b-lora` (AutoScientist run `ac601297-09c4-4d1e-a620-27028f0a2935`).
 - **Data, code and every graded result:**
   [`Bond789/kerasops-backend-agnostic-ops`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops).

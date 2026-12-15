@@ -106,6 +106,31 @@ changes (722 calls in 169 rows); the checker (`scripts/verify_adapted.py`) is un
   check), `runs/adaptive_pilot_pathfix.jsonl`, `runs/adaptive_pilot_check_pathfix.*`, and
   `scripts/adaptive_pathfix_release.py`, which prints these figures. No model was trained on these rows.
 
+## Run 4-AD: the full training set, with Keras's function layout in the blueprint
+Pre-registered in `SELECTION_PROTOCOL_ADDENDUM_6.md` before any Adaptive Data call. Adaptive Data adapted all 2,298
+rows of run 3's training data with prompt rephrase and deduplication off and a blueprint that states Keras's
+function layout (`scripts/adaptive_data_4ad.py`). The same unchanged checker, `scripts/verify_adapted.py`, checked
+every row (`runs/adaptive_4ad_check.*`; `scripts/build_4ad_data.py` prints the figures below).
+
+| | Pilot (300 rows) | Run 4-AD (2,298 rows) |
+|---|---:|---:|
+| Changed-code rewrites that verify on 4 backends, as written | 107 of 281 (38%) | **1,778 of 2,095 (85%)** |
+| Rows whose rewrite calls a `backend.ops` function that does not exist | 164 of 300 (54.7%) | 4 of 2,298 (0.2%) |
+| Rows failing our prompt-integrity check | 119 of 300 (40%) | 0 (prompts untouched) |
+| Rows failing the format check | 1 | 6 |
+| Adaptive Data's own quality grade | D → A | C → A |
+
+- By row kind, verified as written: repair 775 of 829, decompose 466 of 630, decompose_ref 537 of 636. The 317
+  rejected rewrites fail on values (170), dtype promotion (119), gradients (11), JIT (9 + 3) or execution (5).
+- **Go:** 1,918 extra rows passed checks 2 and 3 (the bar was 200), so the training set is the 2,298 original
+  rows plus those 1,918, each with the original prompt and Adaptive Data's completion (`data/adaption_sft_4ad.csv`;
+  Adaptive Data's full output is `data/adaptive_4ad_0b4b7ef0.jsonl`).
+- **Trained** with AutoScientist on run 3's settings: run `ab239356`, 2 of 3 rounds, rank 64
+  (`runs/run4ad_adaption_result.json`). Its evaluation, graded exactly like run 3, is reported in the cards; run 3
+  stays the released model either way.
+- **What it shows:** one sentence about the target library's real function layout in the blueprint turned
+  Adaptive Data's verified yield on framework-internal code from 38% to 85%.
+
 ## Takeaway for Adaptive Data on code
 Adaptive Data's rewrites are fluent and score well, and its repairs of code shown in the prompt are often
 correct. For code that targets framework internals, we suggest gating Adaptive Data's output with an

@@ -33,8 +33,9 @@ ops with no upstream fallback, 0 → 5 (p = 0.06), 2 of which our test-blind ver
 pass them (an `arccosh` using log2); 103 synthetic held-out ops 8 → 91. Sampling 8 answers and keeping one the
 verifier accepts, the system passes 13 of the 53 ops and abstains on 35.
 
-Adaption: AutoScientist trained 4 runs on execution-verified data; Visualize charts that data; an execution-gated
-Adaptive Data study found its rewrites verify 38% as written and 82% after a one-line fix to Keras's function paths.
+Adaption: AutoScientist trained our runs on execution-verified data; Visualize charts that data. Adaptive Data's
+code rewrites verified 38% in a gated pilot; with Keras's function layout added to its blueprint, 85% of 2,095
+verify on 4 backends, and those rows trained a pre-registered ablation model.
 
 Pre-registered, with negative results and controls (including a 397B model) reported. Open adapter and merged
 weights, data, code, and Kaggle verifier and reproduction notebooks.
@@ -132,9 +133,10 @@ run's own training data, so they are not comparable across runs.
     174 rejected rewrites pass, so 231 of 281 (82%) verify. On the code, Keras's private layout was the main
     problem. The prompt checks are unaffected, so the gate decision stands. The study, the 107 + 124 verified
     rewrites, and our suggestion to Adaption are released (`ADAPTIVE_DATA_STUDY.md`).
-  - *Next, pre-registered before it runs* (`SELECTION_PROTOCOL_ADDENDUM_6.md`): `run 4-AD` adapts all 2,298
-    training rows with Keras's function layout in the blueprint, keeps only rewrites that pass the same check,
-    and trains an ablation adapter on them. Run 3 stays the released model.
+  - **Run 4-AD, pre-registered before it ran** (`SELECTION_PROTOCOL_ADDENDUM_6.md`): with Keras's function layout
+    added to the blueprint, Adaptive Data adapted all 2,298 training rows and 85% of its changed-code rewrites
+    verify on 4 backends as written (1,778 of 2,095; pilot: 38%). The 1,918 rows that pass trained an ablation
+    adapter with AutoScientist; its evaluation is graded exactly like run 3's. Run 3 stays the released model.
 
 ## Findings
 1. **Keras's tests can pass a wrong fallback, in two ways.**

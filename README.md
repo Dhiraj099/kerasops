@@ -212,9 +212,11 @@ A much larger model, and fixing function paths afterwards (same prompts and grad
     rewritten, 124 of the 174 rejected rewrites pass the same check, so 231 of 281 (82%) verify. On the code,
     Keras's private layout was the main problem. The prompt checks are unaffected, so the gate decision stands.
     Findings, the 107 + 124 released rows, and our suggestion to Adaption: `ADAPTIVE_DATA_STUDY.md`.
-  - **Next, pre-registered before it runs** ([`SELECTION_PROTOCOL_ADDENDUM_6.md`](SELECTION_PROTOCOL_ADDENDUM_6.md)):
-    `run 4-AD` adapts all 2,298 training rows with Keras's function layout in the blueprint, keeps only rewrites
-    that pass the same 4-backend check, and trains an ablation adapter on them. Run 3 stays the released model.
+  - **Run 4-AD, pre-registered before it ran** ([`SELECTION_PROTOCOL_ADDENDUM_6.md`](SELECTION_PROTOCOL_ADDENDUM_6.md)):
+    with Keras's function layout added to the blueprint, Adaptive Data adapted all 2,298 training rows and **85%
+    of its changed-code rewrites verify on 4 backends as written** (1,778 of 2,095; pilot: 38%). The 1,918 rows
+    that pass trained an ablation adapter with AutoScientist; its evaluation is graded exactly like run 3's. Run 3
+    stays the released model.
 
 **Compute.** Training ran on Adaption. All generation ran on free Kaggle GPUs, and grading runs on any CPU
 machine. So run 3's numbers can be regenerated from the released adapter, and every number re-graded from the

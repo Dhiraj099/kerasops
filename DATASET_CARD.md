@@ -53,7 +53,7 @@ Every synthetic training task and held-out task passed 5 automated verification 
     verifier) and a static results explorer Space (`space_static/`);
   - KerasOps-Bench (`docs/KERASOPS_BENCH.md`): the evaluation as a reusable benchmark, with a leaderboard of our 6 models plus 3 reference and control rows;
   - 5 Adaption Visualize charts and a row lookup;
-  - a gated 300-row Adaptive Data pilot;
+  - a gated 300-row Adaptive Data pilot, and run 4-AD's 2,298 adapted rows (85% of changed-code rewrites verified);
   - 3 model-written Keras `.patch` files.
 
 ## Dataset Versions (v2 → v3 → v4)
@@ -162,7 +162,15 @@ synthetic tasks and 36 from the gold helpers.
 needs about 2,280 more verified tasks. The only larger model it accepted, gpt-oss-20b, is a different family,
 and we did not run it.
 
-## Adaptive Data pilot (`ADAPTIVE_DATA_STUDY.md`)
+## Adaptive Data (`ADAPTIVE_DATA_STUDY.md`)
+- **Run 4-AD** (pre-registered in `SELECTION_PROTOCOL_ADDENDUM_6.md` before it ran): with Keras's function layout
+  added to the blueprint and prompts left untouched, Adaptive Data adapted all 2,298 training rows. **1,778 of
+  2,095 changed-code rewrites (85%) verify on 4 backends as written**, against 38% in the pilot below; rewrites
+  calling a nonexistent `backend.ops` function fell from 54.7% of rows to 0.2%. The 1,918 rows that pass
+  (`data/adaption_sft_4ad.csv`, with Adaptive Data's full output in `data/adaptive_4ad_0b4b7ef0.jsonl`) trained an
+  ablation adapter with AutoScientist; run 3 stays the released model.
+
+### The pilot
 - **What we ran:** a 300-row pilot, pre-registered with a stop gate (`SELECTION_PROTOCOL_ADDENDUM_3.md`).
 - **Adaption's grade:** rose from D to A (summary) and from B to A (detailed).
 - **What our verifier found:** 107 of 281 checkable rewrites (38%) pass 4-backend verification. Of the 174

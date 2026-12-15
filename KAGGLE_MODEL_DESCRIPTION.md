@@ -144,7 +144,7 @@ Run 3's answer reuses the zero-safe division pattern of a training row, `_sinhc`
 - **Adaption tools:**
   - AutoScientist: 4 training runs, plus a pre-registered 27B attempt it refused;
   - Visualize: 5 charts of the training data and a row lookup;
-  - Adaptive Data: a pre-registered 300-row pilot, stopped by its gate because 40% of rows failed our prompt checks. Its code rewrites verified 38% as written and 82% once Keras's function paths are fixed (post hoc).
+  - Adaptive Data: a pre-registered 300-row pilot, stopped by its gate because 40% of rows failed our prompt checks. Its code rewrites verified 38% as written. With Keras's function layout added to the blueprint (run 4-AD, pre-registered), 85% of 2,095 rewrites verify on 4 backends, and those rows trained an ablation adapter.
   - Hosted inference: the pre-registered Qwen3.5-397B reference ran through Adaption's API.
 
 **Made with Adaption Visualize** from plain-language questions over our training data: how it grew from v2 to v4,
