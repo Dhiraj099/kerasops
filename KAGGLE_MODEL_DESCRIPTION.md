@@ -1,10 +1,6 @@
 # KerasOps: Keras 3 backend-agnostic op writer (Qwen3.5-4B: LoRA adapter and merged weights)
 
-**Links:**
-- [Hugging Face model](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) (LoRA adapter) · [merged full weights](https://huggingface.co/Bond789/kerasops-qwen3.5-4b)
-- [Dataset, code and every result](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)
-- [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier)
-- [One-click reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
+**Links:** [Hugging Face: LoRA adapter](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) · [merged weights](https://huggingface.co/Bond789/kerasops-qwen3.5-4b) · [dataset, code and every result](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops) · [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier) · [reproduction notebook](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
 
 ## Overview
 This model has two variations: `lora`, the LoRA adapter, and `merged`, the adapter merged into the base
@@ -19,6 +15,16 @@ Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (
 
 ![Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/resolve/main/docs/headline.png)
 
+| | Held-out v2 (103 synthetic ops) | Clean Keras op queue (32) | All 53 Keras ops |
+|---|---:|---:|---:|
+| Base Qwen3.5-4B | 8 (7.8%) | 0 | 1 |
+| **This model (run 3), one greedy answer** | **91 (88.3%)** | **5 (15.6%)**¹ | **10 (18.9%); 8 genuine**¹ |
+| This model + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%), all genuine** |
+| Untuned Qwen3.5-397B, as asked *(reference; 397B-parameter mixture of experts)* | 16 (15.5%) | 1 | 1 (1 genuine; 1 also passes our verifier) |
+
+- **Strict:** every Keras test for the op passes on all 4 backends. **Genuine:** it also does its own computation instead of calling the native op. **verified@8:** 8 answers, keeping the first one our test-blind verifier accepts (a system result, never used to choose the model).
+- **¹** Two of run 3's 10 pass Keras's tests but are wrong (`arccosh` uses log2; `rgb_to_grayscale` returns float32 for integer images). Our verifier rejects both, and the 2 that just call the native op, so 6 of the 10 pass both. Uncertainty, the 397B reference and the footnotes are under *Results in detail*.
+
 **Check it yourself:**
 1. **Watch our verifier catch a bug that Keras's tests miss.** In the [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier), click
    **Load preset** (`arccosh` is already selected), then **Verify**. It takes about a minute. Run 3's answer
@@ -27,41 +33,6 @@ Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (
    regenerates the clean queue on a free Kaggle T4 and grades it on numpy and jax (about 25 minutes).
 3. **Check any number.** [`docs/NUMBERS.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md) is regenerated from the raw graded files by
    `scripts/final_numbers.py`.
-
-| | Held-out v2 (103 synthetic ops) | Clean Keras op queue (32) | All 53 Keras ops |
-|---|---:|---:|---:|
-| Base Qwen3.5-4B | 8 (7.8%) | 0 | 1 |
-| **This model (run 3), one greedy answer** | **91 (88.3%)** | **5 (15.6%)**¹ | **10 (18.9%); 8 genuine**¹ |
-| This model + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%), all genuine** |
-| Untuned Qwen3.5-397B, as asked *(reference; 397B-parameter mixture of experts)* | 16 (15.5%) | 1 | 1 (1 genuine; 1 also passes our verifier) |
-
-**In one line:** held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed, of those that ran, 8.0% → 57.0% (descriptive); ops passing *every* Keras test on all 4 backends 1 → 10 of 53 (8 genuine; 6 also pass our verifier); and with verified@8 the system answers 18 of 53 ops, and 13 of those (72%) pass Keras's tests and our verifier, abstaining on the other 35.
-
-**Uncertainty** (Wilson 95% intervals; exact paired McNemar tests against the base model, computed after the fact; selection used only the pre-registered rule):
-- held-out v2: 91/103 (80.7–93.2%); 83 tasks pass only with run 3 and none only with the base (p ≈ 2×10⁻²⁵);
-- all 53 Keras ops, strict: 10/53 (10.6–31.4%); 9 against 0 (p = 0.004). Counting genuine passes only, 7 against 0
-  (p = 0.016). Counting only passes our verifier also accepts, 5 against 0 (p = 0.06, not significant at 0.05);
-- clean queue (32), strict: 5 against 0 (p = 0.06, not significant at 0.05);
-- the verified@8 system: 13/53 (14.9–37.6%) against the base model's 1/53 with the same system; 12 against 0
-  (p = 0.0005).
-
-**For scale: a much larger model** (pre-registered reference; details in [`REFERENCE_RESULT.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/REFERENCE_RESULT.md)). Untuned Qwen3.5-397B (a mixture of experts: 397B parameters, about 17B active), served by Adaption with the same prompts and grading, gets 16/103 held-out and 1/53 Keras ops (1 genuine, 1 passing our verifier), like our base model on the real ops. Against run 3 (exact McNemar): held-out 76 tasks vs 1 (p ≈ 10⁻²¹); Keras ops strict 10 vs 1 (p = 0.012), genuine 8 vs 1 (p = 0.039). Most of its answers call `backend.ops` functions that do not exist, such as `backend.ops.sqrt` for `backend.ops.numpy.sqrt` (the first error in 74 of its 87 held-out failures): our prompt does not say where each function lives, and our training data teaches it. *Post hoc*, with only those paths rewritten, it gets 77/103 held-out, where run 3 still leads (21 vs 7, p = 0.013), and 18/53 Keras ops, more than run 3 (strict 13 vs 5, p = 0.096, not significant; genuine 13 vs 3, p = 0.021), though 6 of its 18 are merged ops it may have seen in pre-training. In short: fine-tuning taught a 4B model Keras's layout and dtype rules, which a far larger model does not follow as prompted; with its paths fixed for it, the larger model passes more real ops. Caveats: possible pre-training exposure to Keras source; it runs on Adaption's servers, run 3 on a free T4.
-
-- **What the 53 are:** the 32 clean-queue ops, 4 "exposed" ops close to training functions, and 17 "recent
-  gold" ops merged after the training cut-off.
-- **"Strict" counts:** Keras-op counts include the 3 TensorFlow-referenced image tests, which TensorFlow-free CI
-  skips.
-- **"Genuine":** the fallback also does its own computation instead of calling the native op.
-- **verified@8:** draws 8 answers and keeps the first one our verifier accepts. The verifier never sees Keras's
-  tests. This is a system result, never used to choose the model.
-- **¹ Two of these pass Keras's tests but are not right.**
-  - `arccosh` uses log2 instead of the natural log; Keras's only arccosh value test uses inputs ≤ 1.
-  - `rgb_to_grayscale` returns float32 for integer images.
-
-  Our verifier rejects both, as it does the 2 native passthroughs (`gcd`, `arctanh`), so 6 of the 10 pass both Keras's tests and our verifier.
-- **Three answers are released as ready-to-apply Keras `.patch` files** (not submitted upstream): `cdist`,
-  `rsqrt` and `sinc`, with the code unedited apart from ruff formatting. Each passes every test for its op on all
-  4 backends, and passes our test-blind verifier.
 
 **Before and after, on a real Keras op (`sinc`).** The base model's answer imports a module that does not
 exist (`keras.src.dtypes`), so Keras fails to import and none of the 14 `sinc` tests can run. With its imports
@@ -99,6 +70,36 @@ def _sinc(x):
     out = backend.ops.numpy.divide(backend.ops.numpy.sin(backend.ops.numpy.multiply(safe_x, python_math.pi)), backend.ops.numpy.multiply(safe_x, python_math.pi))
     return backend.ops.numpy.where(is_zero, backend.ops.numpy.ones_like(out), out)
 ```
+
+## Results in detail
+
+**In one line:** held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed, of those that ran, 8.0% → 57.0% (descriptive); ops passing *every* Keras test on all 4 backends 1 → 10 of 53 (8 genuine; 6 also pass our verifier); and with verified@8 the system answers 18 of 53 ops, and 13 of those (72%) pass Keras's tests and our verifier, abstaining on the other 35.
+
+**Uncertainty** (Wilson 95% intervals; exact paired McNemar tests against the base model, computed after the fact; selection used only the pre-registered rule):
+- held-out v2: 91/103 (80.7–93.2%); 83 tasks pass only with run 3 and none only with the base (p ≈ 2×10⁻²⁵);
+- all 53 Keras ops, strict: 10/53 (10.6–31.4%); 9 against 0 (p = 0.004). Counting genuine passes only, 7 against 0
+  (p = 0.016). Counting only passes our verifier also accepts, 5 against 0 (p = 0.06, not significant at 0.05);
+- clean queue (32), strict: 5 against 0 (p = 0.06, not significant at 0.05);
+- the verified@8 system: 13/53 (14.9–37.6%) against the base model's 1/53 with the same system; 12 against 0
+  (p = 0.0005).
+
+**For scale: a much larger model** (pre-registered reference; details in [`REFERENCE_RESULT.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/REFERENCE_RESULT.md)). Untuned Qwen3.5-397B (a mixture of experts: 397B parameters, about 17B active), served by Adaption with the same prompts and grading, gets 16/103 held-out and 1/53 Keras ops (1 genuine, 1 passing our verifier), like our base model on the real ops. Against run 3 (exact McNemar): held-out 76 tasks vs 1 (p ≈ 10⁻²¹); Keras ops strict 10 vs 1 (p = 0.012), genuine 8 vs 1 (p = 0.039). Most of its answers call `backend.ops` functions that do not exist, such as `backend.ops.sqrt` for `backend.ops.numpy.sqrt` (the first error in 74 of its 87 held-out failures): our prompt does not say where each function lives, and our training data teaches it. *Post hoc*, with only those paths rewritten, it gets 77/103 held-out, where run 3 still leads (21 vs 7, p = 0.013), and 18/53 Keras ops, more than run 3 (strict 13 vs 5, p = 0.096, not significant; genuine 13 vs 3, p = 0.021), though 6 of its 18 are merged ops it may have seen in pre-training. In short: fine-tuning taught a 4B model Keras's layout and dtype rules, which a far larger model does not follow as prompted; with its paths fixed for it, the larger model passes more real ops. Caveats: possible pre-training exposure to Keras source; it runs on Adaption's servers, run 3 on a free T4.
+
+- **What the 53 are:** the 32 clean-queue ops, 4 "exposed" ops close to training functions, and 17 "recent
+  gold" ops merged after the training cut-off.
+- **"Strict" counts:** Keras-op counts include the 3 TensorFlow-referenced image tests, which TensorFlow-free CI
+  skips.
+- **"Genuine":** the fallback also does its own computation instead of calling the native op.
+- **verified@8:** draws 8 answers and keeps the first one our verifier accepts. The verifier never sees Keras's
+  tests. This is a system result, never used to choose the model.
+- **¹ Two of these pass Keras's tests but are not right.**
+  - `arccosh` uses log2 instead of the natural log; Keras's only arccosh value test uses inputs ≤ 1.
+  - `rgb_to_grayscale` returns float32 for integer images.
+
+  Our verifier rejects both, as it does the 2 native passthroughs (`gcd`, `arctanh`), so 6 of the 10 pass both Keras's tests and our verifier.
+- **Three answers are released as ready-to-apply Keras `.patch` files** (not submitted upstream): `cdist`,
+  `rsqrt` and `sinc`, with the code unedited apart from ruff formatting. Each passes every test for its op on all
+  4 backends, and passes our test-blind verifier.
 
 ## Model details
 - **Training:** LoRA r 32 / alpha 64 on the q/k/v/o and gate/up/down projections; 3 epochs; learning rate 1.5e-4.

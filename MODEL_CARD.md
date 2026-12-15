@@ -68,6 +68,16 @@ on all 4 backends. Held-out synthetic ops have no Keras tests, so they are grade
 
 ![Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/resolve/main/docs/headline.png)
 
+| | Held-out v2 (103 synthetic ops) | Clean Keras op queue (32) | All 53 Keras ops |
+|---|---:|---:|---:|
+| Base Qwen3.5-4B | 8 (7.8%) | 0 | 1 |
+| **This model (run 3), one greedy answer** | **91 (88.3%)** | **5 (15.6%)**¹ | **10 (18.9%); 8 genuine**¹ |
+| This model + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%), all genuine** |
+| Untuned Qwen3.5-397B, as asked *(reference; 397B-parameter mixture of experts)* | 16 (15.5%) | 1 | 1 (1 genuine; 1 also passes our verifier) |
+
+- **Strict:** every Keras test for the op passes on all 4 backends. **Genuine:** it also does its own computation instead of calling the native op. **verified@8:** 8 answers, keeping the first one our test-blind verifier accepts (a system result, never used to choose the model).
+- **¹** Two of run 3's 10 pass Keras's tests but are wrong (`arccosh` uses log2; `rgb_to_grayscale` returns float32 for integer images). Our verifier rejects both, and the 2 that just call the native op, so 6 of the 10 pass both. Uncertainty, the 397B reference and the footnotes are under *Results in detail*.
+
 **Check it yourself:**
 1. **Watch our verifier catch a bug that Keras's tests miss.** In the [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier), click
    **Load preset** (`arccosh` is already selected), then **Verify**. It takes about a minute. Run 3's answer
@@ -117,12 +127,7 @@ def _sinc(x):
 *File names on this card refer to the dataset repository,
 [`Bond789/kerasops-backend-agnostic-ops`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops).*
 
-| | Held-out v2 (103 synthetic ops) | Clean Keras op queue (32) | All 53 Keras ops |
-|---|---:|---:|---:|
-| Base Qwen3.5-4B | 8 (7.8%) | 0 | 1 |
-| **This model (run 3), one greedy answer** | **91 (88.3%)** | **5 (15.6%)**¹ | **10 (18.9%); 8 genuine**¹ |
-| This model + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%), all genuine** |
-| Untuned Qwen3.5-397B, as asked *(reference; 397B-parameter mixture of experts)* | 16 (15.5%) | 1 | 1 (1 genuine; 1 also passes our verifier) |
+## Results in detail
 
 **In one line:** held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed, of those that ran, 8.0% → 57.0% (descriptive); ops passing *every* Keras test on all 4 backends 1 → 10 of 53 (8 genuine; 6 also pass our verifier); and with verified@8 the system answers 18 of 53 ops, and 13 of those (72%) pass Keras's tests and our verifier, abstaining on the other 35.
 
