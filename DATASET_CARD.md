@@ -203,3 +203,4 @@ Keras's tests force the backend-agnostic path on, but every test backend also ha
 - **Earlier release:** run 2a's patches are archived in `patches/run2a/`.
 
 **Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor), who conceived, designed, directed, executed, and verified the project (problem framing around `keras#24167`, 4-backend test-grading design, verification gates, pre-registered protocols, Adaption and Kaggle runs, and final release). AI tools were used under Dhiraj's direction under HackCulture Rule 2: Claude Code for implementing scripts, harness code, and analysis (so most git commits carry its author tag) and Gemini for drafting synthetic task batches and documentation reviews.
+Dhiraj's accounts: Hugging Face `Bond789`, Kaggle `dhirajmatam`, GitHub `Dhiraj099`.
