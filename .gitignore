@@ -19,3 +19,5 @@ verify_wt/
 state_adaptive.json
 patches_r3_build/
 master_wt/
+pr_sinc_wt/
+upstream_wt/
