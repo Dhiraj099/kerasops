@@ -1,0 +1,22 @@
+{
+ "archive_sha256": "32f3e97b772a0e6dd432fae86756b00f0223775ebf08dd3d5fd6e70004d34212",
+ "archive_bytes": 317593294,
+ "base_model_name_or_path": "togethercomputer/Qwen3.5-4B",
+ "r": 64,
+ "lora_alpha": 128,
+ "lora_dropout": 0.05,
+ "target_modules": [
+  "down_proj",
+  "gate_proj",
+  "k_proj",
+  "o_proj",
+  "q_proj",
+  "up_proj",
+  "v_proj"
+ ],
+ "num_train_epochs": 3,
+ "global_step": 87,
+ "max_learning_rate": 0.00015,
+ "final_train_loss": 0.09691619873046875,
+ "final_eval_loss": 0.20904541015625
+}
