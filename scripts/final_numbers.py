@@ -212,7 +212,25 @@ def main():
             acc = rep.get("accepted")
             passed = rep.get("accepted_pass_keras")
             L.append(f"| {tag} | precision | {passed}/{acc} accepted answers pass Keras's tests | | | | |")
+    # Replication: every fine-tuned run against its own base model on all 53 Keras ops (strict; exact McNemar).
+    # Descriptive; no selection uses it. Run 4-AD (addendum 6) is included when its results exist.
+    runs = [(n, "Base 9B" if "2b" in n else "Base 4B", per_task[n]["strict"]) for n in ("Run 1", "Run 2a", "Run 3", "Run 2b")]
+    if (R / "results_r4ad_ops_strict.jsonl").exists():
+        runs.append(("Run 4-AD", "Base 4B", {r["task_id"]: r["passed"] for r in jl("results_r4ad_ops_strict.jsonl") if r["task_id"] in tasks}))
+    rep_rows = []
+    for name, base, st_ in runs:
+        pr = paired(per_task[base]["strict"], st_)
+        lost = sum(per_task[base]["strict"][t] and not st_[t] for t in tasks)
+        rep_rows.append({"run": name, "base": base, "base_strict": sum(per_task[base]["strict"].values()),
+                         "run_strict": sum(st_.values()), "gained": pr["b_only"], "lost": lost, "p_exact_mcnemar": pr["p_exact_mcnemar"]})
+    out["uncertainty"]["every_run_vs_base_all53"] = rep_rows
+    L += ["", "## Every fine-tuned run against its own base model (all 53 Keras ops, strict; descriptive)", "",
+          "| Run | Base | Base passes | Run passes | Gained | Lost | Exact McNemar p |", "|---|---|---:|---:|---:|---:|---:|"]
+    L += [f"| {r['run']} | {r['base']} | {r['base_strict']} | {r['run_strict']} | {r['gained']} | {r['lost']} | {r['p_exact_mcnemar']:.2g} |" for r in rep_rows]
+    L += ["", f"Largest p over the {len(rep_rows)} runs: {max(r['p_exact_mcnemar'] for r in rep_rows):.2g}. "
+          "These share the same 53 ops, so they are replications across training runs, not independent tests."]
     (ROOT / "docs/NUMBERS.md").write_text("\n".join(L) + "\n")
+    (ROOT / "docs/NUMBERS.json").write_text(json.dumps(out, indent=1))
     print("\n".join(L))
     write_bench(out, tasks, per_task)
 

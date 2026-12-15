@@ -70,6 +70,9 @@ on all 4 backends. Held-out synthetic ops have no Keras tests, so they are grade
 - **Real Keras ops:** one greedy answer passes every Keras test for **10 of 53 ops** (base model: 1; p = 0.004).
   On the pre-registered headline, the 32 ops with no upstream fallback, it passes 5 (base: 0; p = 0.06, not
   significant).
+- **It replicates:** each of our 5 fine-tuned runs passes more real Keras ops than its base model (7–12 of 53,
+  from 0–1; every paired p ≤ 0.031), and none fails an op its base passed. The released model was chosen by a
+  pre-registered rule on synthetic held-out tasks, never on these.
 - **Our verifier catches what Keras's tests miss:** our test-blind verifier rejects 2 of those 5 although Keras's tests pass
   them, such as an `arccosh` that uses log2. Sampling 8 answers and keeping one it accepts, the system passes 13
   of the 53 ops and abstains on 35.

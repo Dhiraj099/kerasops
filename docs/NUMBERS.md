@@ -71,6 +71,18 @@ Strict passes and native passthroughs:
 | base4b | 4 | 1/32 (gen 1) | 0/4 (gen 0) | 1/36 (gen 1) | 1/17 (gen 1) | 2/53 (gen 2) |
 | base4b | precision | 2/2 accepted answers pass Keras's tests | | | | |
 
+## Every fine-tuned run against its own base model (all 53 Keras ops, strict; descriptive)
+
+| Run | Base | Base passes | Run passes | Gained | Lost | Exact McNemar p |
+|---|---|---:|---:|---:|---:|---:|
+| Run 1 | Base 4B | 1 | 7 | 6 | 0 | 0.031 |
+| Run 2a | Base 4B | 1 | 12 | 11 | 0 | 0.00098 |
+| Run 3 | Base 4B | 1 | 10 | 9 | 0 | 0.0039 |
+| Run 2b | Base 9B | 0 | 12 | 12 | 0 | 0.00049 |
+| Run 4-AD | Base 4B | 1 | 9 | 8 | 0 | 0.0078 |
+
+Largest p over the 5 runs: 0.031. These share the same 53 ops, so they are replications across training runs, not independent tests.
+
 ## Large-model reference (addendum 5), run 4-AD (addendum 6) and base 4B with paths fixed (post-hoc plan 2); descriptive
 
 Paired comparisons are run 3 against each row (exact McNemar; 'r3 only' / 'ref only' = that row only).

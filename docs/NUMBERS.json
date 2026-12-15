@@ -842,7 +842,54 @@
     }
    }
   ],
-  "trained_run_pairs_min_p": 0.115
+  "trained_run_pairs_min_p": 0.115,
+  "every_run_vs_base_all53": [
+   {
+    "run": "Run 1",
+    "base": "Base 4B",
+    "base_strict": 1,
+    "run_strict": 7,
+    "gained": 6,
+    "lost": 0,
+    "p_exact_mcnemar": 0.0312
+   },
+   {
+    "run": "Run 2a",
+    "base": "Base 4B",
+    "base_strict": 1,
+    "run_strict": 12,
+    "gained": 11,
+    "lost": 0,
+    "p_exact_mcnemar": 0.000977
+   },
+   {
+    "run": "Run 3",
+    "base": "Base 4B",
+    "base_strict": 1,
+    "run_strict": 10,
+    "gained": 9,
+    "lost": 0,
+    "p_exact_mcnemar": 0.00391
+   },
+   {
+    "run": "Run 2b",
+    "base": "Base 9B",
+    "base_strict": 0,
+    "run_strict": 12,
+    "gained": 12,
+    "lost": 0,
+    "p_exact_mcnemar": 0.000488
+   },
+   {
+    "run": "Run 4-AD",
+    "base": "Base 4B",
+    "base_strict": 1,
+    "run_strict": 9,
+    "gained": 8,
+    "lost": 0,
+    "p_exact_mcnemar": 0.00781
+   }
+  ]
  },
  "repair_at_k": {
   "r3": {
