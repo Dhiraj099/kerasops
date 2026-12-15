@@ -1,4 +1,4 @@
-# KerasOps: Keras 3 backend-agnostic op writer (Qwen3.5-4B LoRA)
+# KerasOps: Keras 3 backend-agnostic op writer (Qwen3.5-4B: LoRA adapter and merged weights)
 
 **Links:**
 - [Hugging Face model](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) (LoRA adapter) · [merged full weights](https://huggingface.co/Bond789/kerasops-qwen3.5-4b)
@@ -7,7 +7,8 @@
 - [One-click reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
 
 ## Overview
-A LoRA adapter for `Qwen/Qwen3.5-4B`, trained with
+This model has two variations: `lora`, the LoRA adapter, and `merged`, the adapter merged into the base
+weights (checked to give the same answers). A LoRA adapter for `Qwen/Qwen3.5-4B`, trained with
 [Adaption AutoScientist](https://docs.adaptionlabs.ai/autoscientist/running-autoscientist/). It writes the
 private backend-agnostic fallback helper (`def _<op>(...)`) for a Keras 3 op, built only from other Keras ops.
 That fallback is what a new ML backend needs when it doesn't implement the op natively
@@ -161,6 +162,9 @@ model = PeftModel.from_pretrained(model, adapter_id)
 model.eval()
 # Prompts: scripts/dataset_schema_and_dpo.build_prompt (every eval task in the dataset carries its prompt).
 # Decode with the chat template, enable_thinking=False, greedy, max_new_tokens=1536.
+
+# Or the merged weights (the `merged` variation here, or Hugging Face), without PEFT:
+model = AutoModelForCausalLM.from_pretrained("Bond789/kerasops-qwen3.5-4b", torch_dtype=torch.bfloat16, device_map="auto")
 ```
 
 ## Links
