@@ -118,7 +118,7 @@ run's own training data, so they are not comparable across runs.
 | 2a | `40f3b0b4-8f63-4a84-95b4-469abb7f5c2d` | Qwen3.5-4B | v3, 1,818 rows | LoRA r 32, 3 epochs, lr 1e-4 | 0.6791 | 93/128 · 88/103 | 12 (9) |
 | 2b | `21dffc53-2890-4327-96ef-cdb83908e360` | Qwen3.5-9B | v3, 1,818 rows | LoRA r 16, 6 epochs, lr 1e-4 | 0.6383 | 89/128 · 86/103 | 12 (11) |
 | **3 (selected)** | `ac601297-09c4-4d1e-a620-27028f0a2935` | Qwen3.5-4B | v4, 2,298 rows | LoRA r 32, 3 epochs, lr 1.5e-4 (search used 2 of 3 allowed rounds) | 0.6602 | 91/128 · 91/103 | 10 (8) |
-| 4-AD (ablation) | `ab239356-34df-48bf-91de-c51314fd998d` | Qwen3.5-4B | v4 + 1,918 verified Adaptive Data rewrites, 4,216 rows | LoRA r 64, 3 epochs, lr 1.5e-4 (2 of 3 rounds) | 0.7343 | 94/128 · 92/103 | 9 (8) |
+| 4-AD (ablation) | `ab239356-34df-48bf-91de-c51314fd998d` | Qwen3.5-4B | v4 + 1,918 checked Adaptive Data rewrites, 4,216 rows | LoRA r 64, 3 epochs, lr 1.5e-4 (2 of 3 rounds) | 0.7343 | 94/128 · 92/103 | 9 (8) |
 | 27B attempt | none: refused before a run was created (27–35B models need at least 10,000 rows) | Qwen3.6-27B | v4, 2,298 rows | – | – | – | – |
 | *Base 4B* | – | Qwen3.5-4B | – | – | – | 0/128 · 8/103 | 1 (1) |
 | *Base 9B* | – | Qwen3.5-9B | – | – | – | 0/128 · 0/103 | 0 (0) |
