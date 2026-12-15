@@ -243,7 +243,7 @@ released completions, at no cost.
 - **Results explorer and landing page** (static Space): https://huggingface.co/spaces/Bond789/kerasops
 - **Code on GitHub:** https://github.com/Dhiraj099/kerasops
 - **Kaggle reproduction notebook:** https://www.kaggle.com/code/dhirajmatam/kerasops-reproduce (about 25 minutes on a free T4: regenerates run 3's answers and grades
-  them with Keras's tests on numpy and jax; a fresh run from the public release reproduced 5 of 32 on numpy + jax, the same 5 ops as recorded, with 28 of 32 answers identical). **Results explorer:** `explorer/index.html`.
+  them with Keras's tests on numpy and jax; a fresh run from the public release reproduced 5 of 32 on numpy + jax, the same 5 ops as recorded, with 29 of 32 answers identical). **Results explorer:** `explorer/index.html`.
 - **Every results-table number on this page,** recomputed from the raw graded files: `docs/NUMBERS.md`
   (`scripts/final_numbers.py`).
 

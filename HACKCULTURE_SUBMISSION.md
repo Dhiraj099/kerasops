@@ -20,7 +20,7 @@
    **Run All** (about 5 minutes on a free CPU), or paste your own fallback into its last cell.
 2. **Reproduce the results.** The [reproduction notebook](https://www.kaggle.com/code/dhirajmatam/kerasops-reproduce) downloads the released model and data,
    regenerates the clean queue on a free Kaggle T4 and grades it on numpy and jax (about 25 minutes). Its saved
-   run reproduced 5 of 32, the same 5 ops as recorded, with 28 of 32 answers identical.
+   run reproduced 5 of 32, the same 5 ops as recorded, with 29 of 32 answers identical.
 3. **Check any number.** [`docs/NUMBERS.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md) is regenerated from the raw graded files by
    `scripts/final_numbers.py`.
 
