@@ -1,0 +1,25 @@
+{
+ "rows": 2298,
+ "prompt_integrity_fail": 0,
+ "completion_format_fail": 6,
+ "checks_1_or_3_fail": 6,
+ "code_changed": 2157,
+ "code_changed_verified": 1778,
+ "code_changed_rejected": 317,
+ "code_changed_no_reference": 62,
+ "spec_text_changed": 2298,
+ "rows_passing_all": 1918,
+ "prompt_fail_reasons": {},
+ "format_fail_reasons": {
+  "code_before_spec": 5,
+  "no_spec_block": 1
+ },
+ "rejected_categories": {
+  "forward_mismatch": 170,
+  "dtype_promotion_error": 119,
+  "autodiff_nan_or_error": 11,
+  "jit_compile_error": 9,
+  "symbolic_or_jit_violation": 3,
+  "exec_error": 5
+ }
+}

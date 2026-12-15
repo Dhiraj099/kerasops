@@ -25,6 +25,7 @@ DATASET_FILES = [
     "data/adaption_sft_v3.csv", "data/sft_full_v3.jsonl", "data/dataset_report_v3.json", "data/tasks_r1_all.jsonl",
     "data/visualize_v2.csv", "data/visualize_v4.csv", "data/tasks_heldout_v2.jsonl",
     "data/adaption_sft_v4.csv", "data/sft_full_v4.jsonl", "data/dataset_report_v4.json", "data/dataset_notes_v4.md",
+    "data/adaption_sft_4ad.csv", "data/adaptive_4ad_0b4b7ef0.jsonl",
     "data/heldout_v2_exclusions.json", "data/tasks_r3_all.jsonl",
     "runs/passthrough_audit.md", "runs/passthrough_audit.json", "runs/results_heldout_v2_table.md",
     "runs/verifier_retro_summary.json", "runs/verifier_calibration_summary.json", "runs/verifier_selfcheck.json",
@@ -59,7 +60,7 @@ def stage_dataset(tmp):
     run_files = sorted(set(glob.glob(str(ROOT / "runs/completions_*.jsonl")) + glob.glob(str(ROOT / "runs/results_*.jsonl"))
                            + glob.glob(str(ROOT / "runs/results_table*")) + glob.glob(str(ROOT / "runs/baseline_*.json"))
                            + glob.glob(str(ROOT / "runs/run*_adaption_result.json")) + glob.glob(str(ROOT / "runs/*error_analysis.md"))
-                           + glob.glob(str(ROOT / "runs/tf_reference_check_*.jsonl")) + glob.glob(str(ROOT / "runs/adaptive_pilot_*")) + glob.glob(str(ROOT / "runs/*base4b_pathfix*")) + glob.glob(str(ROOT / "runs/verifier_*.jsonl"))
+                           + glob.glob(str(ROOT / "runs/tf_reference_check_*.jsonl")) + glob.glob(str(ROOT / "runs/adaptive_pilot_*")) + glob.glob(str(ROOT / "runs/adaptive_4ad*")) + glob.glob(str(ROOT / "runs/build_4ad_data.log")) + glob.glob(str(ROOT / "runs/run4ad_adapter_info.json")) + glob.glob(str(ROOT / "runs/grade_4ad_main.log")) + glob.glob(str(ROOT / "runs/*base4b_pathfix*")) + glob.glob(str(ROOT / "runs/verifier_*.jsonl"))
                            + [str(ROOT / "runs/oracle_results.jsonl"), str(ROOT / "runs/merged_check.json"), str(ROOT / "runs/reference_hosted_models.txt"),
                               str(ROOT / "runs/posthoc_plan2_main.log")]))
     for f in [str(Path(x).relative_to(ROOT)) for x in run_files if "selftest" not in x and "sanity" not in x and "rsqrt_check" not in x and "gold3" not in x]:
