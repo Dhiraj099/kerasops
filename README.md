@@ -1,32 +1,41 @@
-# KerasOps: a small model that writes Keras 3 backend-agnostic op fallbacks, graded by Keras's own tests
+# KerasOps
+
+**A small model that writes the backend-agnostic fallback a Keras 3 op needs, graded by Keras's own tests.**
 
 [![Model: LoRA adapter](https://img.shields.io/badge/%F0%9F%A4%97%20Model-LoRA%20adapter-ffcc4d)](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) [![Model: merged weights](https://img.shields.io/badge/%F0%9F%A4%97%20Model-merged%20weights-ffcc4d)](https://huggingface.co/Bond789/kerasops-qwen3.5-4b) [![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-code%20%2B%20every%20result-ffcc4d)](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops) [![Verifier notebook](https://img.shields.io/badge/Kaggle-run%20the%20verifier-20beff?logo=kaggle&logoColor=white)](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) [![Results explorer](https://img.shields.io/badge/%F0%9F%A4%97%20Space-results%20explorer-ffcc4d)](https://huggingface.co/spaces/Bond789/kerasops) [![Kaggle Model](https://img.shields.io/badge/Kaggle-model-20beff?logo=kaggle&logoColor=white)](https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b) [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
-**Links:**
-- [Model on Hugging Face](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) (LoRA adapter) · [merged full weights](https://huggingface.co/Bond789/kerasops-qwen3.5-4b)
-- [Model on Kaggle](https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b) (variations `lora` and `merged`)
-- [Dataset, code and every result](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)
-- [Verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) · [results explorer (Space)](https://huggingface.co/spaces/Bond789/kerasops)
-- [Code on GitHub](https://github.com/Dhiraj099/kerasops)
-- [Kaggle reproduction notebook](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
-
-**In short:** a 4B model, fine-tuned with Adaption AutoScientist, that writes the backend-agnostic fallback a Keras 3 op needs, graded by Keras's own tests on numpy, jax, mlx and openvino. Across all 53 real Keras ops, one greedy answer passes every test for 10 (base model: 1; p = 0.004). On the pre-registered headline, the 32 of those ops with no fallback upstream, it passes 5 (base: 0; p = 0.06, not significant), and our test-blind verifier flags 2 of the 5 as wrong although Keras's tests pass them. As a sample-and-verify system (verified@8, a separate result) it passes 13 of the 53. On synthetic held-out tasks: 8 → 91 of 103.
-
-**How it's meant to be used: a drafting tool with two checks.** Sample 8 answers for an op, keep the first one our test-blind verifier accepts, and skip the op if it accepts none. On the 53 real Keras ops, that offers fallbacks for 18 ops and skips 35. 13 of the 18 (72%) pass all of Keras's tests on 4 backends; the other 5 fail them, so running Keras's tests with the fallback path forced on, as we do, catches them before merging. Single greedy answers are often partly right: on average they pass 57% of an op's NumPy tests (base model: 8%, largely because 31 of its 53 answers cannot run at all: 21 never close their code block and 10 break Keras's import; those count as 0).
+Every new backend for Keras 3 (Apple MLX, Intel OpenVINO, new accelerators) has to implement hundreds of ops,
+unless each op has a *backend-agnostic fallback* built only from other Keras ops
+([keras-team/keras#24167](https://github.com/keras-team/keras/issues/24167)). KerasOps is a Qwen3.5-4B model, fine-tuned
+with Adaption AutoScientist, that writes those fallbacks. Each answer is spliced into Keras and graded by **Keras's
+own test suite** on numpy, jax, mlx and openvino.
 
 ![Base Qwen3.5-4B vs KerasOps: synthetic held-out 8 to 91 of 103; the 32 pre-registered headline Keras ops 0 to 5 with one greedy answer, 8 with verified@8 as a separate system result](docs/headline.png)
 
-**Check it yourself:**
-1. **See our verifier catch a bug that Keras's tests miss.** Open the [verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier):
-   its saved output shows run 3's `arccosh` passing all 14 of Keras's tests on numpy and jax, while our test-blind
-   verifier rejects it, because it uses log2 instead of the natural log. To re-run it, click **Copy & Edit**, then
-   **Run All** (about 5 minutes on a free CPU), or paste your own fallback into its last cell.
-2. **Reproduce the results.** The [reproduction notebook](kaggle_reproduce.ipynb) downloads the released model and data,
-   regenerates the clean queue on a free Kaggle T4 and grades it on numpy and jax (about 25 minutes).
-3. **Check any number.** [`docs/NUMBERS.md`](docs/NUMBERS.md) is regenerated from the raw graded files by
-   `scripts/final_numbers.py`.
+- **Real Keras ops:** one greedy answer passes every Keras test for **10 of 53 ops** (base model: 1; p = 0.004).
+  On the pre-registered headline, the 32 ops with no upstream fallback, it passes 5 (base: 0; p = 0.06, not
+  significant).
+- **It catches what Keras's tests miss:** our test-blind verifier rejects 2 of those 5 although Keras's tests pass
+  them, such as an `arccosh` that uses log2. Sampling 8 answers and keeping one it accepts, the system passes 13
+  of the 53 ops and abstains on 35.
+- **Synthetic held-out ops:** 8 → 91 of 103.
+- **Reported in full:** selection pre-registered in git, controls including an untuned 397B model, every answer
+  and grade released, negative results included.
 
-**Before and after, on a real Keras op (`sinc`).** The base model's answer imports a module that does not
+**Try it:** [run the verifier on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) (about 5
+minutes on a free CPU) · [reproduce the results](kaggle_reproduce.ipynb) (about 25 minutes on a free T4) ·
+[every number, recomputed from the raw files](docs/NUMBERS.md) · [code on GitHub](https://github.com/Dhiraj099/kerasops)
+
+| Judging criterion | Where to look |
+|---|---|
+| Improvement over baseline | [Results](#results) and [Controls](#controls), with intervals and paired tests |
+| Dataset | [Dataset card](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops): 643 synthetic tasks, each run on 4 backends before any row was written; leakage-checked |
+| Real-world impact | [Keras patches](patches/INDEX.md) that apply to Keras master; [upstream notes](upstream/NOTES.md); [verifier notebook](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) |
+| Use of Adaption | [How Adaption was used](#how-adaption-was-used): AutoScientist, Visualize, an Adaptive Data study, hosted inference |
+| Open release | Adapter and merged weights on [Hugging Face](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) and [Kaggle](https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b); every completion and grade |
+
+## Before and after: one real Keras op (`sinc`)
+The base model's answer imports a module that does not
 exist (`keras.src.dtypes`), so Keras fails to import and none of the 14 `sinc` tests can run. With its imports
 removed, it still fails 12 of the 14, because it calls `backend.constant`, which does not exist either. It also
 imports NumPy, which a backend-agnostic helper must not use. Run 3's answer passes all 14 on numpy, jax, mlx and
@@ -66,17 +75,11 @@ def _sinc(x):
 
 Run 3's answer reuses the zero-safe division pattern of a training row, `_sinhc` (sinh(x)/x), for sinc's sin(πx)/(πx); `sinc` itself is not in the training data.
 
-**The problem.** Every new ML backend for Keras 3 (Apple MLX, Intel OpenVINO, new accelerators) has to
-implement hundreds of ops by hand, unless each op has a *backend-agnostic fallback* built only from other Keras
-ops ([keras-team/keras#24167](https://github.com/keras-team/keras/issues/24167)). Writing one takes care:
-- a private helper;
-- a dispatch guard;
-- dtype promotion;
-- gradient-safe edge cases.
+## What we built
+Writing a fallback takes care: a private helper, a dispatch guard, dtype promotion and gradient-safe edge
+cases. Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** clean-queue Keras ops right.
 
-Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** clean-queue Keras ops right.
-
-**What we built.** A Qwen3.5-4B LoRA, trained with Adaption AutoScientist on 2,298 training rows from 679 tasks.
+KerasOps is a Qwen3.5-4B LoRA, trained with Adaption AutoScientist on 2,298 training rows from 679 tasks.
 - **Training data:** the 643 synthetic tasks were each run and checked on numpy, jax, mlx and openvino; the
   other 36 tasks are merged Keras helpers, used as merged.
 - **Keras-op results:** the model's answer is spliced into Keras, and **Keras's own test suite** runs on all
@@ -84,6 +87,7 @@ Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** clean-queue Keras ops right.
 - **Held-out results:** synthetic ops have no Keras tests, so they come from our 5 checks (contract, values
   and dtypes on all 4 backends; gradients and JIT on jax).
 
+## Results
 | | Held-out v2 (103 synthetic ops) | Clean queue (32): pre-registered headline² | All 53 Keras ops |
 |---|---:|---:|---:|
 | Base Qwen3.5-4B | 8 (7.8%) | 0 | 1 |
@@ -91,6 +95,8 @@ Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** clean-queue Keras ops right.
 | Run 3 + verified@8 *(separate system result)*² | – | 8 (25.0%) | 13 (24.5%), all genuine |
 
 ² The pre-registered headline is the clean queue with one greedy answer: 0 → 5 (p = 0.06, not significant). verified@8 (8 samples, keep the first one our verifier accepts) is a separate, pre-registered system result, never the headline. Controls, including a 397B model, are below.
+
+**How it's meant to be used: a drafting tool with two checks.** Sample 8 answers for an op, keep the first one our test-blind verifier accepts, and skip the op if it accepts none. On the 53 real Keras ops, that offers fallbacks for 18 ops and skips 35. 13 of the 18 (72%) pass all of Keras's tests on 4 backends; the other 5 fail them, so running Keras's tests with the fallback path forced on, as we do, catches them before merging. Single greedy answers are often partly right: on average they pass 57% of an op's NumPy tests (base model: 8%, largely because 31 of its 53 answers cannot run at all: 21 end before a complete code block and 10 break Keras's import; those count as 0).
 
 **In one line:** on the pre-registered headline (the 32 clean-queue ops, one greedy answer) 0 → 5; on all 53 Keras ops, those passing *every* Keras test on all 4 backends 1 → 10 (8 genuine; 6 also pass our verifier); as a verified@8 system (a separate result) it answers 18 of the 53 ops, 13 of them (72%) passing Keras's tests and our verifier, and abstains on the other 35; synthetic held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed (0 when none could run) 8.0% → 57.0% (descriptive).
 
@@ -102,7 +108,8 @@ Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** clean-queue Keras ops right.
 - the verified@8 system: 13/53 (14.9–37.6%) against the base model's 1/53 with the same system; 12 against 0
   (p = 0.0005).
 
-**Controls: a much larger model, and fixing function paths afterwards** (same prompts and grading; details in [`REFERENCE_RESULT.md`](REFERENCE_RESULT.md)).
+### Controls
+A much larger model, and fixing function paths afterwards (same prompts and grading; details in [`REFERENCE_RESULT.md`](REFERENCE_RESULT.md)).
 
 | | Held-out v2 (103) | Clean queue (32) | All 53 Keras ops |
 |---|---:|---:|---:|
@@ -269,12 +276,13 @@ prompt = json.loads(open("data/tasks_eval_v2.jsonl").readline())["prompt"]  # an
 | `space/` | The verifier: `verify_core.py` (used by `kaggle_verifier.ipynb`) and a Gradio app you can run locally (`python space/app.py`) |
 | `space_static/` | The static Hugging Face Space: landing page and results explorer |
 | `docs/` | `NUMBERS.md` (every results-table number, recomputed), `KERASOPS_BENCH.md` (the benchmark and a leaderboard of our 6 models plus 3 reference and control rows), `headline.png`, `RESEARCH_LOG.md` (the working log through Dec 9), release checklist |
-| `kaggle_*.ipynb` | generation, release, verified@8, repair, reproduction and verifier notebooks |
+| `kaggle_verifier.ipynb`, `kaggle_reproduce.ipynb` | check a fallback the way the project does; regenerate and grade the clean queue |
+| `notebooks/` | the Kaggle notebooks that generated every recorded answer and released the weights |
 | `release/` | Hugging Face and Kaggle upload scripts |
 
 ## Integrity
 - **Every model-selection and evaluation protocol was committed in git before the results it governs:**
-  `SELECTION_PROTOCOL.md`, then addenda 2, 3 and 4 and `PHASE2_SCALING_PROTOCOL.md`. The outcomes are recorded in
+  `SELECTION_PROTOCOL.md`, then addenda 2 to 6, `PHASE2_SCALING_PROTOCOL.md` and `POSTHOC_PLAN_2.md`. The outcomes are recorded in
   `SELECTION_RESULT.md`, `SELECTION_RESULT_2.md`, `REPAIR_RESULT.md` and `PHASE2_LOG.md`.
 - **Later additions are disclosed where they occur:**
   - the patch-release rule, added after an audit (`patches/INDEX.md`);

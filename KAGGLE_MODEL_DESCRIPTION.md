@@ -17,6 +17,21 @@ Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (
 
 ![Base Qwen3.5-4B vs KerasOps: synthetic held-out 8 to 91 of 103; the 32 pre-registered headline Keras ops 0 to 5 with one greedy answer, 8 with verified@8 as a separate system result](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/resolve/main/docs/headline.png)
 
+- **Real Keras ops:** one greedy answer passes every Keras test for **10 of 53 ops** (base model: 1; p = 0.004).
+  On the pre-registered headline, the 32 ops with no upstream fallback, it passes 5 (base: 0; p = 0.06, not
+  significant).
+- **It catches what Keras's tests miss:** our test-blind verifier rejects 2 of those 5 although Keras's tests pass
+  them, such as an `arccosh` that uses log2. Sampling 8 answers and keeping one it accepts, the system passes 13
+  of the 53 ops and abstains on 35.
+- **Synthetic held-out ops:** 8 → 91 of 103.
+- **Reported in full:** selection pre-registered in git, controls including an untuned 397B model, every answer
+  and grade released, negative results included.
+
+**Try it:** [run the verifier on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) (about 5
+minutes on a free CPU; its saved output shows run 3's `arccosh` passing all 14 of Keras's tests while our verifier
+rejects it) · [reproduce the results](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb) (about 25 minutes on a free T4) ·
+[every number, recomputed from the raw files](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md) · [code on GitHub](https://github.com/Dhiraj099/kerasops)
+
 | | Held-out v2 (103 synthetic ops) | Clean queue (32): pre-registered headline² | All 53 Keras ops |
 |---|---:|---:|---:|
 | Base Qwen3.5-4B | 8 (7.8%) | 0 | 1 |
@@ -29,16 +44,6 @@ Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (
 - **¹** Two of run 3's 10 pass Keras's tests but are wrong (`arccosh` uses log2; `rgb_to_grayscale` returns float32 for integer images). Our verifier rejects both, and the 2 that just call the native op, so 6 of the 10 pass both. Uncertainty, the 397B reference and the footnotes are under *Results in detail*.
 
 **How it's meant to be used: a drafting tool with two checks.** Sample 8 answers for an op, keep the first one our test-blind verifier accepts, and skip the op if it accepts none. On the 53 real Keras ops, that offers fallbacks for 18 ops and skips 35. 13 of the 18 (72%) pass all of Keras's tests on 4 backends; the other 5 fail them, so running Keras's tests with the fallback path forced on, as we do, catches them before merging. Single greedy answers are often partly right: on average they pass 57% of an op's NumPy tests (base model: 8%, largely because 31 of its 53 answers cannot run at all: 21 never close their code block and 10 break Keras's import; those count as 0).
-
-**Check it yourself:**
-1. **See our verifier catch a bug that Keras's tests miss.** Open the [verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier):
-   its saved output shows run 3's `arccosh` passing all 14 of Keras's tests on numpy and jax, while our test-blind
-   verifier rejects it, because it uses log2 instead of the natural log. To re-run it, click **Copy & Edit**, then
-   **Run All** (about 5 minutes on a free CPU), or paste your own fallback into its last cell.
-2. **Reproduce the results.** The [reproduction notebook](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb) downloads the released model and data,
-   regenerates the clean queue on a free Kaggle T4 and grades it on numpy and jax (about 25 minutes).
-3. **Check any number.** [`docs/NUMBERS.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md) is regenerated from the raw graded files by
-   `scripts/final_numbers.py`.
 
 **Before and after, on a real Keras op (`sinc`).** The base model's answer imports a module that does not
 exist (`keras.src.dtypes`), so Keras fails to import and none of the 14 `sinc` tests can run. With its imports

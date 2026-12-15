@@ -4,7 +4,7 @@ This commit fixes the verifier, its per-op input specs and the sampler **before 
 sample is generated**. Nothing here is changed after sampling starts; any later fix would be a new,
 disclosed commit, and results from the earlier version would be kept.
 
-## Sampling (`scripts/generate.py --verified-k 8`, notebook `kaggle_verified8.ipynb`)
+## Sampling (`scripts/generate.py --verified-k 8`, notebook `notebooks/kaggle_verified8.ipynb`)
 - 53 Keras ops (`data/tasks_eval_v2.jsonl`), k = 8, thinking off, at most 1,536 new tokens, batch size 4.
 - Slot 0: greedy. Slots 1-7: temperature 0.7, top_p 0.95, **top_k off** (top_k=0), no min_p or
   repetition penalty. The registered sampler is T + top_p only, so the model's `generation_config`

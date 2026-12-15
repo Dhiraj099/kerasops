@@ -8,9 +8,9 @@ Order matters: results → final cards → audit → private upload → check �
 2. **Large-model reference** (addendum 5, Dec 14–15) and **post-hoc plan 2** (Dec 15): `REFERENCE_RESULT.md`,
    `ADAPTIVE_DATA_STUDY.md`.
 3. **Final cards**, audited by independent agents and reviewed by Gemini; authorship paragraph in every card.
-4. **Model release** (`kaggle_release_adapter.ipynb`, Dec 15): adapter `Bond789/kerasops-qwen3.5-4b-lora` and
+4. **Model release** (`notebooks/kaggle_release_adapter.ipynb`, Dec 15): adapter `Bond789/kerasops-qwen3.5-4b-lora` and
    merged weights `Bond789/kerasops-qwen3.5-4b` (merged-weights check PASS, `runs/merged_check.json`); Kaggle Model
-   `dhirajmatam/kerasops-qwen3.5-4b` with `lora` and `merged` variations (`kaggle_model_upload.ipynb`).
+   `dhirajmatam/kerasops-qwen3.5-4b` with `lora` and `merged` variations (`notebooks/kaggle_model_upload.ipynb`).
 
 ## Go public
 5. **GitHub.** From the release bundle (full history):
