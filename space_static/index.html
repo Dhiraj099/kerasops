@@ -63,30 +63,41 @@
   </div>
 
   <div class="figure">
-    <img src="headline.png" alt="Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8">
+    <img src="headline.png" alt="Base Qwen3.5-4B vs KerasOps: synthetic held-out 8 to 91 of 103; the 32 pre-registered headline Keras ops 0 to 5 with one greedy answer, 8 with verified@8 as a separate system result">
   </div>
 
   <h2>Results, one greedy answer per task</h2>
-  <p>The pre-registered headline is the clean queue: 32 real Keras ops with no fallback upstream. The base model passes none; run 3 passes 5 (2 of them wrong in ways Keras's tests miss), and 8 with verified@8 (p = 0.008).</p>
+  <p>Across all 53 real Keras ops, one greedy answer passes every Keras test for 10 (base model: 1; p = 0.004). The
+    pre-registered headline is the clean queue, the 32 of those ops with no fallback upstream: the base model passes
+    none and run 3 passes 5 (p = 0.06, not significant), 2 of them wrong in ways Keras's tests miss.</p>
   <table>
     <thead><tr><th></th><th class="num">Held-out (103)</th><th class="num">Clean queue (32), pre-registered headline</th><th class="num">All 53 Keras ops</th></tr></thead>
     <tbody>
       <tr><td>Base Qwen3.5-4B</td><td class="num">8</td><td class="num">0</td><td class="num">1</td></tr>
-      <tr><td>Base Qwen3.5-4B, function paths fixed afterwards <span class="muted">(post hoc)</span></td><td class="num">39</td><td class="num">3</td><td class="num">5</td></tr>
       <tr><td><strong>KerasOps (run 3)</strong></td><td class="num"><strong>91</strong></td><td class="num"><strong>5</strong></td><td class="num"><strong>10</strong> (8 genuine)</td></tr>
-      <tr><td>KerasOps + verified@8 <span class="muted">(system result)</span></td><td class="num">–</td><td class="num">8</td><td class="num">13, all genuine</td></tr>
-      <tr><td>Untuned Qwen3.5-397B, as asked <span class="muted">(reference)</span></td><td class="num">16</td><td class="num">1</td><td class="num">1</td></tr>
-      <tr><td>Qwen3.5-397B, function paths fixed afterwards <span class="muted">(post hoc)</span></td><td class="num">77</td><td class="num">12</td><td class="num">18</td></tr>
+      <tr><td>KerasOps + verified@8 <span class="muted">(separate system result, not the headline)</span></td><td class="num">–</td><td class="num">8</td><td class="num">13, all genuine</td></tr>
     </tbody>
   </table>
   <p class="note">A Keras op passes only if every Keras test for it passes on all 4 backends. Two of run 3's 10 pass
     Keras's tests but are wrong, and two only call the native op; our verifier rejects all four, so 6 of the 10 pass
     both. Used as intended (8 samples, keeping one only if the verifier accepts it), the system offers fallbacks for 18
-    of the 53 ops and skips 35: 13 of the 18 pass all of Keras's tests, and those tests, run with the fallback path forced on, catch the other 5.
-    The 397B model, prompted the same way, fails mostly on Keras's internal function layout; with only its paths fixed
-    afterwards (post hoc), it passes more real ops than run 3. The same fix lifts the base 4B model to 39 held-out and 5
-    real ops: on held-out run 3 still leads by far (p ≈ 10⁻¹²); on the real ops run 3's remaining lead (7 vs 2) is
-    not significant (p = 0.18), so part of its real-op gain may be the layout alone. Every number, with intervals and paired tests:
+    of the 53 ops and skips 35: 13 of the 18 pass all of Keras's tests, and those tests, run with the fallback path forced on, catch the other 5.</p>
+
+  <h2>Controls</h2>
+  <table>
+    <thead><tr><th></th><th class="num">Held-out (103)</th><th class="num">Clean queue (32)</th><th class="num">All 53 Keras ops</th></tr></thead>
+    <tbody>
+      <tr><td><strong>KerasOps (run 3)</strong></td><td class="num"><strong>91</strong></td><td class="num"><strong>5</strong></td><td class="num"><strong>10</strong></td></tr>
+      <tr><td>Untuned Qwen3.5-397B, as asked <span class="muted">(pre-registered reference)</span></td><td class="num">16</td><td class="num">1</td><td class="num">1</td></tr>
+      <tr><td>Qwen3.5-397B, function paths fixed afterwards <span class="muted">(post hoc)</span></td><td class="num">77</td><td class="num">12</td><td class="num">18</td></tr>
+      <tr><td>Base Qwen3.5-4B, function paths fixed afterwards <span class="muted">(post hoc)</span></td><td class="num">39</td><td class="num">3</td><td class="num">5</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Prompted the same way, the 397B model fails mostly on Keras's internal function layout (calls such as
+    <code>backend.ops.sqrt</code> that do not exist), so run 3 leads it 10 vs 1 on real ops. With only those paths fixed
+    for it afterwards, it passes more real ops than run 3, while run 3 still leads on held-out. The same fix lifts the
+    base 4B model to 39 held-out and 5 real ops: run 3 still leads by far on held-out (p ≈ 10⁻¹²), but its real-op lead
+    over the path-fixed base (7 vs 2) is not significant (p = 0.18). Every number, with intervals and paired tests:
     <a href="https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md">docs/NUMBERS.md</a>.</p>
 
   <h2>What the verifier catches</h2>
@@ -107,7 +118,7 @@
 
   <footer>
     Individual entry by Dhiraj (Hugging Face <code>Bond789</code>, Kaggle <code>dhirajmatam</code>, GitHub <code>Dhiraj099</code>) for the Adaption Adaptive Intelligence Challenge. AI tools were used under his direction: Claude Code
-    wrote nearly all code and documentation and ran the grading; Gemini drafted most of the synthetic tasks (details in the model card). Apache-2.0. Keras pinned at <code>5c5480d</code>.
+    wrote nearly all code and documentation and ran the grading; Gemini drafted most of the synthetic tasks and early versions of the gate checks and cards (details in the model card). Apache-2.0. Keras pinned at <code>5c5480d</code>.
   </footer>
 </main>
 </body>

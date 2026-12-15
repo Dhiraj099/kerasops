@@ -1,3 +1,6 @@
+> **Historical log, kept as written through Dec 9, 2026.** Later corrections and results are in the cards,
+> `docs/NUMBERS.md`, `REFERENCE_RESULT.md` and `POSTHOC_PLAN_2.md`; where they differ, those win.
+
 # KerasOps: package v1.13 (Claude, 9 Dec 2026): run 3 trained; base 9B graded; verified@8 verifier and sampler committed before any sample
 
 A small model that writes Keras backend-agnostic `_<op>()` fallbacks, graded by Keras's own tests.
@@ -187,7 +190,7 @@ Graded here on numpy, jax, mlx, openvino with the fixed grader (`runs/results_ba
 4. `generate.py`: sets `pad_token`, default `--batch-size 4`, retries one prompt at a time on CUDA OOM.
 5. `keras_test_grader.py`: Gemini's reroute check found a real hole. 5 queue ops (`lcm`, `ldexp`, `logaddexp2`, `nan_to_num`, `rsqrt`) store the native op as `call_fn = backend.ops.<m>.<op>`, which was not rerouted (some tests would have hit the native op). 3 gold ops (`exp2`, `gcd`, `divide_no_nan`) bind `call_fn = _<op>` at import, which would have made every candidate fail at import. Both now use late-bound lambdas, and the grader reports `UNROUTED_REFERENCES` if any native reference is left.
 
-## Real bug found in merged Keras code: `squareplus`
+## A known bug in merged Keras code, reproduced: `squareplus`
 > **Update (Dec 10):** this bug was already reported upstream, in keras-team/keras#23702 (open since Sep 21, 2026), which names the `_squareplus` fallback's cast. We reproduced it independently; we did not discover it. PR #24163 (merged Nov 11) fixed the native backends but not the fallback.
 
 With the agnostic path on, `keras.ops.squareplus(int32 [1,2,3])` returns int32 `[1,2,3]`; the native path returns float32 `[1.618, 2.414, 3.303]`. `_squareplus` casts the result back to `x.dtype`, and `test_squareplus` (dtype) is not parameterized with `BACKEND_AGNOSTIC_OPS`, so CI never runs the fallback on ints. Fix: promote with `dtypes.promote_to_float_dtype` like the numpy backend, and parameterize the dtype test. Needs an approved issue first (PR validation converts PRs without one to draft).

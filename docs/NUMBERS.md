@@ -35,7 +35,7 @@ Strict passes and native passthroughs:
 - **All 53 Keras ops, passes the verifier also accepts:** base 1 -> run 3 6; 5 only with run 3, 0 only with base; p = 0.062
 - **Clean queue (32), strict:** base 0 -> run 3 5; 5 only with run 3, 0 only with base; p = 0.062
 - **All 53 Keras ops, verified@8 system (base 4B with the same system):** base 1 -> run 3 13; 12 only with run 3, 0 only with base; p = 0.00049
-- **Clean queue (32, the pre-registered headline), verified@8 system:** base 0 -> run 3 8; 8 only with run 3, 0 only with base; p = 0.0078
+- **Clean queue (32), verified@8 system (a separate system result, not the headline):** base 0 -> run 3 8; 8 only with run 3, 0 only with base; p = 0.0078
 - **Trained runs against each other** (runs 1, 2a, 2b, 3; all 6 pairs on held-out v1 and v2): smallest p = 0.12, so no pair differs significantly.
 - **Run 3, clean queue, strict:** 5/32 (6.9-31.8%)
 - **Run 3 + verified@8, all 53:** 13/53 (14.9-37.6%)

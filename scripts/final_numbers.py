@@ -189,7 +189,7 @@ def main():
                        ("all53_strict_and_verifier_paired", "All 53 Keras ops, passes the verifier also accepts"),
                        ("clean32_strict_paired", "Clean queue (32), strict"),
                        ("verified8_all53_paired", "All 53 Keras ops, verified@8 system (base 4B with the same system)"),
-                       ("clean32_verified8_paired", "Clean queue (32, the pre-registered headline), verified@8 system")):
+                       ("clean32_verified8_paired", "Clean queue (32), verified@8 system (a separate system result, not the headline)")):
         pr = st[key]
         L.append(f"- **{label}:** base {pr['a']} -> run 3 {pr['b']}; {pr['b_only']} only with run 3, {pr['a_only']} only "
                  f"with base; p = {pr['p_exact_mcnemar']:.2g}")

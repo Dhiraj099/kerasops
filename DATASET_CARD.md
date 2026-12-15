@@ -33,7 +33,7 @@ Every synthetic training task and held-out task passed 5 automated verification 
 - [Kaggle reproduction notebook](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
 - Project overview: `PROJECT_README.md` in this repository (the code repository's `README.md`)
 
-![Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8](docs/headline.png)
+![Base Qwen3.5-4B vs KerasOps: synthetic held-out 8 to 91 of 103; the 32 pre-registered headline Keras ops 0 to 5 with one greedy answer, 8 with verified@8 as a separate system result](docs/headline.png)
 
 **At a glance:**
 - **Results:** training Qwen3.5-4B on v4 (run 3) moves held-out v2 from 8 to 91 of 103. On the 53 real Keras
@@ -51,7 +51,7 @@ Every synthetic training task and held-out task passed 5 automated verification 
 - **Also released:**
   - a verifier notebook on Kaggle (`kaggle_verifier.ipynb`: Keras's tests, the passthrough check and our test-blind
     verifier) and a static results explorer Space (`space_static/`);
-  - KerasOps-Bench (`docs/KERASOPS_BENCH.md`): the evaluation as a reusable benchmark, with a leaderboard of all 6 models;
+  - KerasOps-Bench (`docs/KERASOPS_BENCH.md`): the evaluation as a reusable benchmark, with a leaderboard of our 6 models plus 3 reference and control rows;
   - 5 Adaption Visualize charts and a row lookup;
   - a gated 300-row Adaptive Data pilot;
   - 3 model-written Keras `.patch` files.
@@ -209,5 +209,5 @@ Keras's tests force the backend-agnostic path on, but every test backend also ha
   and mlx. This dropped 16 synthetic tasks during verification.
 - **Earlier release:** run 2a's patches are archived in `patches/run2a/`.
 
-**Authorship and tools.** Individual entry by Dhiraj (Google Summer of Code 2025 contributor with the Keras team: [final report](https://docs.google.com/document/d/1lSHaGIklScyBom974Uner6lNIJvKeXMZFCr_1YXhBgA/edit?usp=sharing); merged PRs in keras-team/keras-hub [#2290](https://github.com/keras-team/keras-hub/pull/2290) and [#2346](https://github.com/keras-team/keras-hub/pull/2346) and keras-team/kinetic [#275](https://github.com/keras-team/kinetic/pull/275)), who conceived and directed the project: chose the problem (`keras#24167`), designed the 4-backend grading, verification gates and pre-registered protocols, ran the Adaption and Kaggle jobs, and reviewed every result and release. AI tools were used under Dhiraj's direction under HackCulture Rule 2: Claude Code wrote nearly all code and documentation and ran the grading (nearly all git commits carry its author tag); Gemini drafted the synthetic task batches and reviewed documentation.
+**Authorship and tools.** Individual entry by Dhiraj (Google Summer of Code 2025 contributor with the Keras team: [final report](https://docs.google.com/document/d/1lSHaGIklScyBom974Uner6lNIJvKeXMZFCr_1YXhBgA/edit?usp=sharing); merged PRs in keras-team/keras-hub [#2290](https://github.com/keras-team/keras-hub/pull/2290) and [#2346](https://github.com/keras-team/keras-hub/pull/2346) and keras-team/kinetic [#275](https://github.com/keras-team/kinetic/pull/275)), who conceived and directed the project: chose the problem (`keras#24167`), designed the 4-backend grading, verification gates and pre-registered protocols, ran the Adaption and Kaggle jobs, and reviewed every result and release. AI tools were used under Dhiraj's direction under HackCulture Rule 2: Claude Code wrote nearly all code and documentation and ran the grading (nearly all git commits carry its author tag); Gemini drafted the synthetic task batches and early versions of the gate checks, prompt schema and cards, and reviewed code and documentation.
 Dhiraj's accounts: Hugging Face `Bond789`, Kaggle `dhirajmatam`, GitHub `Dhiraj099`.

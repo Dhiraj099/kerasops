@@ -25,10 +25,11 @@ ax.text(72, 494, "A 4B model that writes the backend-agnostic fallback a Keras 3
         fontsize=21, color=INK, va="baseline")
 ax.text(72, 462, "graded by Keras's own tests on numpy, jax, mlx and openvino.", fontsize=21, color=INK, va="baseline")
 
-h2, a53, c0, c8 = u["heldout_v2"], u["all53_strict"], u["clean32_strict_base4b"], u["clean32_verified8_r3"]
+h2, a53, c0 = u["heldout_v2"], u["all53_strict"], u["clean32_strict_base4b"]
+c5 = u["clean32_strict_r3"]
 tiles = [
-    (f"{c0[0]} → {c8[0]}", f"of {c8[1]} real Keras ops", "pre-registered headline, verified@8"),
-    (f"{a53['base4b'][0]} → {a53['r3'][0]}", f"of {a53['r3'][1]} real Keras ops", "every Keras test on 4 backends"),
+    (f"{a53['base4b'][0]} → {a53['r3'][0]}", f"of {a53['r3'][1]} real Keras ops", "all Keras tests, 4 backends; 8 genuine"),
+    (f"{c0[0]} → {c5[0]}", f"of {c5[1]} headline Keras ops", "pre-registered; 2 of the 5 wrong"),
     (f"{h2['base4b'][0]} → {h2['r3'][0]}", f"of {h2['r3'][1]} held-out ops", "synthetic tasks, our 5 checks"),
 ]
 x0, w, gap, y0, h = 72, 362, 26, 190, 210

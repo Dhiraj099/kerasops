@@ -10,11 +10,11 @@
 - [Code on GitHub](https://github.com/Dhiraj099/kerasops)
 - [Kaggle reproduction notebook](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
 
-**In short:** a 4B model, fine-tuned with Adaption AutoScientist, that writes the backend-agnostic fallback a Keras 3 op needs. On the pre-registered headline, the 32 real Keras ops with no fallback upstream, the base model passes none; run 3 passes 5 with one greedy answer (p = 0.06; 2 of the 5 are wrong in ways Keras's tests miss) and 8 with verified@8 (p = 0.008). Across all 53 real Keras ops it passes 10 (base: 1; p = 0.004), or 13 with verified@8. On synthetic held-out tasks: 8 → 91 of 103.
+**In short:** a 4B model, fine-tuned with Adaption AutoScientist, that writes the backend-agnostic fallback a Keras 3 op needs, graded by Keras's own tests on numpy, jax, mlx and openvino. Across all 53 real Keras ops, one greedy answer passes every test for 10 (base model: 1; p = 0.004). On the pre-registered headline, the 32 of those ops with no fallback upstream, it passes 5 (base: 0; p = 0.06, not significant), and our test-blind verifier flags 2 of the 5 as wrong although Keras's tests pass them. As a sample-and-verify system (verified@8, a separate result) it passes 13 of the 53. On synthetic held-out tasks: 8 → 91 of 103.
 
 **How it's meant to be used: a drafting tool with two checks.** Sample 8 answers for an op, keep the first one our test-blind verifier accepts, and skip the op if it accepts none. On the 53 real Keras ops, that offers fallbacks for 18 ops and skips 35. 13 of the 18 (72%) pass all of Keras's tests on 4 backends; the other 5 fail them, so running Keras's tests with the fallback path forced on, as we do, catches them before merging. Single greedy answers are often partly right: on average they pass 57% of an op's NumPy tests (base model: 8%, largely because 31 of its 53 answers cannot run at all: 21 never close their code block and 10 break Keras's import; those count as 0).
 
-![Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8](docs/headline.png)
+![Base Qwen3.5-4B vs KerasOps: synthetic held-out 8 to 91 of 103; the 32 pre-registered headline Keras ops 0 to 5 with one greedy answer, 8 with verified@8 as a separate system result](docs/headline.png)
 
 **Check it yourself:**
 1. **See our verifier catch a bug that Keras's tests miss.** Open the [verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier):
@@ -50,6 +50,7 @@ def _sinc(x):
 
 ```python
 # KerasOps (run 3): passes every Keras sinc test on 4 backends
+# (`dtypes` and `python_math` are already imported in keras/src/ops/numpy.py, where the helper goes)
 def _sinc(x):
     if not config._use_backend_agnostic_ops() and hasattr(backend.ops.numpy, "sinc"):
         return backend.ops.numpy.sinc(x)
@@ -62,6 +63,8 @@ def _sinc(x):
     out = backend.ops.numpy.divide(backend.ops.numpy.sin(backend.ops.numpy.multiply(safe_x, python_math.pi)), backend.ops.numpy.multiply(safe_x, python_math.pi))
     return backend.ops.numpy.where(is_zero, backend.ops.numpy.ones_like(out), out)
 ```
+
+Run 3's answer reuses the zero-safe division pattern of a training row, `_sinhc` (sinh(x)/x), for sinc's sin(πx)/(πx); `sinc` itself is not in the training data.
 
 **The problem.** Every new ML backend for Keras 3 (Apple MLX, Intel OpenVINO, new accelerators) has to
 implement hundreds of ops by hand, unless each op has a *backend-agnostic fallback* built only from other Keras
@@ -81,16 +84,15 @@ Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** clean-queue Keras ops right.
 - **Held-out results:** synthetic ops have no Keras tests, so they come from our 5 checks (contract, values
   and dtypes on all 4 backends; gradients and JIT on jax).
 
-| | Held-out v2 (103 synthetic ops) | Clean queue (32): pre-registered headline | All 53 Keras ops |
+| | Held-out v2 (103 synthetic ops) | Clean queue (32): pre-registered headline² | All 53 Keras ops |
 |---|---:|---:|---:|
 | Base Qwen3.5-4B | 8 (7.8%) | 0 | 1 |
-| Base Qwen3.5-4B, function paths fixed afterwards *(post hoc)* | 39 (37.9%) | 3 | 5 (all genuine; 4 also pass our verifier) |
 | **Run 3 (selected), one greedy answer** | **91 (88.3%)** | **5 (15.6%)**¹ | **10 (18.9%); 8 genuine**¹ |
-| Run 3 + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%), all genuine** |
-| Untuned Qwen3.5-397B, as asked *(reference; 397B-parameter mixture of experts)* | 16 (15.5%) | 1 | 1 (1 genuine; 1 also passes our verifier) |
-| Untuned Qwen3.5-397B, function paths fixed afterwards *(post hoc)* | 77 (74.8%) | 12 | 18 (all genuine; 14 also pass our verifier) |
+| Run 3 + verified@8 *(separate system result)*² | – | 8 (25.0%) | 13 (24.5%), all genuine |
 
-**In one line:** on the pre-registered headline (the 32 clean-queue ops) 0 → 5 with one greedy answer and 0 → 8 with verified@8; on all 53 Keras ops, those passing *every* Keras test on all 4 backends 1 → 10 (8 genuine; 6 also pass our verifier), and with verified@8 the system answers 18 of 53 ops, 13 of them (72%) passing Keras's tests and our verifier, and abstains on the other 35; synthetic held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed (0 when none could run) 8.0% → 57.0% (descriptive).
+² The pre-registered headline is the clean queue with one greedy answer: 0 → 5 (p = 0.06, not significant). verified@8 (8 samples, keep the first one our verifier accepts) is a separate, pre-registered system result, never the headline. Controls, including a 397B model, are below.
+
+**In one line:** on the pre-registered headline (the 32 clean-queue ops, one greedy answer) 0 → 5; on all 53 Keras ops, those passing *every* Keras test on all 4 backends 1 → 10 (8 genuine; 6 also pass our verifier); as a verified@8 system (a separate result) it answers 18 of the 53 ops, 13 of them (72%) passing Keras's tests and our verifier, and abstains on the other 35; synthetic held-out 8 → 91 of 103 (88.3%); mean share of each Keras op's NumPy tests passed (0 when none could run) 8.0% → 57.0% (descriptive).
 
 **Uncertainty** (Wilson 95% intervals; exact paired McNemar tests against the base model, computed after the fact; selection used only the pre-registered rule):
 - held-out v2: 91/103 (80.7–93.2%); 83 tasks pass only with run 3 and none only with the base (p ≈ 2×10⁻²⁵);
@@ -100,9 +102,18 @@ Untuned `Qwen/Qwen3.5-4B` gets **0 of 32** clean-queue Keras ops right.
 - the verified@8 system: 13/53 (14.9–37.6%) against the base model's 1/53 with the same system; 12 against 0
   (p = 0.0005).
 
-**For scale: a much larger model** (pre-registered reference; details in [`REFERENCE_RESULT.md`](REFERENCE_RESULT.md)). Untuned Qwen3.5-397B (a mixture of experts: 397B parameters, about 17B active), served by Adaption with the same prompts and grading (but up to 4,096 new tokens, against our 1,536), gets 16/103 held-out and 1/53 Keras ops (1 genuine, 1 passing our verifier), like our base model on the real ops. Against run 3 (exact McNemar): held-out 76 tasks vs 1 (p ≈ 10⁻²¹); Keras ops strict 10 vs 1 (p = 0.012), genuine 8 vs 1 (p = 0.039). Most of its answers call `backend.ops` functions that do not exist, such as `backend.ops.sqrt` for `backend.ops.numpy.sqrt` (the first error in 74 of its 87 held-out failures): our prompt does not say where each function lives, and our training data teaches it. *Post hoc*, with only those paths rewritten, it gets 77/103 held-out, where run 3 still leads (21 vs 7, p = 0.013), and 18/53 Keras ops, more than run 3 (strict 13 vs 5, p = 0.096, not significant; genuine 13 vs 3, p = 0.021), though 6 of its 18 are merged ops it may have seen in pre-training. In short: fine-tuning taught a 4B model Keras's layout and dtype rules, which a far larger model does not follow as prompted; with its paths fixed for it, the larger model passes more real ops. Caveats: possible pre-training exposure to Keras source; it runs on Adaption's servers, run 3 on a free T4.
+**Controls: a much larger model, and fixing function paths afterwards** (same prompts and grading; details in [`REFERENCE_RESULT.md`](REFERENCE_RESULT.md)).
 
-**How much of run 3's gain is only the function layout?** *(Post hoc, planned in [`POSTHOC_PLAN_2.md`](POSTHOC_PLAN_2.md) before it ran.)* The same path rewrite, applied to the base 4B model's answers, lifts it to 39/103 held-out and 5/53 Keras ops (3 of the 32 clean-queue ops; all 5 genuine, 4 also pass our verifier). On held-out, run 3 still leads by far (56 tasks vs 4, p ≈ 10⁻¹²). On the real ops the picture is less clear: the fix lifts the base from 1 to 5 (run 3: 10), but only 2 of its 4 new passes are ops run 3 also gained, and neither step is significant (as asked vs fixed: 4 vs 0, p = 0.125; fixed vs run 3: 7 vs 2, p = 0.18). So part of run 3's real-op gain may be the layout alone; 53 ops are too few to say how much. 21 of the base model's 53 answers still end before a complete code block (run 3: 1).
+| | Held-out v2 (103) | Clean queue (32) | All 53 Keras ops |
+|---|---:|---:|---:|
+| **Run 3 (ours, 4B), one greedy answer** | **91** | **5** | **10** (8 genuine) |
+| Untuned Qwen3.5-397B, as asked *(pre-registered reference)* | 16 | 1 | 1 |
+| Untuned Qwen3.5-397B, function paths fixed afterwards *(post hoc)* | 77 | 12 | 18 (all genuine) |
+| Base Qwen3.5-4B, function paths fixed afterwards *(post hoc)* | 39 | 3 | 5 (all genuine) |
+
+- **As asked, the 397B model scores like our base model on real ops.** Run 3 leads it 10 vs 1 on the 53 ops (p = 0.012) and 76 vs 1 on held-out (p ≈ 10⁻²¹). Most of its answers call `backend.ops` functions that do not exist, such as `backend.ops.sqrt` for `backend.ops.numpy.sqrt`: our prompt does not say where each function lives, and our training data teaches it.
+- **With only those paths rewritten for it afterwards, the 397B model passes more real ops than run 3** (18 vs 10; strict 13 vs 5, p = 0.096, not significant; genuine 13 vs 3, p = 0.021), while run 3 still leads on held-out (21 vs 7, p = 0.013). 6 of its 18 are merged ops it may have seen in pre-training. It is a mixture of experts (397B parameters, about 17B active), served by Adaption with up to 4,096 new tokens, against our 4B on a free T4 with 1,536.
+- **The same rewrite lifts our base model to 5 of 53 and 39 of 103** ([`POSTHOC_PLAN_2.md`](POSTHOC_PLAN_2.md), planned before it ran). Run 3 still leads by far on held-out (56 vs 4, p ≈ 10⁻¹²). On the real ops its lead (7 vs 2, p = 0.18) is not significant, and only 2 of the base model's 4 new passes are ops run 3 also gained: part of run 3's real-op gain may be the function layout alone, and 53 ops are too few to say how much. 21 of the base model's 53 answers still end before a complete code block (run 3: 1).
 
 - **What the 53 are:** the 32 clean-queue ops, 4 "exposed" ops that are close to training functions, and
   17 "recent gold" ops whose helpers were merged after our training cut-off.
@@ -254,7 +265,7 @@ prompt = json.loads(open("data/tasks_eval_v2.jsonl").readline())["prompt"]  # an
 | `explorer/` | interactive results explorer (a single HTML file) |
 | `space/` | The verifier: `verify_core.py` (used by `kaggle_verifier.ipynb`) and a Gradio app you can run locally (`python space/app.py`) |
 | `space_static/` | The static Hugging Face Space: landing page and results explorer |
-| `docs/` | `NUMBERS.md` (every results-table number, recomputed), `KERASOPS_BENCH.md` (the benchmark and a leaderboard of all 6 models), `headline.png`, `RESEARCH_LOG.md` (the full history), release checklist |
+| `docs/` | `NUMBERS.md` (every results-table number, recomputed), `KERASOPS_BENCH.md` (the benchmark and a leaderboard of our 6 models plus 3 reference and control rows), `headline.png`, `RESEARCH_LOG.md` (the working log through Dec 9), release checklist |
 | `kaggle_*.ipynb` | generation, release, verified@8, repair, reproduction and verifier notebooks |
 | `release/` | Hugging Face and Kaggle upload scripts |
 
@@ -272,9 +283,9 @@ prompt = json.loads(open("data/tasks_eval_v2.jsonl").readline())["prompt"]  # an
   - the Adaptive Data gate;
   - repair@4;
   - the refused 27B run.
-- **Full history:** `docs/RESEARCH_LOG.md` and `RUN_COMPARISON.md`.
+- **History:** `docs/RESEARCH_LOG.md` (working log through Dec 9) and `RUN_COMPARISON.md`.
 
-**Authorship and tools.** Individual entry by Dhiraj (Google Summer of Code 2025 contributor with the Keras team: [final report](https://docs.google.com/document/d/1lSHaGIklScyBom974Uner6lNIJvKeXMZFCr_1YXhBgA/edit?usp=sharing); merged PRs in keras-team/keras-hub [#2290](https://github.com/keras-team/keras-hub/pull/2290) and [#2346](https://github.com/keras-team/keras-hub/pull/2346) and keras-team/kinetic [#275](https://github.com/keras-team/kinetic/pull/275)), who conceived and directed the project: chose the problem (`keras#24167`), designed the 4-backend grading, verification gates and pre-registered protocols, ran the Adaption and Kaggle jobs, and reviewed every result and release. AI tools were used under Dhiraj's direction under HackCulture Rule 2: Claude Code wrote nearly all code and documentation and ran the grading (nearly all git commits carry its author tag); Gemini drafted the synthetic task batches and reviewed documentation.
+**Authorship and tools.** Individual entry by Dhiraj (Google Summer of Code 2025 contributor with the Keras team: [final report](https://docs.google.com/document/d/1lSHaGIklScyBom974Uner6lNIJvKeXMZFCr_1YXhBgA/edit?usp=sharing); merged PRs in keras-team/keras-hub [#2290](https://github.com/keras-team/keras-hub/pull/2290) and [#2346](https://github.com/keras-team/keras-hub/pull/2346) and keras-team/kinetic [#275](https://github.com/keras-team/kinetic/pull/275)), who conceived and directed the project: chose the problem (`keras#24167`), designed the 4-backend grading, verification gates and pre-registered protocols, ran the Adaption and Kaggle jobs, and reviewed every result and release. AI tools were used under Dhiraj's direction under HackCulture Rule 2: Claude Code wrote nearly all code and documentation and ran the grading (nearly all git commits carry its author tag); Gemini drafted the synthetic task batches and early versions of the gate checks, prompt schema and cards, and reviewed code and documentation.
 Dhiraj's accounts: Hugging Face `Bond789`, Kaggle `dhirajmatam`, GitHub `Dhiraj099`.
 
 Pinned: keras@5c5480d (2026-12-07), keras-mlx@ccf75b0, keras-openvino@89acd6a. License: Apache-2.0.

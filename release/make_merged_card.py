@@ -83,6 +83,8 @@ SWAPS = [
      f'model = AutoModelForCausalLM.from_pretrained("{MERGED_REPO}", torch_dtype="auto", device_map="auto")\n'
      f'tok = AutoTokenizer.from_pretrained("{MERGED_REPO}")\n'
      f'# the adapter instead: PeftModel.from_pretrained(<Qwen/Qwen3.5-4B model>, "{ADAPTER_REPO}")'),
+    ("For the merged weights, load `Bond789/kerasops-qwen3.5-4b` with `AutoModelForCausalLM.from_pretrained` instead of\n"
+     "the two `from_pretrained` lines above.\n", ""),
 ]
 
 

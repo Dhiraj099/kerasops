@@ -27,7 +27,7 @@ plt.rcParams.update({"font.family": ["Inter", "DejaVu Sans"], "font.size": 10, "
 panels = [
     ("Held-out synthetic ops (103)\ngraded by our 5 checks",
      [("Base\nQwen3.5-4B", u["heldout_v2"]["base4b"], BASE), ("KerasOps\n(run 3)", u["heldout_v2"]["r3"], RUN3)]),
-    ("Real Keras ops with no fallback upstream (32)\npre-registered headline; Keras's own tests on 4 backends",
+    ("Real Keras ops with no fallback upstream (32)\nKeras's own tests, 4 backends; greedy = pre-registered headline",
      [("Base\nQwen3.5-4B", u["clean32_strict_base4b"], BASE), ("KerasOps\n(run 3)", u["clean32_strict_r3"], RUN3),
       ("KerasOps +\nverified@8", u["clean32_verified8_r3"], V8)]),
 ]
@@ -64,8 +64,8 @@ fig.text(0.06, 0.985, "KerasOps: ops whose generated fallback passes, base model
 fig.text(0.06, -0.075,
          "Whiskers: Wilson 95% intervals. Held-out checks: contract, values and dtypes on numpy, jax, mlx and openvino; "
          "gradients and JIT on jax.\nA Keras op passes only if every Keras test passes on numpy, jax, mlx and openvino. "
-         "\nRun 3's 5 include 2 that Keras's tests accept but are wrong; verified@8 (8 samples, first one our test-blind "
-         "verifier accepts) gives 8, all genuine.\nAll 53 real Keras ops: 1 -> 10 with one greedy answer, 13 with "
+         "\nRun 3's 5 include 2 that Keras's tests accept but are wrong. verified@8 (8 samples, first one our verifier "
+         "accepts; all genuine)\nis a separate system result, not the headline.\nAll 53 real Keras ops: 1 -> 10 with one greedy answer, 13 with "
          "verified@8. Source: docs/NUMBERS.md.", fontsize=8, color=INK2, ha="left", va="top", linespacing=1.45)
 out = ROOT / "docs/headline.png"
 fig.savefig(out, bbox_inches="tight", facecolor="white", pad_inches=0.25)
