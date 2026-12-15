@@ -101,8 +101,10 @@ def launch(client, a):
         # Raw uploads store the CSV columns as original_prompt / original_completion (the launch
         # with plain "prompt"/"completion" is rejected with 400). No reasoning_trace -> reasoning off.
         column_mapping={"prompt": a.prompt_col, "completion": a.completion_col},
-        augmentation_domain_rows=0,     # augmentation off: no unverified rows added
-        augmentation_general_rows=0,
+        augmentation_domain_rows=0,     # always 0: domain rows would be synthetic Keras code nobody verified
+        # General-diversity rows (no Keras fallbacks): 0 for runs 1-4-AD; 5,784 for the 27B tier only
+        # (PHASE2B_SCALING_PROTOCOL.md), to meet AutoScientist's 10,000-row floor for that model.
+        augmentation_general_rows=a.general_rows,
         idempotency_key=f"kerasops-{state['dataset_id']}-{MODEL.split('/')[-1]}",
     )
     if a.max_iterations is not None:
@@ -181,6 +183,8 @@ def main():
     p.add_argument("--model", default=None, help="base model id; default Qwen/Qwen3.5-4B")
     p.add_argument("--prompt-col", default="original_prompt")
     p.add_argument("--completion-col", default="original_completion")
+    p.add_argument("--general-rows", type=int, default=0,
+                   help="platform general-diversity augmentation rows (default 0; PHASE2B_SCALING_PROTOCOL.md: 5784)")
     a = p.parse_args()
     client = Adaption()  # reads ADAPTION_API_KEY from the environment
     {"prepare": prepare, "launch": launch, "status": status, "wait": wait}[a.step](client, a)

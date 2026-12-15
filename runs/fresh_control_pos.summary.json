@@ -1,0 +1,11 @@
+{
+ "n": 9,
+ "pass@1": 1.0,
+ "tests_pass_rate": 1.0,
+ "categories": {
+  "ok": 9
+ },
+ "by_split": {
+  "eval_fresh": 1.0
+ }
+}

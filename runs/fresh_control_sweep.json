@@ -1,0 +1,265 @@
+{
+ "backends": {
+  "numpy": {
+   "isin": {
+    "passed": 114,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "isneginf": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "isposinf": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "isreal": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "kron": {
+    "passed": 251,
+    "failed": 0,
+    "skipped": 10,
+    "run_error": false,
+    "failures": []
+   },
+   "percentile": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 2,
+    "run_error": false,
+    "failures": []
+   },
+   "rot90": {
+    "passed": 66,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "searchsorted": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 2,
+    "run_error": false,
+    "failures": []
+   },
+   "select": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   }
+  },
+  "jax": {
+   "isin": {
+    "passed": 114,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "isneginf": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "isposinf": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "isreal": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "kron": {
+    "passed": 255,
+    "failed": 0,
+    "skipped": 6,
+    "run_error": false,
+    "failures": []
+   },
+   "percentile": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 2,
+    "run_error": false,
+    "failures": []
+   },
+   "rot90": {
+    "passed": 66,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "searchsorted": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 2,
+    "run_error": false,
+    "failures": []
+   },
+   "select": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   }
+  },
+  "mlx": {
+   "isin": {
+    "passed": 114,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "isneginf": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "isposinf": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "isreal": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "kron": {
+    "passed": 253,
+    "failed": 0,
+    "skipped": 8,
+    "run_error": false,
+    "failures": []
+   },
+   "percentile": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 2,
+    "run_error": false,
+    "failures": []
+   },
+   "rot90": {
+    "passed": 66,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "searchsorted": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 2,
+    "run_error": false,
+    "failures": []
+   },
+   "select": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   }
+  },
+  "openvino": {
+   "isin": {
+    "passed": 114,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "isneginf": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "isposinf": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "isreal": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 2,
+    "run_error": false,
+    "failures": []
+   },
+   "kron": {
+    "passed": 251,
+    "failed": 0,
+    "skipped": 10,
+    "run_error": false,
+    "failures": []
+   },
+   "percentile": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 2,
+    "run_error": false,
+    "failures": []
+   },
+   "rot90": {
+    "passed": 66,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   },
+   "searchsorted": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 2,
+    "run_error": false,
+    "failures": []
+   },
+   "select": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "run_error": false,
+    "failures": []
+   }
+  }
+ },
+ "ops_without_tests": []
+}

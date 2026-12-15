@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase 2 (PHASE2_SCALING_PROTOCOL.md): generate with Qwen/Qwen3.6-27B, base or + run 4's adapter, on one
+"""Phase 2b (PHASE2B_SCALING_PROTOCOL.md): generate with Qwen/Qwen3.6-27B, base or + the 27B tier's adapter, on one
 80 GB GPU (e.g. vast.ai). Generation only: grading happens elsewhere, exactly as for the 4B models.
 
   cd kops
@@ -7,11 +7,12 @@
   pip install -q flash-linear-attention        # optional: faster linear-attention layers (recorded in env_<tag>.json)
   python scripts/vast_27b.py check                                 # environment + a 2-task smoke test (base 27B)
   python scripts/vast_27b.py base                                  # base 27B -> runs_base27b.zip
-  python scripts/vast_27b.py r4 --adapter-archive adapter_r4.tar   # run 4    -> runs_r4.zip
+  python scripts/vast_27b.py r27b --adapter-archive adapter_27b.tar   # 27B tier -> runs_r27b.zip
 
 Each job writes, with the settings fixed by the protocol (greedy, thinking off, 1,536 new tokens, batch size 8):
   runs/completions_<tag>.jsonl      284 rows: data/tasks_r3_all.jsonl (53 Keras ops + held-out v1 + held-out v2)
-  runs/completions_v8_<tag>.jsonl   424 rows: verified@8 on data/tasks_eval_v2.jsonl (slot 0 greedy, slots 1-7 sampled)
+  runs/completions_fresh_<tag>.jsonl  9 rows: data/tasks_fresh.jsonl (ops Keras merged after our Dec 7 pin)
+  (Phase 2b is greedy only: verified@8 is not run for the 27B tier, to fit the time left.)
   runs/env_<tag>.json               GPU, library versions, adapter details
 A finished file with the right row count is kept on a re-run, so an interrupted job can simply be started again.
 """
@@ -32,7 +33,8 @@ MODEL = "Qwen/Qwen3.6-27B"
 BATCH_SIZE = 8                 # fixed by the protocol (the 4B runs used 4 on T4s)
 MAX_NEW_TOKENS = 1536          # same budget as every earlier run
 GREEDY_TASKS, GREEDY_N = "data/tasks_r3_all.jsonl", 284
-V8_TASKS, V8_N = "data/tasks_eval_v2.jsonl", 53 * 8
+V8_TASKS = "data/tasks_eval_v2.jsonl"         # smoke test only
+FRESH_TASKS, FRESH_N = "data/tasks_fresh.jsonl", 9
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
@@ -78,7 +80,7 @@ def environment(tag, extra=None):
 
 def prepare_adapter(archive):
     """Unpack Adaption's adapter archive, check it is a 27B LoRA, fix its key names (same as the 4B notebooks)."""
-    raw, fixed = os.path.join(ROOT, "adapter_raw_r4"), os.path.join(ROOT, "fixed_adapter_r4")
+    raw, fixed = os.path.join(ROOT, "adapter_raw_r27b"), os.path.join(ROOT, "fixed_adapter_r27b")
     shutil.rmtree(raw, ignore_errors=True)
     shutil.rmtree(fixed, ignore_errors=True)
     os.makedirs(raw)
@@ -132,7 +134,7 @@ def job(tag, adapter=None, adapter_info=None):
     env = environment(tag, adapter_info)
     json.dump(env, open(os.path.join(ROOT, f"runs/env_{tag}.json"), "w"), indent=1)
     plan = [(GREEDY_TASKS, f"runs/completions_{tag}.jsonl", GREEDY_N, []),
-            (V8_TASKS, f"runs/completions_v8_{tag}.jsonl", V8_N, ["--verified-k", "8"])]
+            (FRESH_TASKS, f"runs/completions_fresh_{tag}.jsonl", FRESH_N, [])]
     for tasks, out, n, extra in plan:
         path = os.path.join(ROOT, out)
         if rows(path) == n:
@@ -167,8 +169,8 @@ def check():
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("step", choices=["check", "base", "r4"])
-    p.add_argument("--adapter-archive", help="run 4's adapter archive from Adaption (adapter_r4.tar), or its folder")
+    p.add_argument("step", choices=["check", "base", "r27b"])
+    p.add_argument("--adapter-archive", help="the 27B tier's adapter archive from Adaption (adapter_27b.tar), or its folder")
     a = p.parse_args()
     os.chdir(ROOT)
     if a.step == "check":
@@ -177,9 +179,9 @@ def main():
         job("base27b")
     else:
         if not a.adapter_archive:
-            p.error("r4 needs --adapter-archive")
+            p.error("r27b needs --adapter-archive")
         adapter, info = prepare_adapter(os.path.abspath(a.adapter_archive))
-        job("r4", adapter, info)
+        job("r27b", adapter, info)
 
 
 if __name__ == "__main__":

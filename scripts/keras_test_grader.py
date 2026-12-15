@@ -197,7 +197,8 @@ def _all_top_names(code):
 def cmd_sweep(a):
     ids = load_ids(a.ids)
     ops = [json.loads(l) for l in open(a.ops_from)]
-    by_op = {r["op"]: select_ids(ids, r["op"], r["module"]) for r in ops}
+    # A task row may pin its own test ids (fresh ops, SELECTION_PROTOCOL_ADDENDUM_7.md); older rows do not.
+    by_op = {r["op"]: (r.get("test_ids") or select_ids(ids, r["op"], r["module"])) for r in ops}
     all_ids = sorted({i for v in by_op.values() for i in v})
     report = {"backends": {}, "ops_without_tests": [o for o, v in by_op.items() if not v]}
     for b in a.backends.split(","):
@@ -250,7 +251,7 @@ def cmd_grade(a):
             rec.update(passed=False, category="missing_helper")
             out.write(json.dumps(rec) + "\n"); out.flush()
             print(f"{op:16s} sample={rec['sample_id']} MISSING_HELPER"); continue
-        sel = select_ids(ids, op, module)
+        sel = t.get("test_ids") or select_ids(ids, op, module)
         rec["n_tests"] = len(sel)
         rec["backends"] = {}
         try:
