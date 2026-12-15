@@ -110,7 +110,9 @@ changes (722 calls in 169 rows); the checker (`scripts/verify_adapted.py`) is un
 Pre-registered in `SELECTION_PROTOCOL_ADDENDUM_6.md` before any Adaptive Data call. Adaptive Data adapted all 2,298
 rows of run 3's training data with prompt rephrase and deduplication off and a blueprint that states Keras's
 function layout (`scripts/adaptive_data_4ad.py`). The same unchanged checker, `scripts/verify_adapted.py`, checked
-every row (`runs/adaptive_4ad_check.*`; `scripts/build_4ad_data.py` prints the figures below).
+every row (`runs/adaptive_4ad_check.*`). `scripts/build_4ad_data.py` prints the yield and row counts,
+`scripts/count_invented_paths.py` the invented-path counts; the quality grade is Adaption's own evaluation
+(`runs/run4ad_adaption_result.json`).
 
 | | Pilot (300 rows) | Run 4-AD (2,298 rows) |
 |---|---:|---:|
@@ -137,17 +139,20 @@ every row (`runs/adaptive_4ad_check.*`; `scripts/build_4ad_data.py` prints the f
   | All 53 Keras ops, strict | 10 | 9 | 3 / 2, p = 1 |
   | ... genuine (not a native passthrough) | 8 | 8 | 1 / 1, p = 1 |
   | ... also passing our verifier | 6 | 7 | 2 / 3, p = 1 |
-  | Clean queue (32), strict | 5 | 5 | 1 / 1, p = 1 |
+  | Clean queue (32), strict | 5 (all genuine) | 5 (4 genuine; `cross` is a passthrough) | 1 / 1, p = 1 |
 
-- **A null result: training on Adaptive Data's verified rewrites gave a model indistinguishable from run 3.** The
+- **A null result: training on Adaptive Data's verified rewrites made no significant difference against run 3.** The
   mix of ops differs. Run 4-AD's `arccosh` uses the natural log and our verifier accepts it, where run 3's used log2;
   its `rgb_to_grayscale` is also accepted. It loses `cdist`, and its `sinc` passes Keras's tests but not our
   verifier. On the clean queue, answers passing both Keras's tests and our verifier are 3 against 3.
 - Run 3 stays the released model (addendum 6, section 2). Run 4-AD's adapter is released separately as an
   ablation: [`Bond789/kerasops-qwen3.5-4b-4ad-lora`](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-4ad-lora)
   (`notebooks/kaggle_release_4ad.ipynb`).
-- **What it shows:** one sentence about the target library's real function layout in the blueprint turned
-  Adaptive Data's verified yield on framework-internal code from 38% to 85%.
+- **What it shows:** with the target library's real function layout stated in the blueprint (a few sentences,
+  replacing the pilot's "use only `backend.ops.*` calls"), and with prompt rephrase and deduplication off,
+  Adaptive Data's verified yield on framework-internal code went from 38% to 85%. The changes were made together,
+  so the gain is not attributable to the blueprint alone; the drop in invented paths (54.7% to 0.2% of rows)
+  points to it.
 
 ## Takeaway for Adaptive Data on code
 Adaptive Data's rewrites are fluent and score well, and its repairs of code shown in the prompt are often

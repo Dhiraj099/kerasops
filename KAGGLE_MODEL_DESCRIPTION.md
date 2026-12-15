@@ -105,12 +105,12 @@ Run 3's answer reuses the zero-safe division pattern of a training row, `_sinhc`
 | Untuned Qwen3.5-397B, as asked *(pre-registered reference)* | 16 | 1 | 1 |
 | Untuned Qwen3.5-397B, function paths fixed afterwards *(post hoc)* | 77 | 12 | 18 (all genuine) |
 | Base Qwen3.5-4B, function paths fixed afterwards *(post hoc)* | 39 | 3 | 5 (all genuine) |
-| Run 4-AD: run 3's data + 1,918 verified Adaptive Data rewrites *(pre-registered ablation)* | 92 | 5 | 9 (8 genuine) |
+| Run 4-AD: run 3's data + 1,918 verified Adaptive Data rewrites *(pre-registered ablation)* | 92 | 5 (4 genuine) | 9 (8 genuine) |
 
 - **As asked, the 397B model scores like our base model on real ops.** Run 3 leads it 10 vs 1 on the 53 ops (p = 0.012) and 76 vs 1 on held-out (p ≈ 10⁻²¹). Most of its answers call `backend.ops` functions that do not exist, such as `backend.ops.sqrt` for `backend.ops.numpy.sqrt`: our prompt does not say where each function lives, and our training data teaches it.
 - **With only those paths rewritten for it afterwards, the 397B model passes more real ops than run 3** (18 vs 10; strict 13 vs 5, p = 0.096, not significant; genuine 13 vs 3, p = 0.021), while run 3 still leads on held-out (21 vs 7, p = 0.013). 6 of its 18 are merged ops it may have seen in pre-training. It is a mixture of experts (397B parameters, about 17B active), served by Adaption with up to 4,096 new tokens, against our 4B on a free T4 with 1,536.
 - **The same rewrite lifts our base model to 5 of 53 and 39 of 103** ([`POSTHOC_PLAN_2.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/POSTHOC_PLAN_2.md), planned before it ran). Run 3 still leads by far on held-out (56 vs 4, p ≈ 10⁻¹²). On the real ops its lead (7 vs 2, p = 0.18) is not significant, and only 2 of the base model's 4 new passes are ops run 3 also gained: part of run 3's real-op gain may be the function layout alone, and 53 ops are too few to say how much. 21 of the base model's 53 answers still end before a complete code block (run 3: 1).
-- **Adaptive Data in training changed nothing measurable** (run 4-AD, pre-registered): against run 3, held-out v2 92 vs 91, the 53 ops 9 vs 10 strict, 8 vs 8 genuine and 7 vs 6 with our verifier (every paired p = 1). The ops differ: its `arccosh` is now correct, and it loses `cdist`.
+- **Adaptive Data in training made no significant difference** (run 4-AD, pre-registered): against run 3, held-out v2 92 vs 91, the 53 ops 9 vs 10 strict, 8 vs 8 genuine and 7 vs 6 with our verifier (every paired p = 1). Individual answers changed: its `arccosh` is now correct, and it loses `cdist`.
 
 - **What the 53 are:** the 32 clean-queue ops, 4 "exposed" ops close to training functions, and 17 "recent
   gold" ops merged after the training cut-off.
@@ -144,9 +144,9 @@ Run 3's answer reuses the zero-safe division pattern of a training row, `_sinhc`
   - No pair of trained runs differs significantly on held-out (p = 0.12–0.87).
 - **Decoding:** chat template with thinking off; greedy; 1,536 new tokens.
 - **Adaption tools:**
-  - AutoScientist: 4 training runs, plus a pre-registered 27B attempt it refused;
+  - AutoScientist: 5 training runs (the fifth, run 4-AD, an Adaptive Data ablation), plus a pre-registered 27B attempt it refused;
   - Visualize: 5 charts of the training data and a row lookup;
-  - Adaptive Data: a pre-registered 300-row pilot, stopped by its gate because 40% of rows failed our prompt checks. Its code rewrites verified 38% as written. With Keras's function layout added to the blueprint (run 4-AD, pre-registered), 85% of 2,095 rewrites verify on 4 backends; an ablation adapter trained on them matches run 3 (held-out v2 92 vs 91, the 53 ops 9 vs 10).
+  - Adaptive Data: a pre-registered 300-row pilot, stopped by its gate because 40% of rows failed our prompt checks. Its code rewrites verified 38% as written. With Keras's function layout added to the blueprint (run 4-AD, pre-registered), 85% of 2,095 rewrites verify on 4 backends; an ablation adapter trained on them shows no significant difference from run 3 (held-out v2 92 vs 91, the 53 ops 9 vs 10).
   - Hosted inference: the pre-registered Qwen3.5-397B reference ran through Adaption's API.
 
 **Made with Adaption Visualize** from plain-language questions over our training data: how it grew from v2 to v4,

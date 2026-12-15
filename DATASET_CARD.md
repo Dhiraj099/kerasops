@@ -62,7 +62,7 @@ Every synthetic training task and held-out task passed 5 automated verification 
   - KerasOps-Bench (`docs/KERASOPS_BENCH.md`): the evaluation as a reusable benchmark, with a leaderboard of our 6 models plus 3 reference and control rows;
   - 5 Adaption Visualize charts and a row lookup;
   - a gated 300-row Adaptive Data pilot, and run 4-AD's 2,298 adapted rows (85% of changed-code rewrites verified;
-    the ablation trained on them matches run 3);
+    the ablation trained on them shows no significant difference from run 3);
   - 3 model-written Keras `.patch` files.
 
 ## Dataset Versions (v2 → v3 → v4)
@@ -177,8 +177,9 @@ and we did not run it.
   2,095 changed-code rewrites (85%) verify on 4 backends as written**, against 38% in the pilot below; rewrites
   calling a nonexistent `backend.ops` function fell from 54.7% of rows to 0.2%. The 1,918 rows that pass
   (`data/adaption_sft_4ad.csv`, with Adaptive Data's full output in `data/adaptive_4ad_0b4b7ef0.jsonl`) trained an
-  ablation adapter with AutoScientist. Graded exactly like run 3, it matches run 3 (held-out v2 92 vs 91; the 53
-  ops 9 vs 10 strict, 7 vs 6 with our verifier; every paired p = 1), so run 3 stays the released model.
+  ablation adapter with AutoScientist. Graded exactly like run 3, it shows no significant difference from run 3
+  (held-out v2 92 vs 91; the 53 ops 9 vs 10 strict, 7 vs 6 with our verifier; every paired p = 1), so run 3 stays
+  the released model.
 
 ### The pilot
 - **What we ran:** a 300-row pilot, pre-registered with a stop gate (`SELECTION_PROTOCOL_ADDENDUM_3.md`).

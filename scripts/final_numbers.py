@@ -240,7 +240,7 @@ def write_bench(out, tasks, per_task):
         both = sum(strict[t] and v.get(t, False) for t in strict) if v else None
         a = m["ops"]["all 53"]
         rows.append((name, NOTES[name], m["heldout_v2"], m["heldout_v1"], a["strict"], a["genuine"], both))
-    def ref_row(label, note, tag, strict_file, hv2_file, comp_file):
+    def ref_row(label, note, tag, strict_file, hv2_file, comp_file, hv1_file=None):
         """Large-model reference rows (addendum 5): as asked, and with function paths fixed (post hoc)."""
         if not ((R / strict_file).exists() and (R / hv2_file).exists() and (R / comp_file).exists()):
             return None
@@ -264,7 +264,14 @@ def write_bench(out, tasks, per_task):
                "vs_run3_all53_genuine": paired(r3_gen, gen)}
         if both:
             rec["vs_run3_all53_strict_and_verifier"] = paired({t: ok and vr3[t] for t, ok in r3["strict"].items()}, both)
-        return rec, (label, note, rec["heldout_v2"], None, rec["all53_strict"], rec["all53_genuine"],
+        rec["clean32_genuine"] = sum(gen[t] for t in clean)
+        rec["vs_run3_clean32_strict"] = paired({t: r3["strict"][t] for t in clean}, {t: strict[t] for t in clean})
+        if hv1_file and (R / hv1_file).exists():
+            hv1 = {r["task_id"]: r["passed"] for r in jl(hv1_file)}
+            r3hv1 = {r["task_id"]: r["passed"] for r in jl(MODELS["Run 3"][3])}
+            rec["heldout_v1"] = [sum(hv1.values()), len(hv1)]
+            rec["vs_run3_heldout_v1"] = paired(r3hv1, hv1)
+        return rec, (label, note, rec["heldout_v2"], rec.get("heldout_v1"), rec["all53_strict"], rec["all53_genuine"],
                      rec["all53_strict_and_verifier"])
 
     comp = sorted(p.name for p in R.glob("completions_ref_*.jsonl") if "pathfix" not in p.name)
@@ -282,7 +289,8 @@ def write_bench(out, tasks, per_task):
     # SELECTION_PROTOCOL_ADDENDUM_6.md: run 4-AD, the Adaptive Data ablation (pre-registered; never a selection candidate)
     got = ref_row("Run 4-AD: run 3's data + 1,918 verified Adaptive Data rewrites (Addendum 6; ablation)",
                   "pre-registered ablation (`SELECTION_PROTOCOL_ADDENDUM_6.md`): Adaptive Data in training; run 3 stays the released model",
-                  "r4ad", "results_r4ad_ops_strict.jsonl", "results_r4ad_hv2.jsonl", "completions_r4ad.jsonl")
+                  "r4ad", "results_r4ad_ops_strict.jsonl", "results_r4ad_hv2.jsonl", "completions_r4ad.jsonl",
+                  "results_r4ad_heldout.jsonl")
     if got:
         refs.append(got[0]); rows.append(got[1])
     # POSTHOC_PLAN_2.md: the base 4B with the same function-path fix (post hoc, descriptive)
@@ -303,8 +311,10 @@ def write_bench(out, tasks, per_task):
             N.append(f"- **{rec['label']}:** held-out v2 {rec['heldout_v2'][0]}/{rec['heldout_v2'][1]} ({pp('vs_run3_heldout_v2')}); "
                      f"53 ops strict {rec['all53_strict']} ({pp('vs_run3_all53_strict')}), genuine {rec['all53_genuine']} "
                      f"({pp('vs_run3_all53_genuine')}), strict + verifier {rec['all53_strict_and_verifier']} "
-                     f"({pp('vs_run3_all53_strict_and_verifier')}); clean queue strict {rec['clean32_strict']}/32. "
-                     f"Passes: {', '.join(rec['strict_passes'])}.")
+                     f"({pp('vs_run3_all53_strict_and_verifier')}); clean queue strict {rec['clean32_strict']}/32 "
+                     f"({rec['clean32_genuine']} genuine; {pp('vs_run3_clean32_strict')})"
+                     + (f"; held-out v1 {rec['heldout_v1'][0]}/{rec['heldout_v1'][1]} ({pp('vs_run3_heldout_v1')})" if "heldout_v1" in rec else "")
+                     + f". Passes: {', '.join(rec['strict_passes'])}.")
         with open(ROOT / "docs/NUMBERS.md", "a") as f:
             f.write("\n".join(N) + "\n")
     fmt = lambda x: "–" if x is None else (f"{x[0]}/{x[1]}" if isinstance(x, list) else str(x))

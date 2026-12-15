@@ -36,8 +36,8 @@ verifier accepts, the system passes 13 of the 53 ops and abstains on 35.
 
 Adaption: AutoScientist trained our runs on execution-verified data; Visualize charts that data. Adaptive Data's
 code rewrites verified 38% in a gated pilot; with Keras's function layout added to its blueprint, 85% of 2,095
-verify on 4 backends; a pre-registered ablation trained on those rows matches run 3 (held-out 92 vs 91, real
-ops 9 vs 10).
+verify on 4 backends; a pre-registered ablation trained on those rows shows no significant difference from run 3
+(held-out 92 vs 91, real ops 9 vs 10).
 
 Pre-registered, with negative results and controls (including a 397B model) reported. Open adapter and merged
 weights, data, code, and Kaggle verifier and reproduction notebooks.
@@ -78,12 +78,12 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
 | Untuned Qwen3.5-397B, as asked *(pre-registered reference)* | 16 | 1 | 1 |
 | Untuned Qwen3.5-397B, function paths fixed afterwards *(post hoc)* | 77 | 12 | 18 (all genuine) |
 | Base Qwen3.5-4B, function paths fixed afterwards *(post hoc)* | 39 | 3 | 5 (all genuine) |
-| Run 4-AD: run 3's data + 1,918 verified Adaptive Data rewrites *(pre-registered ablation)* | 92 | 5 | 9 (8 genuine) |
+| Run 4-AD: run 3's data + 1,918 verified Adaptive Data rewrites *(pre-registered ablation)* | 92 | 5 (4 genuine) | 9 (8 genuine) |
 
 - **As asked, the 397B model scores like our base model on real ops.** Run 3 leads it 10 vs 1 on the 53 ops (p = 0.012) and 76 vs 1 on held-out (p ≈ 10⁻²¹). Most of its answers call `backend.ops` functions that do not exist, such as `backend.ops.sqrt` for `backend.ops.numpy.sqrt`: our prompt does not say where each function lives, and our training data teaches it.
 - **With only those paths rewritten for it afterwards, the 397B model passes more real ops than run 3** (18 vs 10; strict 13 vs 5, p = 0.096, not significant; genuine 13 vs 3, p = 0.021), while run 3 still leads on held-out (21 vs 7, p = 0.013). 6 of its 18 are merged ops it may have seen in pre-training. It is a mixture of experts (397B parameters, about 17B active), served by Adaption with up to 4,096 new tokens, against our 4B on a free T4 with 1,536.
 - **The same rewrite lifts our base model to 5 of 53 and 39 of 103** ([`POSTHOC_PLAN_2.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/POSTHOC_PLAN_2.md), planned before it ran). Run 3 still leads by far on held-out (56 vs 4, p ≈ 10⁻¹²). On the real ops its lead (7 vs 2, p = 0.18) is not significant, and only 2 of the base model's 4 new passes are ops run 3 also gained: part of run 3's real-op gain may be the function layout alone, and 53 ops are too few to say how much. 21 of the base model's 53 answers still end before a complete code block (run 3: 1).
-- **Adaptive Data in training changed nothing measurable** (run 4-AD, pre-registered): against run 3, held-out v2 92 vs 91, the 53 ops 9 vs 10 strict, 8 vs 8 genuine and 7 vs 6 with our verifier (every paired p = 1). The ops differ: its `arccosh` is now correct, and it loses `cdist`.
+- **Adaptive Data in training made no significant difference** (run 4-AD, pre-registered): against run 3, held-out v2 92 vs 91, the 53 ops 9 vs 10 strict, 8 vs 8 genuine and 7 vs 6 with our verifier (every paired p = 1). Individual answers changed: its `arccosh` is now correct, and it loses `cdist`.
 
 - **Held-out tasks are graded by our 5 checks** (contract, values and dtypes on all 4 backends; gradients and JIT on jax), because synthetic ops have no Keras tests.
 - **¹ Two passes are not right.** `arccosh` (log2 instead of the natural log) and `rgb_to_grayscale` (float32 for
@@ -98,9 +98,9 @@ The task is tracked upstream in [keras-team/keras#24167](https://github.com/kera
   We report that and do not switch, per rule 4 of our selection protocol (the choice stands even if a non-selected run scores higher on the clean queue).
 
 ## How we used Adaption
-- **AutoScientist:** 4 SFT LoRA runs (4B and 9B; data v2 → v3 → v4). We fixed LoRA and loss on answers only;
-  AutoScientist chose the rest, differently per run.
-  - A fifth, a pre-registered 27B run on the same data, was refused before it started: 27–35B models need at least
+- **AutoScientist:** 5 SFT LoRA runs (4B and 9B; data v2 → v3 → v4, then v4 plus Adaptive Data for the run 4-AD
+  ablation). We fixed LoRA and loss on answers only; AutoScientist chose the rest, differently per run.
+  - A pre-registered 27B run on the same data was refused before it started: 27–35B models need at least
     10,000 rows, and ours has 2,298.
   - The one larger model accepted, gpt-oss-20b, is a different family, so we did not run it.
 
@@ -117,6 +117,7 @@ run's own training data, so they are not comparable across runs.
 | 2a | `40f3b0b4-8f63-4a84-95b4-469abb7f5c2d` | Qwen3.5-4B | v3, 1,818 rows | LoRA r 32, 3 epochs, lr 1e-4 | 0.6791 | 93/128 · 88/103 | 12 (9) |
 | 2b | `21dffc53-2890-4327-96ef-cdb83908e360` | Qwen3.5-9B | v3, 1,818 rows | LoRA r 16, 6 epochs, lr 1e-4 | 0.6383 | 89/128 · 86/103 | 12 (11) |
 | **3 (selected)** | `ac601297-09c4-4d1e-a620-27028f0a2935` | Qwen3.5-4B | v4, 2,298 rows | LoRA r 32, 3 epochs, lr 1.5e-4 (search used 2 of 3 allowed rounds) | 0.6602 | 91/128 · 91/103 | 10 (8) |
+| 4-AD (ablation) | `ab239356-34df-48bf-91de-c51314fd998d` | Qwen3.5-4B | v4 + 1,918 verified Adaptive Data rewrites, 4,216 rows | LoRA r 64, 3 epochs, lr 1.5e-4 (2 of 3 rounds) | 0.7343 | 94/128 · 92/103 | 9 (8) |
 | 27B attempt | none: refused before a run was created (27–35B models need at least 10,000 rows) | Qwen3.6-27B | v4, 2,298 rows | – | – | – | – |
 | *Base 4B* | – | Qwen3.5-4B | – | – | – | 0/128 · 8/103 | 1 (1) |
 | *Base 9B* | – | Qwen3.5-9B | – | – | – | 0/128 · 0/103 | 0 (0) |
@@ -140,7 +141,7 @@ run's own training data, so they are not comparable across runs.
   - **Run 4-AD, pre-registered before it ran** (`SELECTION_PROTOCOL_ADDENDUM_6.md`): with Keras's function layout
     added to the blueprint, Adaptive Data adapted all 2,298 training rows and 85% of its changed-code rewrites
     verify on 4 backends as written (1,778 of 2,095; pilot: 38%). The 1,918 rows that pass trained an ablation
-    adapter with AutoScientist. Graded exactly like run 3, it is indistinguishable from run 3 (held-out v2 92 vs 91;
+    adapter with AutoScientist. Graded exactly like run 3, it is statistically indistinguishable from run 3 (held-out v2 92 vs 91;
     the 53 ops 9 vs 10 strict, 7 vs 6 with our verifier; every paired p = 1), so run 3 stays the released model.
 
 ## Findings
@@ -194,12 +195,13 @@ run's own training data, so they are not comparable across runs.
   - an OpenVINO divergence found;
   - a public Kaggle verifier notebook anyone can paste a helper into (Keras's tests on numpy and jax, plus the passthrough check and our test-blind verifier), and a static results-explorer Space.
 - **Technical use of Adaption:**
-  - AutoScientist across 4 runs and 2 model sizes, with a pre-registered 27B attempt;
+  - AutoScientist across 5 runs and 2 model sizes, with a pre-registered 27B attempt;
   - hosted inference for the pre-registered 397B reference (156 answers);
   - Visualize to inspect the training data;
   - Adaptive Data with a pre-registered execution gate: 38% of its code rewrites verified on 4 backends as
-    written and 82% after a one-line fix to Keras's function paths (post hoc); 231 verified rewrites released,
-    with a concrete suggestion for Adaption (`ADAPTIVE_DATA_STUDY.md`).
+    written in the pilot; with Keras's function layout in the blueprint (run 4-AD, pre-registered), 85% of 2,095;
+    the ablation trained on the 1,918 rows that pass shows no significant difference from run 3
+    (`ADAPTIVE_DATA_STUDY.md`).
 - **Open release quality:**
   - open weights on Hugging Face and Kaggle, with model and dataset cards;
   - every completion and graded result;
