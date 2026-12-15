@@ -40,7 +40,7 @@ CODE_DIRS = ["scripts", "release"]
 NOTEBOOKS = ["kaggle_generate.ipynb", "kaggle_generate_r1.ipynb", "kaggle_generate_r2a.ipynb", "kaggle_generate_r2b.ipynb",
              "kaggle_generate_base9b.ipynb", "kaggle_reproduce.ipynb", "kaggle_release_adapter.ipynb",
              "kaggle_batch_hv2_4b.ipynb", "kaggle_batch_hv2_9b.ipynb", "kaggle_batch_r3.ipynb", "kaggle_verified8.ipynb",
-             "kaggle_repair.ipynb", "kaggle_publish.ipynb", "kaggle_model_upload.ipynb", "kaggle_verifier.ipynb"]
+             "kaggle_repair.ipynb", "kaggle_publish.ipynb", "kaggle_model_upload.ipynb", "kaggle_verifier.ipynb", "kaggle_batch_4ad.ipynb"]
 
 
 def stage_dataset(tmp):
