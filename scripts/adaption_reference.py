@@ -49,6 +49,8 @@ def main():
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--model", default=None)
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--tasks", nargs="+", default=TASK_FILES, help="task files (default: the 53 Keras ops + held-out v2)")
+    ap.add_argument("--tag", default="", help="suffix for the output file, e.g. fresh (SELECTION_PROTOCOL_ADDENDUM_7.md)")
     a = ap.parse_args()
 
     from adaption import Adaption
@@ -63,8 +65,8 @@ def main():
     model = a.model or pick(ids)
     print(f"\nReference model: {model}" + ("  (picked by the addendum's rule)" if not a.model else "  (--model)"))
 
-    tasks = [json.loads(l) for f in TASK_FILES for l in open(ROOT / f)]
-    out = ROOT / "runs" / f"completions_ref_{re.sub(r'[^A-Za-z0-9.]+', '_', model)}.jsonl"
+    tasks = [json.loads(l) for f in a.tasks for l in open(ROOT / f)]
+    out = ROOT / "runs" / f"completions_ref_{re.sub(r'[^A-Za-z0-9.]+', '_', model)}{'_' + a.tag if a.tag else ''}.jsonl"
     done = set()
     if out.exists():
         done = {json.loads(l)["task_id"] for l in open(out) if l.strip()}
