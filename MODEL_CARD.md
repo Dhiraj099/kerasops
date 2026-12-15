@@ -79,7 +79,7 @@ on all 4 backends. Held-out synthetic ops have no Keras tests, so they are grade
 
 **Try it:** [run the verifier on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) (about 5
 minutes on a free CPU; its saved output shows run 3's `arccosh` passing all 14 of Keras's tests while our verifier
-rejects it) · [reproduce the results](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb) (about 25 minutes on a free T4) ·
+rejects it) · [reproduce the results](https://www.kaggle.com/code/dhirajmatam/kerasops-reproduce) (about 25 minutes on a free T4; a fresh run from the public release reproduced 5 of 32 on numpy + jax, the same 5 ops as recorded) ·
 [every number, recomputed from the raw files](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md) · [code on GitHub](https://github.com/Dhiraj099/kerasops)
 
 | | Held-out v2 (103 synthetic ops) | Clean queue (32): pre-registered headline² | All 53 Keras ops |
@@ -171,7 +171,7 @@ Run 3's answer reuses the zero-safe division pattern of a training row, `_sinhc`
     Dec 15, 2026);
   - a [verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) and a [results explorer](https://huggingface.co/spaces/Bond789/kerasops);
   - the code on [GitHub](https://github.com/Dhiraj099/kerasops);
-  - a [Kaggle reproduction notebook](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb).
+  - a [Kaggle reproduction notebook](https://www.kaggle.com/code/dhirajmatam/kerasops-reproduce): a fresh run from the public release reproduced 5 of 32 on numpy + jax, the same 5 ops as recorded.
 - **Adaption:**
   - AutoScientist trained this adapter: 4 runs in all, plus a refused 27B attempt;
   - Visualize: 5 charts of the final training data and a row lookup;
@@ -446,7 +446,7 @@ python scripts/repair_loop.py report --selected runs/completions_repair_r3_selec
 # 5. Every results-table number on this card
 python scripts/final_numbers.py
 ```
-`kaggle_reproduce.ipynb` is the short version, about 25 minutes on a free Kaggle T4. It downloads the
+[`kaggle_reproduce.ipynb`](https://www.kaggle.com/code/dhirajmatam/kerasops-reproduce) is the short version, about 25 minutes on a free Kaggle T4. It downloads the
 released adapter, regenerates run 3's answers for the 32 clean-queue ops (or all 53), and grades them with
 Keras's tests on numpy and jax. The full 4-backend grading runs on any CPU machine.
 - **Greedy generation repeats.** In a separate session, run 3's answers came out byte for byte the same on all

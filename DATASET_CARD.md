@@ -38,7 +38,7 @@ Every synthetic training task and held-out task passed 5 automated verification 
 - [Model on Kaggle](https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b) (variations `lora` and `merged`)
 - [Verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) · [results explorer (Space)](https://huggingface.co/spaces/Bond789/kerasops)
 - [Code on GitHub](https://github.com/Dhiraj099/kerasops)
-- [Kaggle reproduction notebook](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
+- [Kaggle reproduction notebook](https://www.kaggle.com/code/dhirajmatam/kerasops-reproduce): a fresh run from the public release reproduced 5 of 32 on numpy + jax, the same 5 ops as recorded
 - Project overview: `PROJECT_README.md` in this repository (the code repository's `README.md`)
 
 ![Base Qwen3.5-4B vs KerasOps: synthetic held-out 8 to 91 of 103; the 32 pre-registered headline Keras ops 0 to 5 with one greedy answer, 8 with verified@8 as a separate system result](docs/headline.png)

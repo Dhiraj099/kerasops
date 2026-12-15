@@ -23,7 +23,7 @@ own test suite** on numpy, jax, mlx and openvino.
   and grade released, negative results included.
 
 **Try it:** [run the verifier on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) (about 5
-minutes on a free CPU) · [reproduce the results](kaggle_reproduce.ipynb) (about 25 minutes on a free T4) ·
+minutes on a free CPU) · [reproduce the results](https://www.kaggle.com/code/dhirajmatam/kerasops-reproduce) (about 25 minutes on a free T4; a fresh run from the public release reproduced 5 of 32 on numpy + jax, the same 5 ops as recorded) ·
 [every number, recomputed from the raw files](docs/NUMBERS.md) · [code on GitHub](https://github.com/Dhiraj099/kerasops)
 
 | Judging criterion | Where to look |
@@ -242,8 +242,8 @@ released completions, at no cost.
   check and our test-blind verifier): https://www.kaggle.com/code/dhirajmatam/kerasops-verifier. The same checks as a Gradio app: `python space/app.py`.
 - **Results explorer and landing page** (static Space): https://huggingface.co/spaces/Bond789/kerasops
 - **Code on GitHub:** https://github.com/Dhiraj099/kerasops
-- **Kaggle reproduction notebook:** `kaggle_reproduce.ipynb` (about 25 minutes on a free T4: regenerates run 3's
-  answers and grades them with Keras's tests on numpy and jax). **Results explorer:** `explorer/index.html`.
+- **Kaggle reproduction notebook:** https://www.kaggle.com/code/dhirajmatam/kerasops-reproduce (about 25 minutes on a free T4: regenerates run 3's answers and grades
+  them with Keras's tests on numpy and jax; a fresh run from the public release reproduced 5 of 32 on numpy + jax, the same 5 ops as recorded, with 28 of 32 answers identical). **Results explorer:** `explorer/index.html`.
 - **Every results-table number on this page,** recomputed from the raw graded files: `docs/NUMBERS.md`
   (`scripts/final_numbers.py`).
 

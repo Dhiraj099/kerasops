@@ -9,7 +9,7 @@
 - [Dataset, code and every result](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)
 - [Verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) · [results explorer (Space)](https://huggingface.co/spaces/Bond789/kerasops)
 - [Code on GitHub](https://github.com/Dhiraj099/kerasops)
-- [Kaggle reproduction notebook](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
+- [Kaggle reproduction notebook](https://www.kaggle.com/code/dhirajmatam/kerasops-reproduce)
 
 ![Base Qwen3.5-4B vs KerasOps: synthetic held-out 8 to 91 of 103; the 32 pre-registered headline Keras ops 0 to 5 with one greedy answer, 8 with verified@8 as a separate system result](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/resolve/main/docs/headline.png)
 
@@ -18,8 +18,9 @@
    its saved output shows run 3's `arccosh` passing all 14 of Keras's tests on numpy and jax, while our test-blind
    verifier rejects it, because it uses log2 instead of the natural log. To re-run it, click **Copy & Edit**, then
    **Run All** (about 5 minutes on a free CPU), or paste your own fallback into its last cell.
-2. **Reproduce the results.** The [reproduction notebook](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb) downloads the released model and data,
-   regenerates the clean queue on a free Kaggle T4 and grades it on numpy and jax (about 25 minutes).
+2. **Reproduce the results.** The [reproduction notebook](https://www.kaggle.com/code/dhirajmatam/kerasops-reproduce) downloads the released model and data,
+   regenerates the clean queue on a free Kaggle T4 and grades it on numpy and jax (about 25 minutes). Its saved
+   run reproduced 5 of 32, the same 5 ops as recorded, with 28 of 32 answers identical.
 3. **Check any number.** [`docs/NUMBERS.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md) is regenerated from the raw graded files by
    `scripts/final_numbers.py`.
 
@@ -227,7 +228,7 @@ run's own training data, so they are not comparable across runs.
 - **Results explorer** (static Space): https://huggingface.co/spaces/Bond789/kerasops
 - **Code on GitHub:** https://github.com/Dhiraj099/kerasops
 - **Kaggle reproduction notebook** (about 25 minutes on a free Kaggle T4; grades on numpy and jax, while the full
-  4-backend grading runs on any CPU machine): https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb
+  4-backend grading runs on any CPU machine): https://www.kaggle.com/code/dhirajmatam/kerasops-reproduce
 
 **Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor: [GSoC 2025 final report](https://docs.google.com/document/d/1lSHaGIklScyBom974Uner6lNIJvKeXMZFCr_1YXhBgA/edit?usp=sharing); merged PRs keras-hub [#2290](https://github.com/keras-team/keras-hub/pull/2290) and [#2346](https://github.com/keras-team/keras-hub/pull/2346), keras-team/kinetic [#275](https://github.com/keras-team/kinetic/pull/275)), who conceived and directed the project, set the requirements for the 4-backend grading, verification gates, and pre-registered protocols, ran the Adaption and Kaggle jobs, and reviewed all results and releases. AI tools were used throughout under his direction (Claude Code for scripts, harness, grading runs, and documentation—carrying most git commits; Gemini for synthetic task batches, early prototypes, and reviews).
 Dhiraj's accounts: Hugging Face `Bond789`, Kaggle `dhirajmatam`, GitHub `Dhiraj099`.

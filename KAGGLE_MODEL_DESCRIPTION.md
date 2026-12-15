@@ -1,6 +1,6 @@
 # KerasOps: Keras 3 backend-agnostic op writer (Qwen3.5-4B: LoRA adapter and merged weights)
 
-**Links:** [Hugging Face: LoRA adapter](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) · [merged weights](https://huggingface.co/Bond789/kerasops-qwen3.5-4b) · [dataset, code and every result](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops) · [verifier notebook](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) · [results explorer](https://huggingface.co/spaces/Bond789/kerasops) · [GitHub](https://github.com/Dhiraj099/kerasops) · [reproduction notebook](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
+**Links:** [Hugging Face: LoRA adapter](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) · [merged weights](https://huggingface.co/Bond789/kerasops-qwen3.5-4b) · [dataset, code and every result](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops) · [verifier notebook](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) · [results explorer](https://huggingface.co/spaces/Bond789/kerasops) · [GitHub](https://github.com/Dhiraj099/kerasops) · [reproduction notebook](https://www.kaggle.com/code/dhirajmatam/kerasops-reproduce)
 
 ## Overview
 A `Qwen/Qwen3.5-4B` model, fine-tuned as a LoRA adapter with
@@ -29,7 +29,7 @@ Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (
 
 **Try it:** [run the verifier on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) (about 5
 minutes on a free CPU; its saved output shows run 3's `arccosh` passing all 14 of Keras's tests while our verifier
-rejects it) · [reproduce the results](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb) (about 25 minutes on a free T4) ·
+rejects it) · [reproduce the results](https://www.kaggle.com/code/dhirajmatam/kerasops-reproduce) (about 25 minutes on a free T4; a fresh run from the public release reproduced 5 of 32 on numpy + jax, the same 5 ops as recorded) ·
 [every number, recomputed from the raw files](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md) · [code on GitHub](https://github.com/Dhiraj099/kerasops)
 
 | | Held-out v2 (103 synthetic ops) | Clean queue (32): pre-registered headline² | All 53 Keras ops |
@@ -213,7 +213,7 @@ model = AutoModelForCausalLM.from_pretrained("Bond789/kerasops-qwen3.5-4b", torc
 - **Code on GitHub:** https://github.com/Dhiraj099/kerasops
 - **Kaggle reproduction notebook** (about 25 minutes on a free Kaggle T4; grades with Keras's tests on numpy and jax,
   while the full 4-backend grading runs on any CPU machine):
-  https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb
+  https://www.kaggle.com/code/dhirajmatam/kerasops-reproduce
 
 **Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor: [GSoC 2025 final report](https://docs.google.com/document/d/1lSHaGIklScyBom974Uner6lNIJvKeXMZFCr_1YXhBgA/edit?usp=sharing); merged PRs keras-hub [#2290](https://github.com/keras-team/keras-hub/pull/2290) and [#2346](https://github.com/keras-team/keras-hub/pull/2346), keras-team/kinetic [#275](https://github.com/keras-team/kinetic/pull/275)), who conceived and directed the project, set the requirements for the 4-backend grading, verification gates, and pre-registered protocols, ran the Adaption and Kaggle jobs, and reviewed all results and releases. AI tools were used throughout under his direction (Claude Code for scripts, harness, grading runs, and documentation—carrying most git commits; Gemini for synthetic task batches, early prototypes, and reviews).
 Dhiraj's accounts: Hugging Face `Bond789`, Kaggle `dhirajmatam`, GitHub `Dhiraj099`.
