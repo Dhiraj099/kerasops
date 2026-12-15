@@ -45,7 +45,9 @@ Every synthetic training task and held-out task passed 5 automated verification 
     verifier, all genuine.
   - for scale, untuned Qwen3.5-397B (a 397B-parameter mixture of experts) gets 16/103 and 1/53 as asked
     (pre-registered), and 77/103 and 18/53 once its invented function paths are rewritten afterwards (post hoc;
-    `REFERENCE_RESULT.md`, `docs/KERASOPS_BENCH.md`).
+    `REFERENCE_RESULT.md`, `docs/KERASOPS_BENCH.md`);
+  - the base 4B model with the same path rewrite gets 39/103 and 5/53 (post hoc; `POSTHOC_PLAN_2.md`): on the real
+    ops about half of run 3's gain is the function layout, and the rest is not significant (p = 0.18).
 - **Also released:**
   - a verifier notebook on Kaggle (`kaggle_verifier.ipynb`: Keras's tests, the passthrough check and our test-blind
     verifier) and a static results explorer Space (`space_static/`);
@@ -167,8 +169,12 @@ and we did not run it.
   rejected, 148 call `backend.ops.*` functions that do not exist. Our own blueprint text may have encouraged this
   (see the study's fairness note).
 - **Outcome:** the gate stopped us from training on it.
-- **Released:** `data/adaptive_pilot_831aaf21.jsonl` (all 300 rows) and `data/adaptive_pilot_verified.jsonl`
-  (the 107 verified rewrites).
+- **Post hoc** (`POSTHOC_PLAN_2.md`, planned before it ran): with only those function paths rewritten, 124 of the
+  174 rejected rewrites pass the same check, so 231 of 281 (82%) verify. Adaptive Data's code was mostly right;
+  Keras's private layout was the problem.
+- **Released:** `data/adaptive_pilot_831aaf21.jsonl` (all 300 rows), `data/adaptive_pilot_verified.jsonl`
+  (the 107 rewrites verified as written) and `data/adaptive_pilot_verified_pathfix.jsonl` (the 124 that verify
+  after the path fix, with the number of paths fixed in each).
 
 ## Native-passthrough finding
 Keras's tests force the backend-agnostic path on, but every test backend also has the native op. So a
@@ -202,5 +208,5 @@ Keras's tests force the backend-agnostic path on, but every test backend also ha
   and mlx. This dropped 16 synthetic tasks during verification.
 - **Earlier release:** run 2a's patches are archived in `patches/run2a/`.
 
-**Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor), who conceived, designed, directed, executed, and verified the project (problem framing around `keras#24167`, 4-backend test-grading design, verification gates, pre-registered protocols, Adaption and Kaggle runs, and final release). AI tools were used under Dhiraj's direction under HackCulture Rule 2: Claude Code for implementing scripts, harness code, and analysis (so most git commits carry its author tag) and Gemini for drafting synthetic task batches and documentation reviews.
+**Authorship and tools.** Individual entry by Dhiraj (Google Summer of Code 2025 contributor with the Keras team: [final report](https://docs.google.com/document/d/1lSHaGIklScyBom974Uner6lNIJvKeXMZFCr_1YXhBgA/edit?usp=sharing); merged PRs in keras-team/keras-hub [#2290](https://github.com/keras-team/keras-hub/pull/2290) and [#2346](https://github.com/keras-team/keras-hub/pull/2346) and keras-team/kinetic [#275](https://github.com/keras-team/kinetic/pull/275)), who conceived and directed the project: chose the problem (`keras#24167`), designed the 4-backend grading, verification gates and pre-registered protocols, ran the Adaption and Kaggle jobs, and reviewed every result and release. AI tools were used under Dhiraj's direction under HackCulture Rule 2: Claude Code wrote nearly all code and documentation and ran the grading (nearly all git commits carry its author tag); Gemini drafted the synthetic task batches and reviewed documentation.
 Dhiraj's accounts: Hugging Face `Bond789`, Kaggle `dhirajmatam`, GitHub `Dhiraj099`.

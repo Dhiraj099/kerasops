@@ -1185,6 +1185,56 @@
     "a_only": 2,
     "p_exact_mcnemar": 0.0386
    }
+  },
+  {
+   "label": "Base Qwen3.5-4B, function paths fixed afterwards (post hoc, not pre-registered)",
+   "heldout_v2": [
+    39,
+    103
+   ],
+   "all53_strict": 5,
+   "all53_genuine": 5,
+   "all53_strict_and_verifier": 4,
+   "clean32_strict": 3,
+   "strict_passes": [
+    "divide_no_nan",
+    "fabs",
+    "lcm",
+    "rsqrt",
+    "trunc"
+   ],
+   "vs_run3_heldout_v2": {
+    "n": 103,
+    "a": 91,
+    "b": 39,
+    "b_only": 4,
+    "a_only": 56,
+    "p_exact_mcnemar": 9.08e-13
+   },
+   "vs_run3_all53_strict": {
+    "n": 53,
+    "a": 10,
+    "b": 5,
+    "b_only": 2,
+    "a_only": 7,
+    "p_exact_mcnemar": 0.18
+   },
+   "vs_run3_all53_genuine": {
+    "n": 53,
+    "a": 8,
+    "b": 5,
+    "b_only": 2,
+    "a_only": 5,
+    "p_exact_mcnemar": 0.453
+   },
+   "vs_run3_all53_strict_and_verifier": {
+    "n": 53,
+    "a": 6,
+    "b": 4,
+    "b_only": 1,
+    "a_only": 3,
+    "p_exact_mcnemar": 0.625
+   }
   }
  ]
 }

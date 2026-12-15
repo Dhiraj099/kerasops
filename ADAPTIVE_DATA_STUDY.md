@@ -10,7 +10,8 @@ evaluator scores it:
 
 It also produced **107 new, 4-backend-verified code variants** (38% of 281 checkable rewrites). The other 174
 rewrites failed execution verification, 148 of them because they use private paths that do not exist, such as
-`backend.ops.multiply` instead of `backend.ops.numpy.multiply`.
+`backend.ops.multiply` instead of `backend.ops.numpy.multiply`. *Post hoc*, with only those paths fixed, 231 of
+281 (82%) verify (section below).
 
 A general-purpose judge cannot know which private Keras paths exist. Only executing the code on each backend
 can. So for framework-internals code, an execution gate must sit between any LLM rewrite and SFT. Run 3 had
@@ -80,8 +81,36 @@ fix, and rarely when it has to be written from the description:
   of our rows.
 - `runs/adaptive_pilot_check.*`: the per-row checks and the yield table.
 
+## Post hoc: the same rewrites with only their function paths fixed
+Planned in `POSTHOC_PLAN_2.md` before it ran; not part of the pre-registered gate. The rewrite is the one used for
+the large-model reference (`scripts/reference_path_fix.py`): `backend.ops.<name>` becomes `backend.ops.<sub>.<name>`
+only where `<name>` is missing at the top level and exists in exactly one submodule. Only Adaptive Data's completion
+changes (722 calls in 169 rows); the checker (`scripts/verify_adapted.py`) is unchanged.
+
+| Rewrites (281 checkable as written) | As written | Paths fixed |
+|---|---:|---:|
+| Pass 4-backend verification | 107 (38%) | **231 (82%)** |
+| Rejected | 174 | 46 |
+| Identical to the original code once fixed (only the paths had changed) | – | 4 |
+
+- All 107 that verified as written still verify; 124 of the 174 rejected now verify.
+- By row kind, after the fix: repair 94 of 102, decompose 66 of 86, decompose_ref 71 of 89 (before: 68 of 104,
+  23 of 87, 16 of 90).
+- Rows passing every check, prompt checks included: 58 → 142 of 300. The prompt-integrity failures (119) are
+  untouched by a code fix.
+- **The gate decision stands.** Code verification would now clear the 70% bar, but the strict prompt checks still
+  fail on 40% of rows (bar: 30%), and the fix was applied after the fact.
+- Released: `data/adaptive_pilot_verified_pathfix.jsonl` (the 124 rows; 83 of them also pass the strict prompt
+  check), `runs/adaptive_pilot_pathfix.jsonl`, `runs/adaptive_pilot_check_pathfix.*`, and
+  `scripts/adaptive_pathfix_release.py`, which prints this table. No model was trained on these rows.
+
 ## Takeaway for Adaptive Data on code
 Adaptive Data's rewrites are fluent and score well, and its repairs of code shown in the prompt are often
 correct. For code that targets framework internals, we suggest gating Adaptive Data's output with an
 execution check, like our verifier. Nothing in a general judge's view tells `backend.ops.multiply` (does not
 exist) from `backend.ops.numpy.multiply` (correct).
+
+The path-fix result makes this concrete: once Keras's private layout is fixed, 82% of the rewrites verify. A
+single mechanical check (does every called function exist?) run on Adaptive Data's output, or a short list of the
+target library's real function paths in the blueprint, would likely have caught most of the 38% → 82% gap. We
+offer that as product feedback; we have not tested the blueprint change.

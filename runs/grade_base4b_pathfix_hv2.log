@@ -1,0 +1,1 @@
+held-out pass@1: 39/103 = 37.9% | {'missing_guard': 4, 'forward_mismatch': 38, 'dtype_promotion_error': 6, 'ok': 39, 'exec_error': 14, 'symbolic_or_jit_violation': 1, 'autodiff_nan_or_error': 1}

@@ -18,6 +18,7 @@ Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (
 | | Held-out v2 (103 synthetic ops) | Clean queue (32): pre-registered headline | All 53 Keras ops |
 |---|---:|---:|---:|
 | Base Qwen3.5-4B | 8 (7.8%) | 0 | 1 |
+| Base Qwen3.5-4B, function paths fixed afterwards *(post hoc)* | 39 (37.9%) | 3 | 5 (all genuine; 4 also pass our verifier) |
 | **This model (run 3), one greedy answer** | **91 (88.3%)** | **5 (15.6%)**¹ | **10 (18.9%); 8 genuine**¹ |
 | This model + verified@8 *(system result)* | – | **8 (25.0%)** | **13 (24.5%), all genuine** |
 | Untuned Qwen3.5-397B, as asked *(reference; 397B-parameter mixture of experts)* | 16 (15.5%) | 1 | 1 (1 genuine; 1 also passes our verifier) |
@@ -89,6 +90,8 @@ def _sinc(x):
 
 **For scale: a much larger model** (pre-registered reference; details in [`REFERENCE_RESULT.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/REFERENCE_RESULT.md)). Untuned Qwen3.5-397B (a mixture of experts: 397B parameters, about 17B active), served by Adaption with the same prompts and grading (but up to 4,096 new tokens, against our 1,536), gets 16/103 held-out and 1/53 Keras ops (1 genuine, 1 passing our verifier), like our base model on the real ops. Against run 3 (exact McNemar): held-out 76 tasks vs 1 (p ≈ 10⁻²¹); Keras ops strict 10 vs 1 (p = 0.012), genuine 8 vs 1 (p = 0.039). Most of its answers call `backend.ops` functions that do not exist, such as `backend.ops.sqrt` for `backend.ops.numpy.sqrt` (the first error in 74 of its 87 held-out failures): our prompt does not say where each function lives, and our training data teaches it. *Post hoc*, with only those paths rewritten, it gets 77/103 held-out, where run 3 still leads (21 vs 7, p = 0.013), and 18/53 Keras ops, more than run 3 (strict 13 vs 5, p = 0.096, not significant; genuine 13 vs 3, p = 0.021), though 6 of its 18 are merged ops it may have seen in pre-training. In short: fine-tuning taught a 4B model Keras's layout and dtype rules, which a far larger model does not follow as prompted; with its paths fixed for it, the larger model passes more real ops. Caveats: possible pre-training exposure to Keras source; it runs on Adaption's servers, run 3 on a free T4.
 
+**How much of run 3's gain is only the function layout?** *(Post hoc, planned in [`POSTHOC_PLAN_2.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/POSTHOC_PLAN_2.md) before it ran.)* The same path rewrite, applied to the base 4B model's answers, lifts it to 39/103 held-out and 5/53 Keras ops (3 of the 32 clean-queue ops; all 5 genuine, 4 also pass our verifier). On held-out, run 3 still leads by far (56 tasks vs 4, p ≈ 10⁻¹²). On the real ops, about half of run 3's gain is the layout: run 3 leads 7 vs 2, which is not significant (p = 0.18). 21 of the base model's 53 answers still never close their code block within the 1,536-token budget; 1 of run 3's does not.
+
 - **What the 53 are:** the 32 clean-queue ops, 4 "exposed" ops close to training functions, and 17 "recent
   gold" ops merged after the training cut-off.
 - **"Strict" counts:** Keras-op counts include the 3 TensorFlow-referenced image tests, which TensorFlow-free CI
@@ -123,7 +126,7 @@ def _sinc(x):
 - **Adaption tools:**
   - AutoScientist: 4 training runs, plus a pre-registered 27B attempt it refused;
   - Visualize: 5 charts of the training data and a row lookup;
-  - Adaptive Data: a pre-registered 300-row pilot, gated out because only 107 of 281 checkable rewrites (38%) passed our checks.
+  - Adaptive Data: a pre-registered 300-row pilot, gated out because only 107 of 281 checkable rewrites (38%) passed our checks. Post hoc, with only Keras's function paths fixed, 231 of 281 (82%) pass.
   - Hosted inference: the pre-registered Qwen3.5-397B reference ran through Adaption's API.
 
 **Made with Adaption Visualize** from plain-language questions over our training data: how it grew from v2 to v4,
@@ -194,7 +197,7 @@ model = AutoModelForCausalLM.from_pretrained("Bond789/kerasops-qwen3.5-4b", torc
   while the full 4-backend grading runs on any CPU machine):
   https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb
 
-**Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor), who conceived, designed, directed, executed, and verified the project (problem framing around `keras#24167`, 4-backend test-grading design, verification gates, pre-registered protocols, Adaption and Kaggle runs, and final release). AI tools were used under Dhiraj's direction under HackCulture Rule 2: Claude Code for implementing scripts, harness code, and analysis (so most git commits carry its author tag) and Gemini for drafting synthetic task batches and documentation reviews.
+**Authorship and tools.** Individual entry by Dhiraj (Google Summer of Code 2025 contributor with the Keras team: [final report](https://docs.google.com/document/d/1lSHaGIklScyBom974Uner6lNIJvKeXMZFCr_1YXhBgA/edit?usp=sharing); merged PRs in keras-team/keras-hub [#2290](https://github.com/keras-team/keras-hub/pull/2290) and [#2346](https://github.com/keras-team/keras-hub/pull/2346) and keras-team/kinetic [#275](https://github.com/keras-team/kinetic/pull/275)), who conceived and directed the project: chose the problem (`keras#24167`), designed the 4-backend grading, verification gates and pre-registered protocols, ran the Adaption and Kaggle jobs, and reviewed every result and release. AI tools were used under Dhiraj's direction under HackCulture Rule 2: Claude Code wrote nearly all code and documentation and ran the grading (nearly all git commits carry its author tag); Gemini drafted the synthetic task batches and reviewed documentation.
 Dhiraj's accounts: Hugging Face `Bond789`, Kaggle `dhirajmatam`, GitHub `Dhiraj099`.
 
 License: Apache-2.0. Pinned: keras@5c5480d, keras-mlx@ccf75b0, keras-openvino@89acd6a.

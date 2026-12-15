@@ -1,0 +1,7 @@
+53 base answers
+53 answers; 51 changed; 430 calls rewritten
+103 answers; 92 changed; 534 calls rewritten
+strict: 0 op(s) lost to the TF-referenced tests; wrote runs/results_base4b_pathfix_ops_strict.jsonl
+PLAN2 PART 1 DONE
+300 answers; 169 changed; 722 calls rewritten
+PLAN2 PART 2 DONE

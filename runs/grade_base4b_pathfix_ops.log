@@ -1,0 +1,68 @@
+corrcoef         sample=0 tests= 25 -> test_failure numpy:1/25
+correlate        sample=0 SYNTAX_ERROR
+divide_no_nan    sample=0 tests=116 -> ok numpy:114/114 jax:116/116 mlx:116/116 openvino:114/114
+dstack           sample=0 tests=114 -> test_failure numpy:112/114
+empty_like       sample=0 tests= 24 -> test_failure numpy:2/24
+exp2             sample=0 tests= 26 -> test_failure numpy:2/26
+fabs             sample=0 tests= 26 -> ok numpy:26/26 jax:26/26 mlx:26/26 openvino:26/26
+fliplr           sample=0 tests=  4 -> test_failure numpy:2/4
+flipud           sample=0 tests=  4 -> test_failure numpy:2/4
+gcd              sample=0 tests= 34 -> import_error numpy:0/0
+geomspace        sample=0 SYNTAX_ERROR
+hamming          sample=0 tests= 28 -> test_failure numpy:26/28
+hanning          sample=0 tests= 28 -> test_failure numpy:0/28
+histogram        sample=0 SYNTAX_ERROR
+hypot            sample=0 tests=116 -> import_error numpy:0/0
+i0               sample=0 tests= 15 -> import_error numpy:0/0
+inner            sample=0 tests=114 -> test_failure numpy:96/114
+kaiser           sample=0 SYNTAX_ERROR
+lcm              sample=0 tests= 18 -> ok numpy:18/18 jax:18/18 mlx:18/18 openvino:18/18
+ldexp            sample=0 tests= 69 -> test_failure numpy:2/69
+logaddexp2       sample=0 SYNTAX_ERROR
+logspace         sample=0 tests= 51 -> import_error numpy:0/0
+nan_to_num       sample=0 tests= 12 -> test_failure numpy:0/12
+ptp              sample=0 tests= 14 -> import_error numpy:0/0
+sinc             sample=0 tests= 14 -> import_error numpy:0/0
+trace            sample=0 SYNTAX_ERROR
+trapezoid        sample=0 SYNTAX_ERROR
+tri              sample=0 tests= 12 -> import_error numpy:0/0
+tril             sample=0 SYNTAX_ERROR
+vander           sample=0 SYNTAX_ERROR
+vdot             sample=0 tests= 58 -> test_failure numpy:2/58
+logsumexp        sample=0 tests=  8 -> test_failure numpy:0/1
+rsqrt            sample=0 tests= 12 -> ok numpy:12/12 jax:12/12 mlx:12/12 openvino:12/12
+cdist            sample=0 tests= 41 -> test_failure numpy:4/41
+rgb_to_grayscale sample=0 tests=  9 -> import_error numpy:0/0
+logaddexp        sample=0 tests= 59 -> test_failure numpy:57/58
+meshgrid         sample=0 SYNTAX_ERROR
+trunc            sample=0 tests= 14 -> ok numpy:14/14 jax:14/14 mlx:14/14 openvino:14/14
+tensordot        sample=0 SYNTAX_ERROR
+triu             sample=0 SYNTAX_ERROR
+unravel_index    sample=0 tests=  9 -> test_failure numpy:2/9
+count_nonzero    sample=0 SYNTAX_ERROR
+cross            sample=0 SYNTAX_ERROR
+digitize         sample=0 SYNTAX_ERROR
+arcsinh          sample=0 tests= 14 -> import_error numpy:0/0
+arctanh          sample=0 SYNTAX_ERROR
+arccosh          sample=0 SYNTAX_ERROR
+erfc             sample=0 tests=  7 -> import_error numpy:0/0
+pinv             sample=0 SYNTAX_ERROR
+lstsq            sample=0 SYNTAX_ERROR
+rgb_to_hsv       sample=0 tests= 10 -> test_failure numpy:6/9
+hsv_to_rgb       sample=0 SYNTAX_ERROR
+gaussian_blur    sample=0 SYNTAX_ERROR
+{
+ "n": 53,
+ "pass@1": 0.09433962264150944,
+ "tests_pass_rate": 0.09433962264150944,
+ "categories": {
+  "test_failure": 17,
+  "syntax_error": 21,
+  "ok": 5,
+  "import_error": 10
+ },
+ "by_split": {
+  "eval_queue": 0.08333333333333333,
+  "eval_recent_gold": 0.11764705882352941
+ }
+}

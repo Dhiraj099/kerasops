@@ -1,0 +1,29 @@
+{
+ "rows": 300,
+ "prompt_integrity_fail": 119,
+ "completion_format_fail": 1,
+ "checks_1_or_3_fail": 120,
+ "code_changed": 283,
+ "code_changed_verified": 231,
+ "code_changed_rejected": 46,
+ "code_changed_no_reference": 6,
+ "spec_text_changed": 300,
+ "rows_passing_all": 142,
+ "prompt_fail_reasons": {
+  "returns_text": 57,
+  "reference_block": 3,
+  "behavior_spans_missing": 14,
+  "verifier_report": 54,
+  "failing_code": 1,
+  "hard_rules_spans_missing": 2
+ },
+ "format_fail_reasons": {
+  "code_before_spec": 1
+ },
+ "rejected_categories": {
+  "forward_mismatch": 38,
+  "dtype_promotion_error": 6,
+  "autodiff_nan_or_error": 1,
+  "jit_compile_error": 1
+ }
+}

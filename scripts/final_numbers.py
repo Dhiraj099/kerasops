@@ -279,11 +279,18 @@ def write_bench(out, tasks, per_task):
             got = ref_row(*args)
             if got:
                 refs.append(got[0]); rows.append(got[1])
+    # POSTHOC_PLAN_2.md: the base 4B with the same function-path fix (post hoc, descriptive)
+    got = ref_row("Base Qwen3.5-4B, function paths fixed afterwards (post hoc, not pre-registered)",
+                  "descriptive (`POSTHOC_PLAN_2.md`): how much of run 3's gain is only knowing where functions live",
+                  "base4b_pathfix", "results_base4b_pathfix_ops_strict.jsonl", "results_base4b_pathfix_hv2.jsonl",
+                  "completions_base4b_pathfix.jsonl")
+    if got:
+        refs.append(got[0]); rows.append(got[1])
     if refs:
         out["reference"] = refs
         (ROOT / "docs/NUMBERS.json").write_text(json.dumps(out, indent=1))
-        N = ["", "## Large-model reference (addendum 5; descriptive)", "",
-             "Paired comparisons are run 3 against the reference (exact McNemar; 'r3 only' / 'ref only').", ""]
+        N = ["", "## Large-model reference (addendum 5) and base 4B with paths fixed (post-hoc plan 2); descriptive", "",
+             "Paired comparisons are run 3 against each row (exact McNemar; 'r3 only' / 'ref only' = that row only).", ""]
         for rec in refs:
             pp = lambda k: (f"{rec[k]['a_only']} r3 only / {rec[k]['b_only']} ref only, p = {rec[k]['p_exact_mcnemar']:.2g}"
                             if k in rec else "–")
@@ -331,7 +338,10 @@ def write_bench(out, tasks, per_task):
               "  by Adaption, same prompts, temperature 0, up to 4,096 new tokens, reasoning off. Most of its answers call",
               "  `backend.ops.<fn>` paths that do not exist; the second row rewrites only those paths (e.g. `backend.ops.sqrt`",
               "  -> `backend.ops.numpy.sqrt`) and is post hoc. It may have seen Keras source in pre-training. Paired tests",
-              "  against run 3 are in `docs/NUMBERS.md`."]
+              "  against run 3 are in `docs/NUMBERS.md`.",
+              "- **Base 4B, paths fixed** (`POSTHOC_PLAN_2.md`, post hoc): the same path rewrite applied to the base model's",
+              "  recorded greedy answers. It asks how much of run 3's gain is only knowing where functions live; the rest",
+              "  is the gap to run 3. Paired tests against run 3 are in `docs/NUMBERS.md`."]
     (ROOT / "docs/KERASOPS_BENCH.md").write_text("\n".join(B) + "\n")
 
 

@@ -72,6 +72,7 @@
     <thead><tr><th></th><th class="num">Held-out (103)</th><th class="num">Clean queue (32), pre-registered headline</th><th class="num">All 53 Keras ops</th></tr></thead>
     <tbody>
       <tr><td>Base Qwen3.5-4B</td><td class="num">8</td><td class="num">0</td><td class="num">1</td></tr>
+      <tr><td>Base Qwen3.5-4B, function paths fixed afterwards <span class="muted">(post hoc)</span></td><td class="num">39</td><td class="num">3</td><td class="num">5</td></tr>
       <tr><td><strong>KerasOps (run 3)</strong></td><td class="num"><strong>91</strong></td><td class="num"><strong>5</strong></td><td class="num"><strong>10</strong> (8 genuine)</td></tr>
       <tr><td>KerasOps + verified@8 <span class="muted">(system result)</span></td><td class="num">–</td><td class="num">8</td><td class="num">13, all genuine</td></tr>
       <tr><td>Untuned Qwen3.5-397B, as asked <span class="muted">(reference)</span></td><td class="num">16</td><td class="num">1</td><td class="num">1</td></tr>
@@ -83,7 +84,9 @@
     both. Used as intended (8 samples, keeping one only if the verifier accepts it), the system offers fallbacks for 18
     of the 53 ops and skips 35: 13 of the 18 pass all of Keras's tests, and those tests, run with the fallback path forced on, catch the other 5.
     The 397B model, prompted the same way, fails mostly on Keras's internal function layout; with only its paths fixed
-    afterwards (post hoc), it passes more real ops than run 3. Every number, with intervals and paired tests:
+    afterwards (post hoc), it passes more real ops than run 3. The same fix lifts the base 4B model to 39 held-out and 5
+    real ops: on held-out run 3 still leads by far (p ≈ 10⁻¹²); on the real ops about half of run 3's gain is the
+    layout, and the rest is not significant (p = 0.18). Every number, with intervals and paired tests:
     <a href="https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md">docs/NUMBERS.md</a>.</p>
 
   <h2>What the verifier catches</h2>
@@ -103,8 +106,8 @@
     the one point inside the domain (x = 1).</p>
 
   <footer>
-    Individual entry by Dhiraj (Hugging Face <code>Bond789</code>, Kaggle <code>dhirajmatam</code>, GitHub <code>Dhiraj099</code>) for the Adaption Adaptive Intelligence Challenge. AI tools (Claude, Gemini) were used under
-    his direction, as the model card describes. Apache-2.0. Keras pinned at <code>5c5480d</code>.
+    Individual entry by Dhiraj (Hugging Face <code>Bond789</code>, Kaggle <code>dhirajmatam</code>, GitHub <code>Dhiraj099</code>) for the Adaption Adaptive Intelligence Challenge. AI tools were used under his direction: Claude Code
+    wrote nearly all code and documentation and ran the grading; Gemini drafted the synthetic tasks (details in the model card). Apache-2.0. Keras pinned at <code>5c5480d</code>.
   </footer>
 </main>
 </body>

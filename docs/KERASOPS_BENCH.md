@@ -33,6 +33,7 @@ keras-mlx@ccf75b0, keras-openvino@89acd6a.
 | Run 2b | data v3 | 86/103 | 89/128 | 12 | 11 | 9 |
 | Reference: qwen3.5-397b, as asked | untuned 397B-parameter mixture of experts; pre-registered, descriptive (addendum 5) | 16/103 | – | 1 | 1 | 1 |
 | Reference: qwen3.5-397b, function paths fixed afterwards (post hoc, not pre-registered) | descriptive (`REFERENCE_RESULT.md`) | 77/103 | – | 18 | 18 | 14 |
+| Base Qwen3.5-4B, function paths fixed afterwards (post hoc, not pre-registered) | descriptive (`POSTHOC_PLAN_2.md`): how much of run 3's gain is only knowing where functions live | 39/103 | – | 5 | 5 | 4 |
 
 - Rows are not ranked: the trained runs do not differ significantly from each other on either held-out set
   (exact McNemar for all 6 run pairs on both held-out sets, smallest p = 0.12;
@@ -46,3 +47,6 @@ keras-mlx@ccf75b0, keras-openvino@89acd6a.
   `backend.ops.<fn>` paths that do not exist; the second row rewrites only those paths (e.g. `backend.ops.sqrt`
   -> `backend.ops.numpy.sqrt`) and is post hoc. It may have seen Keras source in pre-training. Paired tests
   against run 3 are in `docs/NUMBERS.md`.
+- **Base 4B, paths fixed** (`POSTHOC_PLAN_2.md`, post hoc): the same path rewrite applied to the base model's
+  recorded greedy answers. It asks how much of run 3's gain is only knowing where functions live; the rest
+  is the gap to run 3. Paired tests against run 3 are in `docs/NUMBERS.md`.

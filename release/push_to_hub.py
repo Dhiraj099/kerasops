@@ -29,7 +29,7 @@ DATASET_FILES = [
     "runs/passthrough_audit.md", "runs/passthrough_audit.json", "runs/results_heldout_v2_table.md",
     "runs/verifier_retro_summary.json", "runs/verifier_calibration_summary.json", "runs/verifier_selfcheck.json",
     "runs/tf_reference_check_ids.txt",
-    "data/adaptive_pilot_831aaf21.jsonl", "data/adaptive_pilot_verified.jsonl",
+    "data/adaptive_pilot_831aaf21.jsonl", "data/adaptive_pilot_verified.jsonl", "data/adaptive_pilot_verified_pathfix.jsonl",
     "runs/adaptive_pilot_check.jsonl", "runs/adaptive_pilot_check.summary.json", "runs/adaptive_pilot_evaluation_831aaf21.json",
     "runs/verified8_report.json", "runs/repair_report_r3.json", "runs/repair_report_base4b.json",
     "runs/completions_v8_r3_selected.summary.json", "runs/completions_v8_base4b_selected.summary.json",
@@ -62,7 +62,7 @@ def stage_dataset(tmp):
     run_files = sorted(set(glob.glob(str(ROOT / "runs/completions_*.jsonl")) + glob.glob(str(ROOT / "runs/results_*.jsonl"))
                            + glob.glob(str(ROOT / "runs/results_table*")) + glob.glob(str(ROOT / "runs/baseline_*.json"))
                            + glob.glob(str(ROOT / "runs/run*_adaption_result.json")) + glob.glob(str(ROOT / "runs/*error_analysis.md"))
-                           + glob.glob(str(ROOT / "runs/tf_reference_check_*.jsonl")) + glob.glob(str(ROOT / "runs/verifier_*.jsonl"))
+                           + glob.glob(str(ROOT / "runs/tf_reference_check_*.jsonl")) + glob.glob(str(ROOT / "runs/adaptive_pilot_*")) + glob.glob(str(ROOT / "runs/*base4b_pathfix*")) + glob.glob(str(ROOT / "runs/verifier_*.jsonl"))
                            + [str(ROOT / "runs/oracle_results.jsonl"), str(ROOT / "runs/merged_check.json"), str(ROOT / "runs/reference_hosted_models.txt")]))
     for f in [str(Path(x).relative_to(ROOT)) for x in run_files if "selftest" not in x and "sanity" not in x and "rsqrt_check" not in x and "gold3" not in x]:
         p = ROOT / f
@@ -77,7 +77,8 @@ def stage_dataset(tmp):
               "VERIFIED8_IMPLEMENTATION.md", "VERIFIER_KNOWN_LIMITATIONS.md",
               "SELECTION_PROTOCOL_ADDENDUM_3.md", "ADAPTIVE_DATA_STUDY.md", "SELECTION_PROTOCOL_ADDENDUM_4.md",
               "MODEL_CARD.md", "KAGGLE_MODEL_DESCRIPTION.md", "LICENSE",
-              "REPAIR_RESULT.md", "PHASE2_SCALING_PROTOCOL.md", "PHASE2_LOG.md", "SELECTION_PROTOCOL_ADDENDUM_5.md", "REFERENCE_RESULT.md"]:
+              "REPAIR_RESULT.md", "PHASE2_SCALING_PROTOCOL.md", "PHASE2_LOG.md", "SELECTION_PROTOCOL_ADDENDUM_5.md", "REFERENCE_RESULT.md",
+              "POSTHOC_PLAN_2.md"]:
         if (ROOT / f).exists():
             shutil.copy2(ROOT / f, out / f)
     if (ROOT / "docs").exists():

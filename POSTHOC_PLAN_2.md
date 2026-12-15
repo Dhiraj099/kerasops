@@ -25,3 +25,9 @@ results are reported whatever they show.
 - **Reported:** the yield before and after in `ADAPTIVE_DATA_STUDY.md` and the cards, as product feedback (a
   one-line layout fix applied to Adaptive Data's output) and as a measured route to using its rewrites. No model is
   trained on them for this release.
+
+## Run note (added after running, Dec 15)
+The first run (`scripts/grade_posthoc_plan2.sh`) stopped during the verifier step of part 1, after the strict
+results were written. The remaining commands (the verifier step, then part 2) were re-run unchanged; their output
+is in `runs/posthoc_plan2_main.log`. Results: `REFERENCE_RESULT.md`, `docs/NUMBERS.md`, `docs/KERASOPS_BENCH.md` (part
+1) and `ADAPTIVE_DATA_STUDY.md` (part 2; `scripts/adaptive_pathfix_release.py` prints its table).

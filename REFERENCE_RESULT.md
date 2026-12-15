@@ -73,6 +73,7 @@ Not pre-registered. This asks how much of the gap is Keras's internal layout rat
 |---|---:|---:|---:|
 | **Run 3 (ours, 4B), as asked** | **91** | 5 | 10 / 8 / 6 |
 | Qwen3.5-397B, paths fixed (post hoc) | 77 | 12 | 18 / 18 / 14 |
+| Base Qwen3.5-4B, paths fixed (post hoc; `POSTHOC_PLAN_2.md`) | 39 | 3 | 5 / 5 / 4 |
 
 **Against run 3** (exact McNemar; tasks passing only with run 3 vs only with the reference):
 
@@ -89,7 +90,10 @@ Not pre-registered. This asks how much of the gap is Keras's internal layout rat
 - 6 of its 18 real-op passes are recent-gold ops whose helpers are merged upstream, so it may have seen them in
   pre-training: divide_no_nan, empty_like, exp2, fabs, geomspace, histogram.
 
+**The base 4B model, path-fixed the same way** (`POSTHOC_PLAN_2.md`, written before it ran), against run 3 (run 3 only vs base only): held-out v2 56 vs 4 (p = 9×10⁻¹³, run 3); 53 ops strict 7 vs 2 (p = 0.18); genuine 5 vs 2 (p = 0.45); also passing our verifier 3 vs 1 (p = 0.62); clean queue 4 vs 2 (p = 0.69). Its passes: divide_no_nan, fabs, lcm, rsqrt, trunc. 21 of its 53 answers still never close their code block (run 3: 1), which a path fix cannot repair.
+
 ## What it shows
+- **On the real ops, about half of run 3's gain over its base model is the function layout.** With paths fixed, the base model passes 5 of 53 against run 3's 10, and the remaining difference is not significant. On the synthetic held-out set, fine-tuning taught far more than the layout (39 vs 91).
 - **Fine-tuning taught a 4B model Keras's internal layout and dtype rules.** Prompted the same way, the untuned
   397B model does not follow them, and on the real ops it scores like our base 4B model.
 - **Once its function paths are fixed for it, the larger model passes more real ops than run 3.** The difference
