@@ -7,15 +7,17 @@
 - [Model (HF)](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) (LoRA adapter) · [merged full weights](https://huggingface.co/Bond789/kerasops-qwen3.5-4b)
 - [Model on Kaggle](https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b) (variations `lora` and `merged`)
 - [Dataset, code and every result](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)
-- [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier)
+- [Verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) · [results explorer (Space)](https://huggingface.co/spaces/Bond789/kerasops)
+- [Code on GitHub](https://github.com/Dhiraj099/kerasops)
 - [One-click Kaggle reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
 
 ![Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/resolve/main/docs/headline.png)
 
 **Check it yourself:**
-1. **Watch our verifier catch a bug that Keras's tests miss.** In the [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier), click
-   **Load preset** (`arccosh` is already selected), then **Verify**. It takes about a minute. Run 3's answer
-   passes Keras's own tests, but it uses log2 instead of the natural log, and our test-blind verifier rejects it.
+1. **See our verifier catch a bug that Keras's tests miss.** Open the [verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier):
+   its saved output shows run 3's `arccosh` passing all 14 of Keras's tests on numpy and jax, while our test-blind
+   verifier rejects it, because it uses log2 instead of the natural log. To re-run it, click **Copy & Edit**, then
+   **Run All** (about 5 minutes on a free CPU), or paste your own fallback into its last cell.
 2. **Reproduce the results.** The [reproduction notebook](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb) downloads the released model and data,
    regenerates the clean queue on a free Kaggle T4 and grades it on numpy and jax (about 25 minutes).
 3. **Check any number.** [`docs/NUMBERS.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md) is regenerated from the raw graded files by
@@ -38,7 +40,7 @@ Three model answers are released as `.patch` files (not submitted upstream). Our
 (native passthroughs; a log2 arccosh). We reproduced open Keras bug #23702 (patch authored outside the model, with Claude; not model output) and found
 that OpenVINO's max/min ignore NaN.
 
-Selection was pre-registered, and negative results are reported. Open weights (adapter and merged), data, a Verifier Space and Kaggle
+Selection was pre-registered, and negative results are reported. Open weights (adapter and merged), data, a verifier notebook and Kaggle
 reproduction.
 
 ## The baseline
@@ -195,8 +197,10 @@ run's own training data, so they are not comparable across runs.
 - **Model (LoRA, open weights):** https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora · Kaggle: https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b (variations `lora` and `merged`)
 - **Merged full weights:** https://huggingface.co/Bond789/kerasops-qwen3.5-4b
 - **Dataset, code and every result:** https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops
-- **Verifier Space** (Keras's tests on numpy and jax, plus the passthrough check and our test-blind verifier):
-  https://huggingface.co/spaces/Bond789/kerasops-verifier
+- **Verifier notebook on Kaggle** (Keras's tests on numpy and jax, plus the passthrough check and our test-blind
+  verifier): https://www.kaggle.com/code/dhirajmatam/kerasops-verifier
+- **Results explorer** (static Space): https://huggingface.co/spaces/Bond789/kerasops
+- **Code on GitHub:** https://github.com/Dhiraj099/kerasops
 - **One-click reproduction** (about 25 minutes on a free Kaggle T4; grades on numpy and jax, while the full
   4-backend grading runs on any CPU machine): https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb
 

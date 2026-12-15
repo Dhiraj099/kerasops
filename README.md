@@ -1,12 +1,13 @@
 # KerasOps: a small model that writes Keras 3 backend-agnostic op fallbacks, graded by Keras's own tests
 
-[![Model: LoRA adapter](https://img.shields.io/badge/%F0%9F%A4%97%20Model-LoRA%20adapter-ffcc4d)](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) [![Model: merged weights](https://img.shields.io/badge/%F0%9F%A4%97%20Model-merged%20weights-ffcc4d)](https://huggingface.co/Bond789/kerasops-qwen3.5-4b) [![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-code%20%2B%20every%20result-ffcc4d)](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops) [![Verifier Space](https://img.shields.io/badge/%F0%9F%A4%97%20Space-try%20the%20verifier-ffcc4d)](https://huggingface.co/spaces/Bond789/kerasops-verifier) [![Kaggle Model](https://img.shields.io/badge/Kaggle-model-20beff?logo=kaggle&logoColor=white)](https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b) [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+[![Model: LoRA adapter](https://img.shields.io/badge/%F0%9F%A4%97%20Model-LoRA%20adapter-ffcc4d)](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) [![Model: merged weights](https://img.shields.io/badge/%F0%9F%A4%97%20Model-merged%20weights-ffcc4d)](https://huggingface.co/Bond789/kerasops-qwen3.5-4b) [![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-code%20%2B%20every%20result-ffcc4d)](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops) [![Verifier notebook](https://img.shields.io/badge/Kaggle-run%20the%20verifier-20beff?logo=kaggle&logoColor=white)](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) [![Results explorer](https://img.shields.io/badge/%F0%9F%A4%97%20Space-results%20explorer-ffcc4d)](https://huggingface.co/spaces/Bond789/kerasops) [![Kaggle Model](https://img.shields.io/badge/Kaggle-model-20beff?logo=kaggle&logoColor=white)](https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b) [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
 **Links:**
 - [Model on Hugging Face](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) (LoRA adapter) · [merged full weights](https://huggingface.co/Bond789/kerasops-qwen3.5-4b)
 - [Model on Kaggle](https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b) (variations `lora` and `merged`)
 - [Dataset, code and every result](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)
-- [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier)
+- [Verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) · [results explorer (Space)](https://huggingface.co/spaces/Bond789/kerasops)
+- [Code on GitHub](https://github.com/Dhiraj099/kerasops)
 - [One-click Kaggle reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
 
 **In short:** a 4B model, fine-tuned with Adaption AutoScientist, that writes the backend-agnostic fallback a Keras 3 op needs. Held-out tasks go from 8 to 91 of 103. Real Keras ops passing every Keras test on 4 backends go from 1 to 10 of 53, or 13 when our verifier picks from 8 samples.
@@ -14,9 +15,10 @@
 ![Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8](docs/headline.png)
 
 **Check it yourself:**
-1. **Watch our verifier catch a bug that Keras's tests miss.** In the [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier), click
-   **Load preset** (`arccosh` is already selected), then **Verify**. It takes about a minute. Run 3's answer
-   passes Keras's own tests, but it uses log2 instead of the natural log, and our test-blind verifier rejects it.
+1. **See our verifier catch a bug that Keras's tests miss.** Open the [verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier):
+   its saved output shows run 3's `arccosh` passing all 14 of Keras's tests on numpy and jax, while our test-blind
+   verifier rejects it, because it uses log2 instead of the natural log. To re-run it, click **Copy & Edit**, then
+   **Run All** (about 5 minutes on a free CPU), or paste your own fallback into its last cell.
 2. **Reproduce the results.** The [reproduction notebook](kaggle_reproduce.ipynb) downloads the released model and data,
    regenerates the clean queue on a free Kaggle T4 and grades it on numpy and jax (about 25 minutes).
 3. **Check any number.** [`docs/NUMBERS.md`](docs/NUMBERS.md) is regenerated from the raw graded files by
@@ -203,8 +205,10 @@ released completions, at no cost.
 ## Links
 - **Model (LoRA adapter):** https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora · Kaggle: https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b (variations `lora` and `merged`)
 - **Dataset, code and all results:** https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops
-- **Verifier Space** (paste a helper; it runs Keras's tests on numpy and jax on CPU, plus the passthrough check and our test-blind verifier):
-  https://huggingface.co/spaces/Bond789/kerasops-verifier
+- **Verifier notebook on Kaggle** (paste a helper; it runs Keras's tests on numpy and jax on CPU, plus the passthrough
+  check and our test-blind verifier): https://www.kaggle.com/code/dhirajmatam/kerasops-verifier. The same checks as a Gradio app: `python space/app.py`.
+- **Results explorer and landing page** (static Space): https://huggingface.co/spaces/Bond789/kerasops
+- **Code on GitHub:** https://github.com/Dhiraj099/kerasops
 - **One-click reproduction on Kaggle:** `kaggle_reproduce.ipynb` (about 25 minutes on a free T4: regenerates run 3's
   answers and grades them with Keras's tests on numpy and jax). **Results explorer:** `explorer/index.html`.
 - **Every results-table number on this page,** recomputed from the raw graded files: `docs/NUMBERS.md`
@@ -238,7 +242,8 @@ prompt = json.loads(open("data/tasks_eval_v2.jsonl").readline())["prompt"]  # an
 | `patches/` | run 3's released Keras patches, the `squareplus` fix, and withdrawn patches in `not_released/` (`patches/INDEX.md`) |
 | `visualize/` | Adaption Visualize charts, each checked |
 | `explorer/` | interactive results explorer (a single HTML file) |
-| `space/` | KerasOps Verifier, published as the Hugging Face Space (not part of the dataset upload) |
+| `space/` | The verifier: `verify_core.py` (used by `kaggle_verifier.ipynb`) and a Gradio app you can run locally (`python space/app.py`) |
+| `space_static/` | The static Hugging Face Space: landing page and results explorer |
 | `docs/` | `NUMBERS.md` (every results-table number, recomputed), `KERASOPS_BENCH.md` (the benchmark and a leaderboard of all 6 models), `headline.png`, `RESEARCH_LOG.md` (the full history), release checklist |
 | `kaggle_*.ipynb` | generation, release, verified@8, repair and one-click reproduction notebooks |
 | `release/` | Hugging Face and Kaggle upload scripts |

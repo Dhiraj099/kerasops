@@ -5,7 +5,7 @@ type: software
 authors:
   - name: "Dhiraj BM"
 license: Apache-2.0
-repository-code: "https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops"
+repository-code: "https://github.com/Dhiraj099/kerasops"
 url: "https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora"
 keywords:
   - keras

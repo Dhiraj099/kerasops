@@ -79,9 +79,10 @@ on all 4 backends. Held-out synthetic ops have no Keras tests, so they are grade
 - **¹** Two of run 3's 10 pass Keras's tests but are wrong (`arccosh` uses log2; `rgb_to_grayscale` returns float32 for integer images). Our verifier rejects both, and the 2 that just call the native op, so 6 of the 10 pass both. Uncertainty, the 397B reference and the footnotes are under *Results in detail*.
 
 **Check it yourself:**
-1. **Watch our verifier catch a bug that Keras's tests miss.** In the [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier), click
-   **Load preset** (`arccosh` is already selected), then **Verify**. It takes about a minute. Run 3's answer
-   passes Keras's own tests, but it uses log2 instead of the natural log, and our test-blind verifier rejects it.
+1. **See our verifier catch a bug that Keras's tests miss.** Open the [verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier):
+   its saved output shows run 3's `arccosh` passing all 14 of Keras's tests on numpy and jax, while our test-blind
+   verifier rejects it, because it uses log2 instead of the natural log. To re-run it, click **Copy & Edit**, then
+   **Run All** (about 5 minutes on a free CPU), or paste your own fallback into its last cell.
 2. **Reproduce the results.** The [reproduction notebook](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb) downloads the released model and data,
    regenerates the clean queue on a free Kaggle T4 and grades it on numpy and jax (about 25 minutes).
 3. **Check any number.** [`docs/NUMBERS.md`](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md) is regenerated from the raw graded files by
@@ -146,7 +147,8 @@ def _sinc(x):
 - **Released:**
   - 3 of the model's answers as ready-to-apply Keras `.patch` files (`cdist`, `rsqrt`, `sinc`), each passing
     both Keras's tests and our verifier;
-  - a [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier);
+  - a [verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) and a [results explorer](https://huggingface.co/spaces/Bond789/kerasops);
+  - the code on [GitHub](https://github.com/Dhiraj099/kerasops);
   - a [one-click Kaggle reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb).
 - **Adaption:**
   - AutoScientist trained this adapter: 4 runs in all, plus a refused 27B attempt;

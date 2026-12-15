@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KerasOps: Keras 3 backend-agnostic op fallbacks, graded by Keras's own tests</title>
+<style>
+  :root {
+    --ink: #191919; --ink2: #5c5c5c; --rule: #e6e6e6; --tile: #f6f6f4; --bg: #ffffff;
+    --accent: #f47230; --pass: #1f7a4d; --warn: #9a6200; --fail: #b3261e; --link: #1a5fb4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #ececec; --ink2: #a8a8a8; --rule: #333; --tile: #1d1d1c; --bg: #121212;
+            --pass: #5cc48d; --warn: #e0a640; --fail: #f2766b; --link: #79a8ff; }
+    .figure img { background: #fff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.55 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 40px 24px 64px; }
+  h1 { font-size: 40px; line-height: 1.1; margin: 0 0 10px; letter-spacing: -0.01em; }
+  h2 { font-size: 22px; margin: 44px 0 12px; }
+  p { margin: 0 0 12px; }
+  .lede { font-size: 19px; color: var(--ink); max-width: 760px; }
+  .muted { color: var(--ink2); }
+  a { color: var(--link); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 8px; }
+  .btn { display: inline-block; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--rule);
+         background: var(--tile); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn:hover { filter: brightness(0.97); }
+  .figure { margin: 28px 0 8px; }
+  .figure img { width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0 6px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink2); font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th.num { text-align: right; }
+  .verdict { font-weight: 600; white-space: nowrap; }
+  .verdict.pass { color: var(--pass); } .verdict.warn { color: var(--warn); } .verdict.fail { color: var(--fail); }
+  .verdict::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+                     margin-right: 7px; background: currentColor; vertical-align: 1px; }
+  code { font: 13.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+         background: var(--tile); padding: 1px 5px; border-radius: 5px; }
+  .note { font-size: 14px; color: var(--ink2); margin-top: 6px; }
+  footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink2); }
+</style>
+</head>
+<body>
+<main>
+  <h1>KerasOps</h1>
+  <p class="lede">A 4B model, fine-tuned with Adaption AutoScientist, that writes the backend-agnostic fallback a Keras 3
+    op needs (<a href="https://github.com/keras-team/keras/issues/24167">keras#24167</a>). It is graded by
+    <strong>Keras's own tests</strong> on numpy, jax, mlx and openvino.</p>
+
+  <div class="buttons">
+    <a class="btn primary" href="https://www.kaggle.com/code/dhirajmatam/kerasops-verifier">Run the verifier (Kaggle notebook)</a>
+    <a class="btn" href="explorer.html">Browse every answer</a>
+    <a class="btn" href="https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora">Model</a>
+    <a class="btn" href="https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops">Dataset and results</a>
+    <a class="btn" href="https://github.com/Dhiraj099/kerasops">GitHub</a>
+    <a class="btn" href="https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b">Kaggle model</a>
+  </div>
+
+  <div class="figure">
+    <img src="headline.png" alt="Base Qwen3.5-4B vs KerasOps: held-out 8 to 91 of 103; real Keras ops 1 to 10 of 53, 13 with verified@8">
+  </div>
+
+  <h2>Results, one greedy answer per task</h2>
+  <table>
+    <thead><tr><th></th><th class="num">Held-out (103)</th><th class="num">Clean queue (32)</th><th class="num">All 53 Keras ops</th></tr></thead>
+    <tbody>
+      <tr><td>Base Qwen3.5-4B</td><td class="num">8</td><td class="num">0</td><td class="num">1</td></tr>
+      <tr><td><strong>KerasOps (run 3)</strong></td><td class="num"><strong>91</strong></td><td class="num"><strong>5</strong></td><td class="num"><strong>10</strong> (8 genuine)</td></tr>
+      <tr><td>KerasOps + verified@8 <span class="muted">(system result)</span></td><td class="num">–</td><td class="num">8</td><td class="num">13, all genuine</td></tr>
+      <tr><td>Untuned Qwen3.5-397B, as asked <span class="muted">(reference)</span></td><td class="num">16</td><td class="num">1</td><td class="num">1</td></tr>
+    </tbody>
+  </table>
+  <p class="note">A Keras op passes only if every Keras test for it passes on all 4 backends. Two of run 3's 10 pass
+    Keras's tests but are wrong, and two only call the native op; our verifier rejects all four, so 6 of the 10 pass
+    both. With its invented function paths fixed afterwards (post hoc), the 397B model passes 77 held-out and 18 Keras
+    ops. Every number, with intervals and paired tests:
+    <a href="https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md">docs/NUMBERS.md</a>.</p>
+
+  <h2>What the verifier catches</h2>
+  <p>Four cases from the <a href="https://www.kaggle.com/code/dhirajmatam/kerasops-verifier">Kaggle verifier notebook</a>
+    (Keras's tests and our test-blind verifier, on numpy and jax):</p>
+  <table>
+    <thead><tr><th>Fallback</th><th>Keras's tests</th><th>Verifier</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td><code>arccosh</code>, run 3's answer</td><td>14 of 14 pass</td><td>values differ from the native op (it uses log2, not ln)</td>
+          <td class="verdict warn">Keras's tests miss it</td></tr>
+      <tr><td><code>sinc</code>, run 3's answer</td><td>14 of 14 pass</td><td>accepts</td><td class="verdict pass">Pass</td></tr>
+      <tr><td><code>cross</code>, run 2a's answer</td><td>all pass</td><td>flags it: it calls the native op</td><td class="verdict warn">Not genuine</td></tr>
+      <tr><td><code>hypot</code>, deliberately broken</td><td>fail</td><td>rejects</td><td class="verdict fail">Fail</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Keras's only <code>arccosh</code> value test uses inputs ≤ 1, where log2 and the natural log agree at
+    the one point inside the domain (x = 1).</p>
+
+  <footer>
+    Individual entry by Dhiraj for the Adaption Adaptive Intelligence Challenge. AI tools (Claude, Gemini) were used under
+    his direction, as the model card describes. Apache-2.0. Keras pinned at <code>5c5480d</code>.
+  </footer>
+</main>
+</body>
+</html>

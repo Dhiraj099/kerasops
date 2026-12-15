@@ -12,6 +12,12 @@ short_description: Check a Keras op fallback with Keras's tests and a verifier
 
 # KerasOps Verifier
 
+> **Where to run it.** Hugging Face now needs a PRO subscription to host Gradio Spaces on free CPU, so this app is not
+> hosted. The same checks run free in the [verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier)
+> (`kaggle_verifier.ipynb`, which imports `verify_core.py` from this folder), or locally:
+> `pip install -r requirements.txt && python app.py`. The hosted Space is a static
+> [results explorer](https://huggingface.co/spaces/Bond789/kerasops).
+
 Paste a backend-agnostic `_<op>()` helper for a Keras op (or a full model answer with a ```python block)
 and the Space checks it the way the KerasOps evaluation does:
 

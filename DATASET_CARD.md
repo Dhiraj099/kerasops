@@ -28,7 +28,8 @@ Every synthetic training task and held-out task passed 5 automated verification 
 **Links:**
 - [Model on Hugging Face](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) (LoRA adapter) · [merged full weights](https://huggingface.co/Bond789/kerasops-qwen3.5-4b)
 - [Model on Kaggle](https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b) (variations `lora` and `merged`)
-- [Verifier Space](https://huggingface.co/spaces/Bond789/kerasops-verifier)
+- [Verifier notebook on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) · [results explorer (Space)](https://huggingface.co/spaces/Bond789/kerasops)
+- [Code on GitHub](https://github.com/Dhiraj099/kerasops)
 - [One-click Kaggle reproduction](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/kaggle_reproduce.ipynb)
 - Project overview: `PROJECT_README.md` in this repository (the code repository's `README.md`)
 
@@ -46,7 +47,8 @@ Every synthetic training task and held-out task passed 5 automated verification 
     (pre-registered), and 77/103 and 18/53 once its invented function paths are rewritten afterwards (post hoc;
     `REFERENCE_RESULT.md`, `docs/KERASOPS_BENCH.md`).
 - **Also released:**
-  - a Verifier Space (Keras's tests, the passthrough check and our test-blind verifier);
+  - a verifier notebook on Kaggle (`kaggle_verifier.ipynb`: Keras's tests, the passthrough check and our test-blind
+    verifier) and a static results explorer Space (`space_static/`);
   - KerasOps-Bench (`docs/KERASOPS_BENCH.md`): the evaluation as a reusable benchmark, with a leaderboard of all 6 models;
   - 5 Adaption Visualize charts and a row lookup;
   - a gated 300-row Adaptive Data pilot;

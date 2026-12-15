@@ -36,7 +36,8 @@ Order matters: results → final cards → audit → private upload → check �
    placeholder is left. Set the Kaggle model and notebook to Public.
 9. **Clean-room check, after everything is public (Dec 13–14), logged out / incognito:**
    - every link in README, MODEL_CARD and DATASET_CARD;
-   - the Space: the `arccosh` preset (Keras's tests pass, the verifier rejects it), run 3's `sinc` (passes) and
+   - the verifier notebook on Kaggle (`kaggle_verifier.ipynb`, saved with outputs, title "KerasOps Verifier"):
+     the `arccosh` case (Keras's tests pass, the verifier rejects it), run 3's `sinc` (passes) and
      run 2a's `cross` (flagged not genuine);
    - the merged weights load with `AutoModelForCausalLM` from the public repo;
    - `kaggle_reproduce.ipynb` in a fresh session with **no secrets attached and no private inputs**: it must

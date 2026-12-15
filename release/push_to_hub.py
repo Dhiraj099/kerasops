@@ -40,7 +40,7 @@ CODE_DIRS = ["scripts", "release"]
 NOTEBOOKS = ["kaggle_generate.ipynb", "kaggle_generate_r1.ipynb", "kaggle_generate_r2a.ipynb", "kaggle_generate_r2b.ipynb",
              "kaggle_generate_base9b.ipynb", "kaggle_reproduce.ipynb", "kaggle_release_adapter.ipynb",
              "kaggle_batch_hv2_4b.ipynb", "kaggle_batch_hv2_9b.ipynb", "kaggle_batch_r3.ipynb", "kaggle_verified8.ipynb",
-             "kaggle_repair.ipynb", "kaggle_publish.ipynb", "kaggle_model_upload.ipynb"]
+             "kaggle_repair.ipynb", "kaggle_publish.ipynb", "kaggle_model_upload.ipynb", "kaggle_verifier.ipynb"]
 
 
 def stage_dataset(tmp):
@@ -69,7 +69,7 @@ def stage_dataset(tmp):
         if p.exists():
             (out / f).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, out / f)
-    for d in ["explorer", "patches", "visualize", "upstream"]:
+    for d in ["explorer", "patches", "visualize", "upstream", "space", "space_static"]:
         if (ROOT / d).exists():
             shutil.copytree(ROOT / d, out / d, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"), dirs_exist_ok=True)
     for f in ["SELECTION_PROTOCOL.md", "SELECTION_PROTOCOL_ADDENDUM_2.md", "SELECTION_RESULT.md", "SELECTION_RESULT_2.md",
