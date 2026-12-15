@@ -5,7 +5,6 @@ license: apache-2.0
 language:
 - en
 tags:
-- keras
 - keras-3
 - backend-agnostic
 - code-generation

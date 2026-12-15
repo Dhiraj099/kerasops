@@ -14,6 +14,14 @@ tags:
 - adaption
 size_categories:
 - 1K<n<10K
+configs:
+- config_name: training_v4
+  data_files: data/adaption_sft_v4.csv
+  default: true
+- config_name: training_run4ad
+  data_files: data/adaption_sft_4ad.csv
+- config_name: heldout_v2
+  data_files: data/tasks_heldout_v2.jsonl
 ---
 
 # Keras 3 Backend-Agnostic Op Fallback Dataset (v2 → v4 + Eval v2 + Held-Out v1 & v2)
