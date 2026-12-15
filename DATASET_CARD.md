@@ -41,7 +41,7 @@ Every synthetic training task and held-out task passed 5 automated verification 
 - [Kaggle reproduction notebook](https://www.kaggle.com/code/dhirajmatam/kerasops-reproduce): a fresh run from the public release reproduced 5 of 32 on numpy + jax, the same 5 ops as recorded
 - Project overview: `PROJECT_README.md` in this repository (the code repository's `README.md`)
 
-![Base Qwen3.5-4B vs KerasOps: synthetic held-out 8 to 91 of 103; the 32 pre-registered headline Keras ops 0 to 5 with one greedy answer, 8 with verified@8 as a separate system result](docs/headline.png)
+![Base Qwen3.5-4B vs KerasOps: synthetic held-out 8 to 91 of 103; all 53 real Keras ops 1 to 10 with one greedy answer (p = 0.004), 13 with verified@8; the 32 pre-registered headline ops 0 to 5 (p = 0.06), 8 with verified@8, a separate system result](docs/headline.png)
 
 **At a glance:**
 - **Results:** training Qwen3.5-4B on v4 (run 3) moves held-out v2 from 8 to 91 of 103. On the 53 real Keras
@@ -59,9 +59,10 @@ Every synthetic training task and held-out task passed 5 automated verification 
 - **Also released:**
   - a verifier notebook on Kaggle (`kaggle_verifier.ipynb`: Keras's tests, the passthrough check and our test-blind
     verifier) and a static results explorer Space (`space_static/`);
-  - KerasOps-Bench (`docs/KERASOPS_BENCH.md`): the evaluation as a reusable benchmark, with a leaderboard of our 6 models plus 3 reference and control rows;
+  - KerasOps-Bench (`docs/KERASOPS_BENCH.md`): the evaluation as a reusable benchmark, with a leaderboard of our 6 models plus 4 reference, control and ablation rows;
   - 5 Adaption Visualize charts and a row lookup;
-  - a gated 300-row Adaptive Data pilot, and run 4-AD's 2,298 adapted rows (85% of changed-code rewrites verified;
+  - a gated 300-row Adaptive Data pilot, and Adaptive Data's rewrite of all 2,298 training rows for run 4-AD (85% of
+    changed-code rewrites verified;
     the ablation trained on them shows no significant difference from run 3);
   - 3 model-written Keras `.patch` files.
 
@@ -175,9 +176,10 @@ and we did not run it.
 - **Run 4-AD** (pre-registered in `SELECTION_PROTOCOL_ADDENDUM_6.md` before it ran): with Keras's function layout
   added to the blueprint and prompts left untouched, Adaptive Data adapted all 2,298 training rows. **1,778 of
   2,095 changed-code rewrites (85%) verify on 4 backends as written**, against 38% in the pilot below; rewrites
-  calling a nonexistent `backend.ops` function fell from 54.7% of rows to 0.2%. The 1,918 rows that pass
-  (`data/adaption_sft_4ad.csv`, with Adaptive Data's full output in `data/adaptive_4ad_0b4b7ef0.jsonl`) trained an
-  ablation adapter with AutoScientist. Graded exactly like run 3, it shows no significant difference from run 3
+  calling a nonexistent `backend.ops` function fell from 54.7% of rows to 0.2%. In all, 1,918 rewritten rows pass our checks (1,777 verified code changes and 141 rewrites of the spec text only);
+  with run 3's 2,298 rows they make the 4,216-row `training_run4ad` set (`data/adaption_sft_4ad.csv`; Adaptive
+  Data's full output is `data/adaptive_4ad_0b4b7ef0.jsonl`), which trained an ablation adapter with AutoScientist
+  (LoRA rank 64; run 3: 32). Graded exactly like run 3, it shows no significant difference from run 3
   (held-out v2 92 vs 91; the 53 ops 9 vs 10 strict, 7 vs 6 with our verifier; every paired p = 1), so run 3 stays
   the released model.
 
@@ -228,5 +230,5 @@ Keras's tests force the backend-agnostic path on, but every test backend also ha
   and mlx. This dropped 16 synthetic tasks during verification.
 - **Earlier release:** run 2a's patches are archived in `patches/run2a/`.
 
-**Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor: [GSoC 2025 final report](https://docs.google.com/document/d/1lSHaGIklScyBom974Uner6lNIJvKeXMZFCr_1YXhBgA/edit?usp=sharing); merged PRs keras-hub [#2290](https://github.com/keras-team/keras-hub/pull/2290) and [#2346](https://github.com/keras-team/keras-hub/pull/2346), keras-team/kinetic [#275](https://github.com/keras-team/kinetic/pull/275)), who conceived and directed the project, set the requirements for the 4-backend grading, verification gates, and pre-registered protocols, ran the Adaption and Kaggle jobs, and reviewed all results and releases. AI tools were used throughout under his direction (Claude Code for scripts, harness, grading runs, and documentation—carrying most git commits; Gemini for synthetic task batches, early prototypes, and reviews).
+**Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor: [GSoC 2025 final report](https://docs.google.com/document/d/1lSHaGIklScyBom974Uner6lNIJvKeXMZFCr_1YXhBgA/edit?usp=sharing); merged PRs keras-hub [#2290](https://github.com/keras-team/keras-hub/pull/2290) and [#2346](https://github.com/keras-team/keras-hub/pull/2346), keras-team/kinetic [#275](https://github.com/keras-team/kinetic/pull/275)), who conceived and directed the project, set the requirements for the 4-backend grading, verification gates, and pre-registered protocols, ran the Adaption and Kaggle jobs, and reviewed all results and releases. AI tools were used throughout under his direction (Claude Code for scripts, harness, grading runs, and documentation—carrying nearly all git commits; Gemini for synthetic task batches, early prototypes, and reviews).
 Dhiraj's accounts: Hugging Face `Bond789`, Kaggle `dhirajmatam`, GitHub `Dhiraj099`.

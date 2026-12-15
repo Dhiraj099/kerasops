@@ -64,7 +64,7 @@
   </div>
 
   <div class="figure">
-    <img src="headline.png" alt="Base Qwen3.5-4B vs KerasOps: synthetic held-out 8 to 91 of 103; the 32 pre-registered headline Keras ops 0 to 5 with one greedy answer, 8 with verified@8 as a separate system result">
+    <img src="headline.png" alt="Base Qwen3.5-4B vs KerasOps: synthetic held-out 8 to 91 of 103; all 53 real Keras ops 1 to 10 with one greedy answer (p = 0.004), 13 with verified@8; the 32 pre-registered headline ops 0 to 5 (p = 0.06), 8 with verified@8, a separate system result">
   </div>
 
   <h2>Results, one greedy answer per task</h2>
@@ -92,14 +92,14 @@
       <tr><td>Untuned Qwen3.5-397B, as asked <span class="muted">(pre-registered reference)</span></td><td class="num">16</td><td class="num">1</td><td class="num">1</td></tr>
       <tr><td>Qwen3.5-397B, function paths fixed afterwards <span class="muted">(post hoc)</span></td><td class="num">77</td><td class="num">12</td><td class="num">18</td></tr>
       <tr><td>Base Qwen3.5-4B, function paths fixed afterwards <span class="muted">(post hoc)</span></td><td class="num">39</td><td class="num">3</td><td class="num">5</td></tr>
-      <tr><td>Run 4-AD: + 1,918 verified Adaptive Data rewrites <span class="muted">(pre-registered ablation)</span></td><td class="num">92</td><td class="num">5</td><td class="num">9</td></tr>
+      <tr><td>Run 4-AD: + 1,918 checked Adaptive Data rewrites <span class="muted">(pre-registered ablation)</span></td><td class="num">92</td><td class="num">5</td><td class="num">9</td></tr>
     </tbody>
   </table>
   <p class="note">Prompted the same way, the 397B model fails mostly on Keras's internal function layout (calls such as
     <code>backend.ops.sqrt</code> that do not exist), so run 3 leads it 10 vs 1 on real ops. With only those paths fixed
     for it afterwards, it passes more real ops than run 3, while run 3 still leads on held-out. The same fix lifts the
     base 4B model to 39 held-out and 5 real ops: run 3 still leads by far on held-out (p ≈ 10⁻¹²), but its real-op lead
-    over the path-fixed base (7 vs 2) is not significant (p = 0.18). Training on 1,918 verified Adaptive Data rewrites
+    over the path-fixed base (7 vs 2) is not significant (p = 0.18). Training on 1,918 checked Adaptive Data rewrites
     (run 4-AD) made no significant difference against run 3. Every number, with intervals and paired tests:
     <a href="https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/blob/main/docs/NUMBERS.md">docs/NUMBERS.md</a>.</p>
 
@@ -121,7 +121,7 @@
 
   <footer>
     Individual entry by Dhiraj (Hugging Face <code>Bond789</code>, Kaggle <code>dhirajmatam</code>, GitHub <code>Dhiraj099</code>) for the Adaption Adaptive Intelligence Challenge. AI tools were used throughout under his direction:
-    Claude Code for scripts, harness, grading runs and documentation (most git commits); Gemini for synthetic task batches, early prototypes and reviews (details in the model card). Apache-2.0. Keras pinned at <code>5c5480d</code>.
+    Claude Code for scripts, harness, grading runs and documentation (nearly all git commits); Gemini for synthetic task batches, early prototypes and reviews (details in the model card). Apache-2.0. Keras pinned at <code>5c5480d</code>.
   </footer>
 </main>
 </body>

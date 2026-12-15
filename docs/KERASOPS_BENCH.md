@@ -33,7 +33,7 @@ keras-mlx@ccf75b0, keras-openvino@89acd6a.
 | Run 2b | data v3 | 86/103 | 89/128 | 12 | 11 | 9 |
 | Reference: qwen3.5-397b, as asked | untuned 397B-parameter mixture of experts; pre-registered, descriptive (addendum 5) | 16/103 | – | 1 | 1 | 1 |
 | Reference: qwen3.5-397b, function paths fixed afterwards (post hoc, not pre-registered) | descriptive (`REFERENCE_RESULT.md`) | 77/103 | – | 18 | 18 | 14 |
-| Run 4-AD: run 3's data + 1,918 verified Adaptive Data rewrites (Addendum 6; ablation) | pre-registered ablation (`SELECTION_PROTOCOL_ADDENDUM_6.md`): Adaptive Data in training; run 3 stays the released model | 92/103 | 94/128 | 9 | 8 | 7 |
+| Run 4-AD: run 3's data + 1,918 checked Adaptive Data rewrites (Addendum 6; ablation) | pre-registered ablation (`SELECTION_PROTOCOL_ADDENDUM_6.md`): Adaptive Data in training; run 3 stays the released model | 92/103 | 94/128 | 9 | 8 | 7 |
 | Base Qwen3.5-4B, function paths fixed afterwards (post hoc, not pre-registered) | descriptive (`POSTHOC_PLAN_2.md`): how much of run 3's gain is only knowing where functions live | 39/103 | – | 5 | 5 | 4 |
 
 - Rows are not ranked: the trained runs do not differ significantly from each other on either held-out set

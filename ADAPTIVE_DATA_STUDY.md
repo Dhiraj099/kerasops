@@ -117,17 +117,21 @@ every row (`runs/adaptive_4ad_check.*`). `scripts/build_4ad_data.py` prints the 
 | | Pilot (300 rows) | Run 4-AD (2,298 rows) |
 |---|---:|---:|
 | Changed-code rewrites that verify on 4 backends, as written | 107 of 281 (38%) | **1,778 of 2,095 (85%)** |
-| Rows whose rewrite calls a `backend.ops` function that does not exist | 164 of 300 (54.7%) | 4 of 2,298 (0.2%) |
+| Rows whose rewrite calls a `backend.ops` function that does not exist¹ | 164 of 300 (54.7%) | 4 of 2,298 (0.2%) |
 | Rows failing our prompt-integrity check | 119 of 300 (40%) | 0 (prompts untouched) |
 | Rows failing the format check | 1 | 6 |
 | Adaptive Data's own quality grade | D → A | C → A |
 
+¹ Counted over every code block by `scripts/count_invented_paths.py`: 164 pilot rows, of which 159 were rejected and 5 had no reference to check against. The pilot's other two counts measure different things: the checker classified 148 rejected rewrites with a nonexistent path as their failure (the other 11 were classified under a different failure), and the post-hoc fix changed 169 rows because it also rewrites paths written in the spec text.
+
 - By row kind, verified as written: repair 775 of 829, decompose 466 of 630, decompose_ref 537 of 636. The 317
   rejected rewrites fail on values (170), dtype promotion (119), gradients (11), JIT (9 + 3) or execution (5).
-- **Go:** 1,918 extra rows passed checks 2 and 3 (the bar was 200), so the training set is the 2,298 original
+- **Go:** 1,918 extra rows passed checks 2 and 3 (the bar was 200): 1,777 verified code changes and 141 rows whose
+  code is unchanged and only the spec text was rewritten. So the training set is the 2,298 original
   rows plus those 1,918, each with the original prompt and Adaptive Data's completion (`data/adaption_sft_4ad.csv`;
   Adaptive Data's full output is `data/adaptive_4ad_0b4b7ef0.jsonl`).
-- **Trained** with AutoScientist on run 3's settings: run `ab239356`, 2 of 3 rounds, rank 64
+- **Trained** with AutoScientist, launched with run 3's settings: run `ab239356`, 2 of 3 rounds. Its search chose
+  LoRA rank 64 (run 3: 32), so the ablation changes the data and the rank together
   (`runs/run4ad_adaption_result.json`).
 - **Evaluated exactly like run 3** (`scripts/grade_4ad.sh`; answers committed before grading). Paired exact
   McNemar tests against run 3 (run 3 only / run 4-AD only):
@@ -163,5 +167,5 @@ exist) from `backend.ops.numpy.multiply` (correct).
 The path-fix result makes this concrete: once Keras's private layout is fixed, 82% of the rewrites verify. A
 single mechanical check (does every called function exist?) run on Adaptive Data's output, or a short list of the
 target library's real function paths in the blueprint, would likely have flagged or prevented most of the rejected
-rewrites behind the 38% → 82% gap. We
-offer that as product feedback; we have not tested the blueprint change.
+rewrites behind the 38% → 82% gap. Run 4-AD (above) then tested the blueprint change, together with prompt
+rephrase and deduplication turned off: 85% of changed-code rewrites verified as written.

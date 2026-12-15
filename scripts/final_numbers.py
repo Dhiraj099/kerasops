@@ -287,7 +287,7 @@ def write_bench(out, tasks, per_task):
             if got:
                 refs.append(got[0]); rows.append(got[1])
     # SELECTION_PROTOCOL_ADDENDUM_6.md: run 4-AD, the Adaptive Data ablation (pre-registered; never a selection candidate)
-    got = ref_row("Run 4-AD: run 3's data + 1,918 verified Adaptive Data rewrites (Addendum 6; ablation)",
+    got = ref_row("Run 4-AD: run 3's data + 1,918 checked Adaptive Data rewrites (Addendum 6; ablation)",
                   "pre-registered ablation (`SELECTION_PROTOCOL_ADDENDUM_6.md`): Adaptive Data in training; run 3 stays the released model",
                   "r4ad", "results_r4ad_ops_strict.jsonl", "results_r4ad_hv2.jsonl", "completions_r4ad.jsonl",
                   "results_r4ad_heldout.jsonl")

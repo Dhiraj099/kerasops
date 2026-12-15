@@ -1,0 +1,7 @@
+stage,kind,verified,rejected,checkable,verified_pct
+"pilot, old blueprint (300 rows)",repair,68,36,104,65.4
+"pilot, old blueprint (300 rows)",decompose,23,64,87,26.4
+"pilot, old blueprint (300 rows)",decompose_ref,16,74,90,17.8
+"run 4-AD, Keras's layout in the blueprint (2,298 rows)",repair,775,54,829,93.5
+"run 4-AD, Keras's layout in the blueprint (2,298 rows)",decompose,466,164,630,74.0
+"run 4-AD, Keras's layout in the blueprint (2,298 rows)",decompose_ref,537,99,636,84.4

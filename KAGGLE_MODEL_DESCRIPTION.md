@@ -15,12 +15,12 @@ adapter: the same top prediction at 99.96% of 74,794 positions).
 **Keras-op results are graded by Keras's own test suite** on 4 backends: numpy, jax, mlx and openvino.
 Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (contract, values and dtypes on all 4 backends; gradients and JIT on jax).
 
-![Base Qwen3.5-4B vs KerasOps: synthetic held-out 8 to 91 of 103; the 32 pre-registered headline Keras ops 0 to 5 with one greedy answer, 8 with verified@8 as a separate system result](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/resolve/main/docs/headline.png)
+![Base Qwen3.5-4B vs KerasOps: synthetic held-out 8 to 91 of 103; all 53 real Keras ops 1 to 10 with one greedy answer (p = 0.004), 13 with verified@8; the 32 pre-registered headline ops 0 to 5 (p = 0.06), 8 with verified@8, a separate system result](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops/resolve/main/docs/headline.png)
 
 - **Real Keras ops:** one greedy answer passes every Keras test for **10 of 53 ops** (base model: 1; p = 0.004).
   On the pre-registered headline, the 32 ops with no upstream fallback, it passes 5 (base: 0; p = 0.06, not
   significant).
-- **It catches what Keras's tests miss:** our test-blind verifier rejects 2 of those 5 although Keras's tests pass
+- **Our verifier catches what Keras's tests miss:** our test-blind verifier rejects 2 of those 5 although Keras's tests pass
   them, such as an `arccosh` that uses log2. Sampling 8 answers and keeping one it accepts, the system passes 13
   of the 53 ops and abstains on 35.
 - **Synthetic held-out ops:** 8 → 91 of 103.
@@ -105,7 +105,7 @@ Run 3's answer reuses the zero-safe division pattern of a training row, `_sinhc`
 | Untuned Qwen3.5-397B, as asked *(pre-registered reference)* | 16 | 1 | 1 |
 | Untuned Qwen3.5-397B, function paths fixed afterwards *(post hoc)* | 77 | 12 | 18 (all genuine) |
 | Base Qwen3.5-4B, function paths fixed afterwards *(post hoc)* | 39 | 3 | 5 (all genuine) |
-| Run 4-AD: run 3's data + 1,918 verified Adaptive Data rewrites *(pre-registered ablation)* | 92 | 5 (4 genuine) | 9 (8 genuine) |
+| Run 4-AD: run 3's data + 1,918 checked Adaptive Data rewrites *(pre-registered ablation; LoRA rank 64)* | 92 | 5 (4 genuine) | 9 (8 genuine) |
 
 - **As asked, the 397B model scores like our base model on real ops.** Run 3 leads it 10 vs 1 on the 53 ops (p = 0.012) and 76 vs 1 on held-out (p ≈ 10⁻²¹). Most of its answers call `backend.ops` functions that do not exist, such as `backend.ops.sqrt` for `backend.ops.numpy.sqrt`: our prompt does not say where each function lives, and our training data teaches it.
 - **With only those paths rewritten for it afterwards, the 397B model passes more real ops than run 3** (18 vs 10; strict 13 vs 5, p = 0.096, not significant; genuine 13 vs 3, p = 0.021), while run 3 still leads on held-out (21 vs 7, p = 0.013). 6 of its 18 are merged ops it may have seen in pre-training. It is a mixture of experts (397B parameters, about 17B active), served by Adaption with up to 4,096 new tokens, against our 4B on a free T4 with 1,536.
@@ -146,7 +146,7 @@ Run 3's answer reuses the zero-safe division pattern of a training row, `_sinhc`
 - **Adaption tools:**
   - AutoScientist: 5 training runs (the fifth, run 4-AD, an Adaptive Data ablation), plus a pre-registered 27B attempt it refused;
   - Visualize: 5 charts of the training data and a row lookup;
-  - Adaptive Data: a pre-registered 300-row pilot, stopped by its gate because 40% of rows failed our prompt checks. Its code rewrites verified 38% as written. With Keras's function layout added to the blueprint (run 4-AD, pre-registered), 85% of 2,095 rewrites verify on 4 backends; an ablation adapter trained on them shows no significant difference from run 3 (held-out v2 92 vs 91, the 53 ops 9 vs 10).
+  - Adaptive Data: a pre-registered 300-row pilot, stopped by its gate because 40% of rows failed our prompt checks. Its code rewrites verified 38% as written. With Keras's function layout added to the blueprint and prompts left untouched (run 4-AD, pre-registered), 85% of 2,095 rewrites verify on 4 backends; an ablation adapter trained on them shows no significant difference from run 3 (held-out v2 92 vs 91, the 53 ops 9 vs 10).
   - Hosted inference: the pre-registered Qwen3.5-397B reference ran through Adaption's API.
 
 **Made with Adaption Visualize** from plain-language questions over our training data: how it grew from v2 to v4,
@@ -217,7 +217,7 @@ model = AutoModelForCausalLM.from_pretrained("Bond789/kerasops-qwen3.5-4b", torc
   while the full 4-backend grading runs on any CPU machine):
   https://www.kaggle.com/code/dhirajmatam/kerasops-reproduce
 
-**Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor: [GSoC 2025 final report](https://docs.google.com/document/d/1lSHaGIklScyBom974Uner6lNIJvKeXMZFCr_1YXhBgA/edit?usp=sharing); merged PRs keras-hub [#2290](https://github.com/keras-team/keras-hub/pull/2290) and [#2346](https://github.com/keras-team/keras-hub/pull/2346), keras-team/kinetic [#275](https://github.com/keras-team/kinetic/pull/275)), who conceived and directed the project, set the requirements for the 4-backend grading, verification gates, and pre-registered protocols, ran the Adaption and Kaggle jobs, and reviewed all results and releases. AI tools were used throughout under his direction (Claude Code for scripts, harness, grading runs, and documentation—carrying most git commits; Gemini for synthetic task batches, early prototypes, and reviews).
+**Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor: [GSoC 2025 final report](https://docs.google.com/document/d/1lSHaGIklScyBom974Uner6lNIJvKeXMZFCr_1YXhBgA/edit?usp=sharing); merged PRs keras-hub [#2290](https://github.com/keras-team/keras-hub/pull/2290) and [#2346](https://github.com/keras-team/keras-hub/pull/2346), keras-team/kinetic [#275](https://github.com/keras-team/kinetic/pull/275)), who conceived and directed the project, set the requirements for the 4-backend grading, verification gates, and pre-registered protocols, ran the Adaption and Kaggle jobs, and reviewed all results and releases. AI tools were used throughout under his direction (Claude Code for scripts, harness, grading runs, and documentation—carrying nearly all git commits; Gemini for synthetic task batches, early prototypes, and reviews).
 Dhiraj's accounts: Hugging Face `Bond789`, Kaggle `dhirajmatam`, GitHub `Dhiraj099`.
 
 License: Apache-2.0. Pinned: keras@5c5480d, keras-mlx@ccf75b0, keras-openvino@89acd6a.

@@ -1205,7 +1205,7 @@
    }
   },
   {
-   "label": "Run 4-AD: run 3's data + 1,918 verified Adaptive Data rewrites (Addendum 6; ablation)",
+   "label": "Run 4-AD: run 3's data + 1,918 checked Adaptive Data rewrites (Addendum 6; ablation)",
    "heldout_v2": [
     92,
     103

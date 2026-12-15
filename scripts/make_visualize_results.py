@@ -78,6 +78,23 @@ def main():
     assert c[("verified", "verified")] == 107 and c[("rejected", "verified")] == 124, c
     print("visualize/adaptive_data_yield.csv: 300 rows; 107 -> 231 verified")
 
+    # pilot (Addendum 3) vs run 4-AD (Addendum 6), as written, by row kind: changed-code rewrites that verify
+    def tally(path):
+        c = collections.Counter((r["kind"], st(r)) for r in jl(path))
+        return {k: (c[(k, "verified")], c[(k, "verified")] + c[(k, "rejected")]) for k in ("repair", "decompose", "decompose_ref")}
+    rows = []
+    for stage, path in (("pilot, old blueprint (300 rows)", R / "adaptive_pilot_check.jsonl"),
+                        ("run 4-AD, Keras's layout in the blueprint (2,298 rows)", R / "adaptive_4ad_check.jsonl")):
+        for kind, (v, n) in tally(path).items():
+            rows.append([stage, kind, v, n - v, n, round(100 * v / n, 1)])
+    with open(ROOT / "visualize/adaptive_data_yield_by_stage.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["stage", "kind", "verified", "rejected", "checkable", "verified_pct"])
+        w.writerows(rows)
+    tot = {s: sum(r[2] for r in rows if r[0] == s) for s in {r[0] for r in rows}}
+    assert sorted(tot.values()) == [107, 1778], tot
+    print("visualize/adaptive_data_yield_by_stage.csv:", tot)
+
 
 if __name__ == "__main__":
     main()
