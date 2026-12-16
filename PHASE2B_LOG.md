@@ -21,3 +21,21 @@
     win rates, and it is not one of our metrics.
   - As pre-registered, the adapter is evaluated and reported whatever it scores. The best round's
     hyperparameters will be recorded from the `wait` output when the adapter is downloaded.
+- **Dec 16, 15:00 IST: base 27B generation started** on one rented A100 PCIe 80 GB (vast.ai), from GitHub at
+  `0cacd18`: `scripts/vast_27b.py check` (2-task smoke test: code blocks, no thinking text), then `base`.
+  - Environment: torch 2.14.1+cu132, transformers 5.27.1, flash-linear-attention 0.6.1 (installed before `base`
+    started; causal-conv1d absent).
+  - The first `pip install` line had failed silently, so accelerate, peft, zstandard and adaption were missing.
+    The base job does not use them. They were installed alongside without restarting it: accelerate 1.16.0,
+    peft 0.22.0.
+  - Speed: about 8–10 minutes per batch of 8, so roughly 5–6 h for the 293 tasks.
+- **Dec 16, ~15:25 IST: fine-tuned 27B generation started on a second, identical A100** (same template), to run
+  in parallel instead of after the base. Well inside the Dec 17 10:00 IST cutoff.
+  - Pinned to machine 1's versions (transformers 5.27.1, fla 0.6.1, safetensors 0.8.0, accelerate 1.16.0,
+    peft 0.22.0), **except torch: 2.15.0+cu132**, which the template now ships.
+  - We kept it rather than downgrade torch mid-run (which risks the fla/Triton pairing). A minor torch version
+    can change greedy output in rare tokens. Both `runs/env_*.json` files record the exact environments.
+  - The adapter was downloaded on that machine with Dhiraj's key, which was then unset.
+  - **AutoScientist's best round** (`wait` output): 3 epochs, lr 1.5e-4, batch size max, LoRA r 32 / alpha 64 /
+    dropout 0.05 on `q,k,v,o,gate,up,down` projections, cosine schedule, warmup 0.1, `train_on_inputs` false.
+    Best win rate 0.4268.
