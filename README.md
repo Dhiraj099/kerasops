@@ -6,34 +6,36 @@
 
 Every new backend for Keras 3 (Apple MLX, Intel OpenVINO, new accelerators) has to implement hundreds of ops,
 unless each op has a *backend-agnostic fallback* built only from other Keras ops
-([keras-team/keras#24167](https://github.com/keras-team/keras/issues/24167)). KerasOps is a Qwen3.5-4B model, fine-tuned
-with Adaption AutoScientist, that writes those fallbacks. Each answer is spliced into Keras and graded by **Keras's
+([keras-team/keras#24167](https://github.com/keras-team/keras/issues/24167)). KerasOps fine-tunes open models with Adaption
+AutoScientist to write those fallbacks: a released Qwen3.5-4B model, and a separate Qwen3.6-27B tier. Each answer is spliced into Keras and graded by **Keras's
 own test suite** on numpy, jax, mlx and openvino.
 
-![Base Qwen3.5-4B vs KerasOps: synthetic held-out 8 to 91 of 103; all 53 real Keras ops 1 to 10 with one greedy answer (p = 0.004), 13 with verified@8; the 32 pre-registered headline ops 0 to 5 (p = 0.06), 8 with verified@8, a separate system result](docs/headline.png)
+**In one minute.** One greedy answer per op; an op passes only if *every* Keras test passes on all 4 backends.
 
-- **Real Keras ops:** one greedy answer passes every Keras test for **10 of 53 ops** (base model: 1; p = 0.004).
-  On the pre-registered headline, the 32 ops with no upstream fallback, it passes 5 (base: 0; p = 0.06, not
-  significant).
-- **Consistent across all 6 training runs** (4 data versions, 3 model sizes): each passes more of the 53 real
-  Keras ops than its own base model (7–18 vs 0–3; 6–16 counting only genuine fallbacks). Across all six, only
-  one op a base model passed is lost. Strict p ≤ 0.031 for every run; 5 of 6 survive a Bonferroni correction.
-  The runs share the same 53 ops, so this shows consistency, not independent replication. The released 4B
-  model was chosen by a pre-registered rule on synthetic held-out tasks, never on these.
-- **A fresh test found no gain:** on 9 ops that Keras merged after we froze the model (pre-registered; graded
-  by the maintainers' new tests), run 3 and the base model each pass 1, both only by calling the native op.
-  Pooled with the 53 ops, run 3's gain holds (2 → 11 of 62, p = 0.012). Run 4-AD, our Adaptive Data ablation,
-  passes 5 of the 9 (3 genuine; not significant).
-- **A pre-registered 27B tier is our best model on real ops:** 18 of the 53 (16 genuine; base Qwen3.6-27B: 3,
-  p = 0.0003), against run 3's 10. Our control shows what that gain is: the base 27B with only its function
-  paths fixed afterwards passes 17. Fine-tuning taught it Keras's layout and contract, not more of what the ops
-  compute. Adapter: [`Bond789/kerasops-qwen3.6-27b-lora`](https://huggingface.co/Bond789/kerasops-qwen3.6-27b-lora).
-- **Our verifier catches what Keras's tests miss:** our test-blind verifier rejects 2 of run 3's 5 clean-queue passes although
-  Keras's tests pass them, such as an `arccosh` that uses log2. Sampling 8 answers and keeping one it accepts, the system passes 13
-  of the 53 ops and abstains on 35.
-- **Synthetic held-out ops:** 8 → 91 of 103.
-- **Reported in full:** selection pre-registered in git, controls including an untuned 397B model, every answer
-  and grade released, negative results included.
+| Real Keras ops | Base model | Fine-tuned | Paired p |
+|---|---:|---:|---:|
+| **4B (released, run 3):** all 53 ops | 1 | **10** | 0.004 |
+| 4B: the 32 ops Keras still lacks a fallback for *(pre-registered headline)* | 0 | **5** | 0.06 |
+| **27B tier** *(pre-registered, separate)*: all 53 ops | 3 | **18** | 0.0003 |
+| 27B: the 32 ops Keras still lacks a fallback for | 1 | **10** | 0.012 |
+
+- **Graded the hard way.** For the real ops above there is no judge model and no answer key we wrote: Keras's own,
+  unmodified test suite decides. (On 103 synthetic held-out ops, graded by our own 5 checks on 4 backends:
+  8 → 91 for the 4B, 17 → 98 for the 27B.)
+- **The gain holds up, within limits we report.**
+  - All 6 of our training runs beat their own base model on the real ops (every p ≤ 0.031).
+  - **The base 27B with only its function paths fixed by hand passes 17.** So on real ops, fine-tuning teaches
+    Keras's layout and contract more than new knowledge of what each op computes.
+  - **A pre-registered fresh test found no gain for the 4B.** On 9 ops Keras merged after our freeze, it and its
+    base each pass 1.
+- **Our verifier catches what Keras's tests miss,** such as an `arccosh` that uses log2 and still passes all 14
+  of Keras's tests. Sampling 8 answers and keeping one the verifier accepts, the 4B passes 13 of the 53 and
+  abstains on 35.
+- **A real-world check:** run 3 wrote a `sinc` fallback on Dec 10. Four days later, a Keras maintainer opened a
+  PR with the same approach ([keras-team/keras#24627](https://github.com/keras-team/keras/pull/24627)). Our answer
+  passes all 26 of that PR's tests on all 4 backends.
+
+![Base Qwen3.5-4B vs KerasOps: synthetic held-out 8 to 91 of 103; all 53 real Keras ops 1 to 10 with one greedy answer (p = 0.004), 13 with verified@8; the 32 pre-registered headline ops 0 to 5 (p = 0.06), 8 with verified@8, a separate system result](docs/headline.png)
 
 **Try it:** [run the verifier on Kaggle](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) (about 5
 minutes on a free CPU) · [reproduce the results](https://www.kaggle.com/code/dhirajmatam/kerasops-reproduce) (about 25 minutes on a free T4; a fresh run from the public release reproduced 5 of 32 on numpy + jax, the same 5 ops as recorded) ·
@@ -43,16 +45,18 @@ minutes on a free CPU) · [reproduce the results](https://www.kaggle.com/code/dh
 |---|---|
 | Improvement over baseline | [Results](#results) and [Controls](#controls), with intervals and paired tests |
 | Dataset | [Dataset card](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops): 643 synthetic tasks, each run on 4 backends before any row was written; leakage-checked |
-| Real-world impact | [Keras patches](patches/INDEX.md) that apply to Keras master; [upstream notes](upstream/NOTES.md); [verifier notebook](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) |
+| Real-world impact | `sinc` matching a later maintainer PR ([upstream notes](upstream/NOTES.md)); [Keras patches](patches/INDEX.md) that apply to Keras master; [verifier notebook](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) |
 | Use of Adaption | [How Adaption was used](#how-adaption-was-used): AutoScientist, Visualize, an Adaptive Data study, hosted inference |
-| Open release | Adapter and merged weights on [Hugging Face](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) and [Kaggle](https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b); every completion and grade |
+| Open release | 4B adapter and merged weights on [Hugging Face](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) and [Kaggle](https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b); the [27B adapter](https://huggingface.co/Bond789/kerasops-qwen3.6-27b-lora); every completion and grade |
 
 ## Before and after: one real Keras op (`sinc`)
 The base model's answer imports a module that does not
 exist (`keras.src.dtypes`), so Keras fails to import and none of the 14 `sinc` tests can run. With its imports
 removed, it still fails 12 of the 14, because it calls `backend.constant`, which does not exist either. It also
 imports NumPy, which a backend-agnostic helper must not use. Run 3's answer passes all 14 on numpy, jax, mlx and
-openvino, and our verifier. It is released as a patch that applies cleanly to current Keras master (`patches/sinc.patch`).
+openvino, and our verifier. On Dec 14, four days after this answer was recorded, a Keras maintainer opened a
+`sinc` fallback PR ([#24627](https://github.com/keras-team/keras/pull/24627)) that takes the same approach. Run 3's
+answer passes all 26 of that PR's tests on the 4 backends (a post-hoc check; `upstream/NOTES.md`).
 
 ```python
 # Base Qwen3.5-4B (excerpt; comments ours)
