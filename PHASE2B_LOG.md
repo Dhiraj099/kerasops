@@ -64,3 +64,6 @@
   - **Fix:** machine 2 gets `kernels==0.19.2`, the version machine 1 runs with, so both use the same kernel path.
   - **What the batch size affects:** throughput and padding numerics only. Decoding stays greedy, and the batch
     size is recorded in each `runs/env_<tag>.json`. The 4B runs used batch 4.
+- **Correction, Dec 16 ~15:50 IST:** the base run's restarted environment (`runs/env_base27b.json`, 10:19:29 UTC)
+  shows **torch 2.15.0+cu132** on machine 1 too. The package install on machine 1 had upgraded torch. Both 27B
+  models therefore run on the same torch, transformers 5.27.1, fla 0.6.1 and batch 16 (machine 2 still to confirm).
