@@ -1,0 +1,28 @@
+{
+ "tag": "r27b",
+ "model": "Qwen/Qwen3.6-27B",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "gpu_count": 1,
+ "gpu_mem_gb": 85.1,
+ "capability": [
+  8,
+  0
+ ],
+ "torch": "2.15.0+cu132",
+ "cuda": "13.2",
+ "transformers": "5.27.1",
+ "peft": "0.22.0",
+ "python": "3.12.3",
+ "batch_size": 16,
+ "max_new_tokens": 1536,
+ "utc": "2026-12-16 10:26:58",
+ "kernels": {
+  "fla": true,
+  "causal_conv1d": false
+ },
+ "adapter_archive": "adapter_27b.tar",
+ "adapter_base_model": "togethercomputer/Qwen3.6-27B",
+ "lora_rank": 32,
+ "lora_alpha": 64,
+ "target_prefix": "base_model.model.model."
+}
