@@ -54,3 +54,13 @@
   - **Best round's hyperparameters:** LoRA r 32, alpha 64, dropout 0.05, on q/k/v/o/gate/up/down projections,
     3 epochs, lr 1.5e-4, cosine schedule, warmup 0.1, `train_on_inputs` false. This is the configuration run 3
     ended on, far from round 1's r 8 on q/v only.
+- **Dec 16, ~15:45 IST: batch size changed from 8 to 16 for both 27B models (a disclosed deviation from §3),**
+  decided from timing alone. At batch 8 the base model took 687 s per batch (8/284 at 687 s, 16 at 1,372 s, 24 at
+  2,058 s): about 7 h per model. That was too slow for the time and budget left. The base job was stopped at
+  24/284; those 24 answers were discarded unread, and the base run was restarted at batch 16. The fine-tuned run
+  had not produced any answer yet: its first two starts failed while loading the model.
+  - **First failure:** a newer `kernels` package refused to load hub kernels.
+  - **Second failure:** with `kernels` removed, transformers required a version in [0.19.1, 0.20.0).
+  - **Fix:** machine 2 gets `kernels==0.19.2`, the version machine 1 runs with, so both use the same kernel path.
+  - **What the batch size affects:** throughput and padding numerics only. Decoding stays greedy, and the batch
+    size is recorded in each `runs/env_<tag>.json`. The 4B runs used batch 4.
