@@ -83,6 +83,19 @@ Strict passes and native passthroughs:
 
 Exact two-sided McNemar. Largest strict p over the 5 runs: 0.031; 4 of 5 are below 0.01 (Bonferroni over 5 runs: 0.05/5 = 0.01). The runs share the same 53 ops, overlapping training data (4 data versions) and, for 4 of them, the same base model, so they show consistency across training runs; they are not independent replications.
 
+## Fresh test: 9 ops Keras merged after our Dec 7 pin (addendum 7; pre-registered)
+
+| Model | Strict (9) | Genuine (9) | Native passthroughs |
+|---|---:|---:|---|
+| Base 4B | 1 | 0 | isposinf |
+| Run 3 (selected) | 1 | 0 | searchsorted |
+| Run 4-AD | 5 | 3 | isin, searchsorted |
+| Base 9B | 0 | 0 | - |
+
+- r3 vs base4b: strict 1 -> 1 (p = 1); genuine 0 -> 0 (p = 1)
+- r4ad vs base4b: strict 1 -> 5 (p = 0.12); genuine 0 -> 3 (p = 0.25)
+- Pooled 53 + 9 = 62 ops, run 3 vs base 4B (pre-registered secondary): 2 -> 11 (p = 0.012)
+
 ## Large-model reference (addendum 5), run 4-AD (addendum 6) and base 4B with paths fixed (post-hoc plan 2); descriptive
 
 Paired comparisons are run 3 against each row (exact McNemar; 'r3 only' / 'ref only' = that row only).

@@ -20,6 +20,10 @@ own test suite** on numpy, jax, mlx and openvino.
   an op its base passed. Strict p ≤ 0.031 for every run and below 0.01 for 4 of 5. The runs share the same 53
   ops, so this shows consistency, not independent replication. The released model was chosen by a
   pre-registered rule on synthetic held-out tasks, never on these.
+- **A fresh test found no gain:** on 9 ops that Keras merged after we froze the model (pre-registered; graded
+  by the maintainers' new tests), run 3 and the base model each pass 1, both only by calling the native op.
+  Pooled with the 53 ops, run 3's gain holds (2 → 11 of 62, p = 0.012). Run 4-AD, our Adaptive Data ablation,
+  passes 5 of the 9 (3 genuine; not significant).
 - **Our verifier catches what Keras's tests miss:** our test-blind verifier rejects 2 of those 5 although Keras's tests pass
   them, such as an `arccosh` that uses log2. Sampling 8 answers and keeping one it accepts, the system passes 13
   of the 53 ops and abstains on 35.
@@ -112,6 +116,33 @@ KerasOps is a Qwen3.5-4B LoRA, trained with Adaption AutoScientist on 2,298 trai
 - clean queue (32), strict: 5 against 0 (p = 0.06, not significant at 0.05);
 - the verified@8 system: 13/53 (14.9–37.6%) against the base model's 1/53 with the same system; 12 against 0
   (p = 0.0005).
+
+### Fresh test: ops Keras merged after our freeze (pre-registered)
+After our Keras pin (Dec 7), Keras's maintainers merged fallbacks, with new tests, for 9 ops outside our 53: isin,
+isneginf, isposinf, isreal, kron, percentile, rot90, searchsorted and select. We pre-registered a test on them
+before any model answered them ([`SELECTION_PROTOCOL_ADDENDUM_7.md`](SELECTION_PROTOCOL_ADDENDUM_7.md)):
+- prompts built from the Dec 7 source;
+- one greedy answer per model;
+- graded on 4 backends with the maintainers' tests at Keras master `a228dc2`.
+
+The maintainers' own fallbacks pass all 9 under our harness.
+
+| | Strict (of 9) | Genuine (of 9) |
+|---|---:|---:|
+| Base Qwen3.5-4B | 1 (isposinf, native call) | 0 |
+| **Run 3 (selected)** | **1** (searchsorted, native call) | **0** |
+| Run 4-AD *(Adaptive Data ablation)* | 5 | 3 (isneginf, isposinf, isreal) |
+| Base Qwen3.5-9B | 0 | 0 |
+
+- **No gain for the selected model:** run 3 against base, 1 vs 1 (p = 1).
+- **Near misses:** run 3 passes 112 of 114 isin tests and 24 of 26 isposinf tests, and its percentile fails only
+  on mlx. None of these counts.
+- **Pooled with the 53 ops (pre-registered secondary):** base 2 → run 3 11 of 62 (p = 0.012).
+- **Run 4-AD:** 3 genuine against the base model's 0 (p = 0.25, not significant). By our pre-registered rule it
+  cannot replace run 3.
+- **Not run:** runs 1, 2a and 2b, because their unpublished adapters were not attached in the Kaggle session.
+
+Details: [`runs/fresh_report.md`](runs/fresh_report.md).
 
 ### Controls
 A much larger model, and fixing function paths afterwards (same prompts and grading; details in [`REFERENCE_RESULT.md`](REFERENCE_RESULT.md)).
@@ -298,7 +329,8 @@ prompt = json.loads(open("data/tasks_eval_v2.jsonl").readline())["prompt"]  # an
 
 ## Integrity
 - **Every model-selection and evaluation protocol was committed in git before the results it governs:**
-  `SELECTION_PROTOCOL.md`, then addenda 2 to 6, `PHASE2_SCALING_PROTOCOL.md` and `POSTHOC_PLAN_2.md`. The outcomes are recorded in
+  `SELECTION_PROTOCOL.md`, then addenda 2 to 7, `PHASE2_SCALING_PROTOCOL.md`, `PHASE2B_SCALING_PROTOCOL.md` (with
+  its addendum 1) and `POSTHOC_PLAN_2.md`. The outcomes are recorded in
   `SELECTION_RESULT.md`, `SELECTION_RESULT_2.md`, `REPAIR_RESULT.md` and `PHASE2_LOG.md`.
 - **Later additions are disclosed where they occur:**
   - the patch-release rule, added after an audit (`patches/INDEX.md`);
@@ -310,7 +342,8 @@ prompt = json.loads(open("data/tasks_eval_v2.jsonl").readline())["prompt"]  # an
   - the withdrawn `cross`, `arccosh` and `rgb_to_grayscale` patches;
   - the Adaptive Data gate;
   - repair@4;
-  - the refused 27B run.
+  - the refused 27B run;
+  - the fresh test: no gain for run 3 on 9 ops Keras merged after our freeze.
 - **History:** `docs/RESEARCH_LOG.md` (working log through Dec 9) and `RUN_COMPARISON.md`.
 
 **Authorship and tools.** Individual entry by Dhiraj (Keras/KerasHub contributor: [GSoC 2025 final report](https://docs.google.com/document/d/1lSHaGIklScyBom974Uner6lNIJvKeXMZFCr_1YXhBgA/edit?usp=sharing); merged PRs keras-hub [#2290](https://github.com/keras-team/keras-hub/pull/2290) and [#2346](https://github.com/keras-team/keras-hub/pull/2346), keras-team/kinetic [#275](https://github.com/keras-team/kinetic/pull/275)), who conceived and directed the project, set the requirements for the 4-backend grading, verification gates, and pre-registered protocols, ran the Adaption and Kaggle jobs, and reviewed all results and releases. AI tools were used throughout under his direction (Claude Code for scripts, harness, grading runs, and documentation—carrying nearly all git commits; Gemini for synthetic task batches, early prototypes, and reviews).

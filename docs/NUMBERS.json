@@ -1161,6 +1161,143 @@
    "precision": "2/2"
   }
  },
+ "fresh_test": {
+  "models": {
+   "base4b": {
+    "name": "Base 4B",
+    "strict": 1,
+    "genuine": 0,
+    "strict_6": 0,
+    "genuine_6": 0,
+    "passthrough": [
+     "fresh:isposinf"
+    ],
+    "per_op": {
+     "isin": false,
+     "isneginf": false,
+     "isposinf": true,
+     "isreal": false,
+     "kron": false,
+     "percentile": false,
+     "rot90": false,
+     "searchsorted": false,
+     "select": false
+    }
+   },
+   "r3": {
+    "name": "Run 3 (selected)",
+    "strict": 1,
+    "genuine": 0,
+    "strict_6": 1,
+    "genuine_6": 0,
+    "passthrough": [
+     "fresh:searchsorted"
+    ],
+    "per_op": {
+     "isin": false,
+     "isneginf": false,
+     "isposinf": false,
+     "isreal": false,
+     "kron": false,
+     "percentile": false,
+     "rot90": false,
+     "searchsorted": true,
+     "select": false
+    }
+   },
+   "r4ad": {
+    "name": "Run 4-AD",
+    "strict": 5,
+    "genuine": 3,
+    "strict_6": 3,
+    "genuine_6": 1,
+    "passthrough": [
+     "fresh:isin",
+     "fresh:searchsorted"
+    ],
+    "per_op": {
+     "isin": true,
+     "isneginf": true,
+     "isposinf": true,
+     "isreal": true,
+     "kron": false,
+     "percentile": false,
+     "rot90": false,
+     "searchsorted": true,
+     "select": false
+    }
+   },
+   "base9b": {
+    "name": "Base 9B",
+    "strict": 0,
+    "genuine": 0,
+    "strict_6": 0,
+    "genuine_6": 0,
+    "passthrough": [],
+    "per_op": {
+     "isin": false,
+     "isneginf": false,
+     "isposinf": false,
+     "isreal": false,
+     "kron": false,
+     "percentile": false,
+     "rot90": false,
+     "searchsorted": false,
+     "select": false
+    }
+   }
+  },
+  "pairs": [
+   {
+    "model": "r3",
+    "base": "base4b",
+    "strict": {
+     "n": 9,
+     "a": 1,
+     "b": 1,
+     "b_only": 1,
+     "a_only": 1,
+     "p_exact_mcnemar": 1.0
+    },
+    "genuine": {
+     "n": 9,
+     "a": 0,
+     "b": 0,
+     "b_only": 0,
+     "a_only": 0,
+     "p_exact_mcnemar": 1.0
+    }
+   },
+   {
+    "model": "r4ad",
+    "base": "base4b",
+    "strict": {
+     "n": 9,
+     "a": 1,
+     "b": 5,
+     "b_only": 4,
+     "a_only": 0,
+     "p_exact_mcnemar": 0.125
+    },
+    "genuine": {
+     "n": 9,
+     "a": 0,
+     "b": 3,
+     "b_only": 3,
+     "a_only": 0,
+     "p_exact_mcnemar": 0.25
+    }
+   }
+  ],
+  "pooled_62": {
+   "n": 62,
+   "a": 2,
+   "b": 11,
+   "b_only": 10,
+   "a_only": 1,
+   "p_exact_mcnemar": 0.0117
+  }
+ },
  "reference": [
   {
    "label": "Reference: qwen3.5-397b, as asked",

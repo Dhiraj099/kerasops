@@ -32,8 +32,10 @@ the hard way: each answer is spliced into Keras, and Keras's own tests run on nu
 Base model → ours, one greedy answer: all 53 real Keras ops 1 → 10 (p = 0.004); the pre-registered headline, the 32
 ops with no upstream fallback, 0 → 5 (p = 0.06), 2 of which our test-blind verifier rejects although Keras's tests
 pass them (an `arccosh` using log2); 103 synthetic held-out ops 8 → 91. The gain is consistent: each of our 5
-fine-tuned runs beats its base on the real ops (7–12 of 53, from 0–1; strict p ≤ 0.031, below 0.01 for 4). Sampling 8 answers and
-keeping one the verifier accepts, the system passes 13 of the 53 ops and abstains on 35.
+fine-tuned runs beats its base on the real ops (7–12 of 53, from 0–1; strict p ≤ 0.031, below 0.01 for 4). A
+pre-registered fresh test found no gain: on 9 ops Keras merged after our freeze, ours and the base each pass 1,
+both by calling the native op. Sampling 8 answers and keeping one the verifier accepts, the system passes 13 of
+the 53 ops and abstains on 35.
 
 Adaption: AutoScientist trained our runs; every synthetic training task was first verified on 4 backends, and
 Visualize charts that data. Adaptive Data rewrote all 2,298 training rows: with Keras's function layout in its
@@ -182,6 +184,10 @@ run's own training data, so they are not comparable across runs.
   - consistent across all 5 training runs (4 data versions, 2 model sizes): each beats its own base model on the
     53 ops (7–12 from 0–1, strict p ≤ 0.031 and below 0.01 for 4 of 5; genuine 6–11), and none fails an op its
     base passed. Same 53 ops, so consistency rather than independent replication (`docs/NUMBERS.md`);
+  - a pre-registered fresh test found no gain: on 9 ops Keras merged after our Dec 7 freeze, graded by the
+    maintainers' new tests, run 3 and the base model each pass 1, both only by calling the native op (0 genuine
+    each). Pooled with the 53 ops, base 2 → run 3 11 of 62 (p = 0.012). Run 4-AD passes 5, 3 genuine
+    (`SELECTION_PROTOCOL_ADDENDUM_7.md`, `runs/fresh_report.md`);
   - controls: run 3 leads an untuned 397B model as prompted (10 vs 1 real ops); with function paths fixed
     afterwards, the 397B model passes more real ops, and the same fix lifts our base model from 1 to 5
     (`REFERENCE_RESULT.md`);

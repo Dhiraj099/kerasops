@@ -75,6 +75,10 @@ on all 4 backends. Held-out synthetic ops have no Keras tests, so they are grade
   an op its base passed. Strict p ≤ 0.031 for every run and below 0.01 for 4 of 5. The runs share the same 53
   ops, so this shows consistency, not independent replication. The released model was chosen by a
   pre-registered rule on synthetic held-out tasks, never on these.
+- **A fresh test found no gain:** on 9 ops that Keras merged after we froze the model (pre-registered; graded
+  by the maintainers' new tests), run 3 and the base model each pass 1, both only by calling the native op.
+  Pooled with the 53 ops, run 3's gain holds (2 → 11 of 62, p = 0.012). Run 4-AD, our Adaptive Data ablation,
+  passes 5 of the 9 (3 genuine; not significant).
 - **Our verifier catches what Keras's tests miss:** our test-blind verifier rejects 2 of those 5 although Keras's tests pass
   them, such as an `arccosh` that uses log2. Sampling 8 answers and keeping one it accepts, the system passes 13
   of the 53 ops and abstains on 35.

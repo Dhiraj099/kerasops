@@ -249,6 +249,23 @@ def main():
           f"(Bonferroni over {len(rep_rows)} runs: 0.05/{len(rep_rows)} = 0.01). "
           "The runs share the same 53 ops, overlapping training data (4 data versions) and, for 4 of them, the same "
           "base model, so they show consistency across training runs; they are not independent replications."]
+    # Fresh test (SELECTION_PROTOCOL_ADDENDUM_7.md), recomputed by scripts/fresh_report.py from runs/results_fresh_*.
+    if (R / "fresh_report.json").exists():
+        import subprocess
+        subprocess.run([sys.executable, str(ROOT / "scripts/fresh_report.py")], check=True, capture_output=True)
+        fr = json.loads((R / "fresh_report.json").read_text())
+        out["fresh_test"] = fr
+        L += ["", "## Fresh test: 9 ops Keras merged after our Dec 7 pin (addendum 7; pre-registered)", "",
+              "| Model | Strict (9) | Genuine (9) | Native passthroughs |", "|---|---:|---:|---|"]
+        L += [f"| {m['name']} | {m['strict']} | {m['genuine']} | {', '.join(p.split(':')[1] for p in m['passthrough']) or '-'} |"
+              for m in fr["models"].values()]
+        L += [""] + [f"- {p['model']} vs {p['base']}: strict {p['strict']['a']} -> {p['strict']['b']} "
+                     f"(p = {p['strict']['p_exact_mcnemar']:.2g}); genuine {p['genuine']['a']} -> {p['genuine']['b']} "
+                     f"(p = {p['genuine']['p_exact_mcnemar']:.2g})" for p in fr["pairs"]]
+        if fr.get("pooled_62"):
+            q = fr["pooled_62"]
+            L += [f"- Pooled 53 + 9 = 62 ops, run 3 vs base 4B (pre-registered secondary): {q['a']} -> {q['b']} "
+                  f"(p = {q['p_exact_mcnemar']:.2g})"]
     (ROOT / "docs/NUMBERS.md").write_text("\n".join(L) + "\n")
     (ROOT / "docs/NUMBERS.json").write_text(json.dumps(out, indent=1))
     print("\n".join(L))
