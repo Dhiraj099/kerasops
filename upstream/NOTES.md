@@ -68,3 +68,15 @@ KerasOps project; it is not model output.
     - with run 3's log2 version swapped in, the new correctness test fails on the agnostic path.
   - **Choice:** the standalone test PR (section 1) is smaller and the likelier merge. This patch is the version
     for a fallback PR.
+
+## 4. Status, Dec 17
+
+- **Dec 16, ~23:30 IST:** Dhiraj opened section 1's test fix as
+  [keras-team/keras#24655](https://github.com/keras-team/keras/pull/24655), in his own words, with the AI
+  disclosure. The patch applied cleanly to that day's master.
+- **Keras's PR policy then moved it to draft automatically.** Every external PR must link a keras-team/keras
+  issue assigned to its author (`keras-team/shared-workflows`, `scripts/pr-approved-issue.js`), and #24167 is not
+  assigned to him.
+- **The fix the bot asks for:** open an issue for the change, have a maintainer approve and assign it, link it
+  with `Fixes #…`, then mark the PR ready for review. That needs a maintainer, so the cards say "awaiting
+  maintainer approval".

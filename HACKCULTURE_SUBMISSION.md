@@ -41,7 +41,7 @@ no gain for the 4B. On 103 synthetic held-out ops: 8 → 91 (4B), 17 → 98 (27B
 
 A real-world check: our 4B wrote a sinc fallback on Dec 10; four days later a Keras maintainer opened a PR with
 the same approach (#24627), and our answer passes all 26 of its tests. Our test-blind verifier catches what Keras's
-tests miss, such as an arccosh using log2.
+tests miss, such as an arccosh using log2; I have opened a fix for that Keras test upstream (keras-team/keras#24655).
 
 Adaption: AutoScientist trained all 6 runs (the 27B with platform general-diversity rows to meet its data floor);
 Visualize charts the verified training data. Adaptive Data rewrote all 2,298 training rows: with Keras's function

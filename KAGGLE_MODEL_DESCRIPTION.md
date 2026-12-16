@@ -38,7 +38,9 @@ genuine and 15 pass the verifier.
   - **A pre-registered fresh test found no gain for the 4B.** On 9 ops Keras merged after our freeze, run 3 and its
     base each pass 1, both only by calling the existing op. The 27B tier passes 2 genuinely (its base: 0).
 - **Our verifier catches what Keras's tests miss,** such as an `arccosh` that uses log2 and still passes all 14
-  of Keras's tests. With 8 samples per op, it accepts an answer for 18 of the 53 ops; 13 of those pass all of
+  of Keras's tests. That test only used inputs outside arccosh's domain; Dhiraj has opened a two-line fix upstream
+  ([keras-team/keras#24655](https://github.com/keras-team/keras/pull/24655), awaiting maintainer approval). With
+  8 samples per op, it accepts an answer for 18 of the 53 ops; 13 of those pass all of
   Keras's tests (the base 4B with the same system: 1). It abstains on the other 35.
 - **A real-world check:** run 3 wrote a `sinc` fallback on Dec 10 (released with the model's code unedited,
   `patches/sinc.patch`). Four days later, a Keras maintainer opened a PR with the same approach
