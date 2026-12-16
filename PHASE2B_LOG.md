@@ -39,3 +39,18 @@
   - **AutoScientist's best round** (`wait` output): 3 epochs, lr 1.5e-4, batch size max, LoRA r 32 / alpha 64 /
     dropout 0.05 on `q,k,v,o,gate,up,down` projections, cosine schedule, warmup 0.1, `train_on_inputs` false.
     Best win rate 0.4268.
+- **Dec 16, ~15:00 IST: generation started** on vast.ai, one A100 PCIe 80 GB per model, bf16, as committed
+  (`scripts/vast_27b.py`, repo at `0cacd18`; `PHASE2B_ADDENDUM_1.md` was public on GitHub before any 27B answer
+  existed). Training had finished, so the two models were run in parallel on two identical machines to fit the time.
+  - **Base 27B:** started about 15:00 IST. torch 2.14.1+cu132, transformers 5.27.1, flash-linear-attention 0.6.1
+    (installed before the job started), no causal-conv1d.
+  - **Fine-tuned 27B:** started about 15:27 IST on the second machine. Same versions except **torch 2.15.0+cu132**
+    (the image's default had moved). We did not reinstall: a torch minor version can change an occasional greedy
+    token but favours neither model. Each run's `runs/env_<tag>.json` records its environment.
+  - `accelerate 1.16.0` and `peft 0.22.0` were installed on both machines. The first install line had failed on
+    machine 1; the base job does not use either.
+- **Adapter downloaded** (`adaption_run.py wait`, Dec 16 ~15:27 IST): `succeeded`, 3/3 rounds, best win rate
+  0.4268.
+  - **Best round's hyperparameters:** LoRA r 32, alpha 64, dropout 0.05, on q/k/v/o/gate/up/down projections,
+    3 epochs, lr 1.5e-4, cosine schedule, warmup 0.1, `train_on_inputs` false. This is the configuration run 3
+    ended on, far from round 1's r 8 on q/v only.
