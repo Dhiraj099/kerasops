@@ -67,3 +67,11 @@
 - **Correction, Dec 16 ~15:50 IST:** the base run's restarted environment (`runs/env_base27b.json`, 10:19:29 UTC)
   shows **torch 2.15.0+cu132** on machine 1 too. The package install on machine 1 had upgraded torch. Both 27B
   models therefore run on the same torch, transformers 5.27.1, fla 0.6.1 and batch 16 (machine 2 still to confirm).
+- **Dec 16, 15:56 IST (10:26:58 UTC): fine-tuned 27B generation started** on machine 2 at batch 16, after
+  `kernels==0.19.2` was installed there. Its environment matches the base run: torch 2.15.0+cu132,
+  transformers 5.27.1, fla 0.6.1, no causal-conv1d. One difference: the GPU is an A100-SXM4-80GB, where
+  machine 1's is an A100 80GB PCIe (the same chip, compute capability 8.0).
+  - **Adapter check (`generate.py`):** 159,383,552 LoRA parameters; 256 of 256 `lora_B` tensors non-zero in the
+    file and in the loaded model. The adapter records its base as `togethercomputer/Qwen3.6-27B`, the same
+    pattern as our 4B adapters (`togethercomputer/Qwen3.5-4B`, loaded onto `Qwen/Qwen3.5-4B`).
+  - **Speed:** 16/284 at 243 s, 32/284 at 338 s. Its answers end well before the token limit.
