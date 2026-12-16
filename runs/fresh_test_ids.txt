@@ -1,0 +1,575 @@
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('bfloat16', 'bool')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('bfloat16', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('bool', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float16', 'bfloat16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float16', 'bool')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float16', 'float32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float16', 'int16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float16', 'int32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float16', 'int8')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float16', 'uint16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float16', 'uint32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float16', 'uint8')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float16', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float32', 'bfloat16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float32', 'bool')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float32', 'int16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float32', 'int32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float32', 'int8')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float32', 'uint16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float32', 'uint32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float32', 'uint8')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('float32', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('int16', 'bfloat16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('int16', 'bool')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('int16', 'int32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('int16', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('int32', 'bfloat16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('int32', 'bool')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('int32', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('int8', 'bfloat16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('int8', 'bool')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('int8', 'int16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('int8', 'int32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('int8', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint16', 'bfloat16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint16', 'bool')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint16', 'int16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint16', 'int32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint16', 'int8')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint16', 'uint32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint16', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint32', 'bfloat16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint32', 'bool')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint32', 'int16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint32', 'int32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint32', 'int8')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint32', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint8', 'bfloat16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint8', 'bool')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint8', 'int16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint8', 'int32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint8', 'int8')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint8', 'uint16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint8', 'uint32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_agnostic_('uint8', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('bfloat16', 'bool')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('bfloat16', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('bool', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float16', 'bfloat16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float16', 'bool')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float16', 'float32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float16', 'int16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float16', 'int32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float16', 'int8')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float16', 'uint16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float16', 'uint32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float16', 'uint8')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float16', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float32', 'bfloat16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float32', 'bool')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float32', 'int16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float32', 'int32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float32', 'int8')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float32', 'uint16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float32', 'uint32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float32', 'uint8')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('float32', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('int16', 'bfloat16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('int16', 'bool')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('int16', 'int32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('int16', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('int32', 'bfloat16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('int32', 'bool')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('int32', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('int8', 'bfloat16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('int8', 'bool')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('int8', 'int16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('int8', 'int32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('int8', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint16', 'bfloat16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint16', 'bool')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint16', 'int16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint16', 'int32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint16', 'int8')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint16', 'uint32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint16', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint32', 'bfloat16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint32', 'bool')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint32', 'int16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint32', 'int32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint32', 'int8')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint32', none)
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint8', 'bfloat16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint8', 'bool')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint8', 'int16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint8', 'int32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint8', 'int8')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint8', 'uint16')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint8', 'uint32')
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isin_backend_specific_('uint8', none)
+keras/src/ops/numpy_test.py::NumpyTwoInputOpsCorrectnessTest::test_isin_backend_agnostic
+keras/src/ops/numpy_test.py::NumpyTwoInputOpsCorrectnessTest::test_isin_backend_specific
+keras/src/ops/numpy_test.py::NumpyTwoInputOpsDynamicShapeTest::test_isin
+keras/src/ops/numpy_test.py::NumpyTwoInputOpsStaticShapeTest::test_isin
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_agnostic_bfloat16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_agnostic_bool
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_agnostic_float16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_agnostic_float32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_agnostic_int16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_agnostic_int32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_agnostic_int8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_agnostic_none
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_agnostic_uint16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_agnostic_uint32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_agnostic_uint8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_specific_bfloat16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_specific_bool
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_specific_float16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_specific_float32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_specific_int16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_specific_int32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_specific_int8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_specific_none
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_specific_uint16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_specific_uint32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isneginf_backend_specific_uint8
+keras/src/ops/numpy_test.py::NumpyOneInputOpsCorrectnessTest::test_isneginf_backend_agnostic
+keras/src/ops/numpy_test.py::NumpyOneInputOpsCorrectnessTest::test_isneginf_backend_specific
+keras/src/ops/numpy_test.py::NumpyOneInputOpsDynamicShapeTest::test_isneginf
+keras/src/ops/numpy_test.py::NumpyOneInputOpsStaticShapeTest::test_isneginf
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_agnostic_bfloat16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_agnostic_bool
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_agnostic_float16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_agnostic_float32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_agnostic_int16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_agnostic_int32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_agnostic_int8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_agnostic_none
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_agnostic_uint16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_agnostic_uint32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_agnostic_uint8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_specific_bfloat16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_specific_bool
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_specific_float16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_specific_float32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_specific_int16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_specific_int32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_specific_int8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_specific_none
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_specific_uint16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_specific_uint32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isposinf_backend_specific_uint8
+keras/src/ops/numpy_test.py::NumpyOneInputOpsCorrectnessTest::test_isposinf_backend_agnostic
+keras/src/ops/numpy_test.py::NumpyOneInputOpsCorrectnessTest::test_isposinf_backend_specific
+keras/src/ops/numpy_test.py::NumpyOneInputOpsDynamicShapeTest::test_isposinf
+keras/src/ops/numpy_test.py::NumpyOneInputOpsStaticShapeTest::test_isposinf
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_agnostic_bfloat16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_agnostic_bool
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_agnostic_float16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_agnostic_float32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_agnostic_int16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_agnostic_int32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_agnostic_int8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_agnostic_none
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_agnostic_uint16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_agnostic_uint32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_agnostic_uint8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_specific_bfloat16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_specific_bool
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_specific_float16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_specific_float32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_specific_int16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_specific_int32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_specific_int8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_specific_none
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_specific_uint16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_specific_uint32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_isreal_backend_specific_uint8
+keras/src/ops/numpy_test.py::NumpyOneInputOpsCorrectnessTest::test_isreal_backend_agnostic
+keras/src/ops/numpy_test.py::NumpyOneInputOpsCorrectnessTest::test_isreal_backend_specific
+keras/src/ops/numpy_test.py::NumpyOneInputOpsDynamicShapeTest::test_isreal
+keras/src/ops/numpy_test.py::NumpyOneInputOpsStaticShapeTest::test_isreal
+keras/src/ops/numpy_test.py::KronTest::test_dtype_argument
+keras/src/ops/numpy_test.py::KronTest::test_dtype_argument_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_eager
+keras/src/ops/numpy_test.py::KronTest::test_eager_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_eager_class
+keras/src/ops/numpy_test.py::KronTest::test_eager_class_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_floatx_bfloat16
+keras/src/ops/numpy_test.py::KronTest::test_floatx_bfloat16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_floatx_float16
+keras/src/ops/numpy_test.py::KronTest::test_floatx_float16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_floatx_python_float_bfloat16
+keras/src/ops/numpy_test.py::KronTest::test_floatx_python_float_bfloat16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_floatx_python_float_float16
+keras/src/ops/numpy_test.py::KronTest::test_floatx_python_float_float16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_functional_model
+keras/src/ops/numpy_test.py::KronTest::test_gradients
+keras/src/ops/numpy_test.py::KronTest::test_gradients_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bfloat16_bfloat16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bfloat16_bfloat16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bfloat16_float16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bfloat16_float16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bfloat16_float32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bfloat16_float32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bfloat16_float64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bfloat16_float64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_bfloat16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_bfloat16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_bool
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_bool_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_float16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_float16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_float32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_float32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_float64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_float64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_int16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_int16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_int32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_int32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_int64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_int64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_int8
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_int8_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_uint16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_uint16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_uint32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_uint32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_uint64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_uint64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_uint8
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_bool_uint8_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_float16_float16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_float16_float16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_float16_float32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_float16_float32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_float16_float64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_float16_float64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_float32_float32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_float32_float32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_float32_float64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_float32_float64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_float64_float64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_float64_float64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_bfloat16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_bfloat16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_float16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_float16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_float32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_float32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_float64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_float64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_int16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_int16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_int32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_int32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_int64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_int64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_uint16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_uint16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_uint32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_uint32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_uint64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_uint64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_uint8
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int16_uint8_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_bfloat16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_bfloat16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_float16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_float16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_float32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_float32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_float64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_float64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_int32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_int32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_int64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_int64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_uint16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_uint16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_uint32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_uint32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_uint64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_uint64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_uint8
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int32_uint8_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int64_bfloat16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int64_bfloat16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int64_float16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int64_float16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int64_float32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int64_float32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int64_float64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int64_float64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int64_int64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int64_int64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int64_uint16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int64_uint16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int64_uint32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int64_uint32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int64_uint64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int64_uint64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int64_uint8
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int64_uint8_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_bfloat16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_bfloat16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_float16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_float16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_float32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_float32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_float64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_float64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_int16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_int16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_int32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_int32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_int64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_int64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_int8
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_int8_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_uint16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_uint16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_uint32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_uint32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_uint64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_uint64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_uint8
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_int8_uint8_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint16_bfloat16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint16_bfloat16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint16_float16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint16_float16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint16_float32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint16_float32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint16_float64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint16_float64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint16_uint16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint16_uint16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint16_uint32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint16_uint32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint16_uint64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint16_uint64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint32_bfloat16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint32_bfloat16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint32_float16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint32_float16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint32_float32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint32_float32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint32_float64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint32_float64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint32_uint32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint32_uint32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint32_uint64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint32_uint64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint64_bfloat16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint64_bfloat16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint64_float16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint64_float16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint64_float32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint64_float32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint64_float64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint64_float64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint64_uint64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint64_uint64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint8_bfloat16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint8_bfloat16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint8_float16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint8_float16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint8_float32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint8_float32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint8_float64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint8_float64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint8_uint16
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint8_uint16_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint8_uint32
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint8_uint32_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint8_uint64
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint8_uint64_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint8_uint8
+keras/src/ops/numpy_test.py::KronTest::test_input_dtypes_uint8_uint8_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_input_variants
+keras/src/ops/numpy_test.py::KronTest::test_input_variants_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_jit
+keras/src/ops/numpy_test.py::KronTest::test_jit_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_bfloat16_left
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_bfloat16_left_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_bfloat16_right
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_bfloat16_right_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_bool_left
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_bool_left_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_bool_right
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_bool_right_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_float16_left
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_float16_left_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_float16_right
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_float16_right_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_float32_left
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_float32_left_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_float32_right
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_float32_right_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_float64_left
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_float64_left_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_float64_right
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_float64_right_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_int16_left
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_int16_left_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_int16_right
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_int16_right_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_int32_left
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_int32_left_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_int32_right
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_int32_right_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_int64_left
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_int64_left_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_int64_right
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_int64_right_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_int8_left
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_int8_left_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_int8_right
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_int8_right_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_uint16_left
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_uint16_left_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_uint16_right
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_uint16_right_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_uint32_left
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_uint32_left_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_uint32_right
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_uint32_right_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_uint64_left
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_uint64_left_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_uint64_right
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_uint64_right_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_uint8_left
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_uint8_left_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_uint8_right
+keras/src/ops/numpy_test.py::KronTest::test_python_scalar_types_uint8_right_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_serialization
+keras/src/ops/numpy_test.py::KronTest::test_symbolic_dynamic
+keras/src/ops/numpy_test.py::KronTest::test_symbolic_static
+keras/src/ops/numpy_test.py::KronTest::test_symbolic_static_backend_agnostic
+keras/src/ops/numpy_test.py::KronTest::test_tf_graph
+keras/src/ops/numpy_test.py::KronTest::test_tf_graph_backend_agnostic
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_agnostic_bfloat16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_agnostic_bool
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_agnostic_float16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_agnostic_float32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_agnostic_int16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_agnostic_int32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_agnostic_int8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_agnostic_none
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_agnostic_uint16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_agnostic_uint32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_agnostic_uint8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_specific_bfloat16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_specific_bool
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_specific_float16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_specific_float32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_specific_int16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_specific_int32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_specific_int8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_specific_none
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_specific_uint16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_specific_uint32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_percentile_backend_specific_uint8
+keras/src/ops/numpy_test.py::NumpyTwoInputOpsCorrectnessTest::test_percentile_backend_agnostic
+keras/src/ops/numpy_test.py::NumpyTwoInputOpsCorrectnessTest::test_percentile_backend_specific
+keras/src/ops/numpy_test.py::NumpyTwoInputOpsCorrectnessTest::test_percentile_in_tf_function_backend_agnostic
+keras/src/ops/numpy_test.py::NumpyTwoInputOpsCorrectnessTest::test_percentile_in_tf_function_backend_specific
+keras/src/ops/numpy_test.py::NumpyTwoInputOpsDynamicShapeTest::test_percentile
+keras/src/ops/numpy_test.py::NumpyTwoInputOpsStaticShapeTest::test_percentile
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_3d_operations_backend_agnostic_axes_0_1
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_3d_operations_backend_agnostic_axes_0_2
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_3d_operations_backend_agnostic_axes_1_2
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_3d_operations_backend_specific_axes_0_1
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_3d_operations_backend_specific_axes_0_2
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_3d_operations_backend_specific_axes_1_2
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_basic_rotation_backend_agnostic
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_basic_rotation_backend_specific
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_batched_non_square_rotation_backend_agnostic_3d_axes_0_2
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_batched_non_square_rotation_backend_agnostic_3d_axes_1_2
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_batched_non_square_rotation_backend_agnostic_4d_axes_1_3
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_batched_non_square_rotation_backend_agnostic_4d_axes_2_3
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_batched_non_square_rotation_backend_specific_3d_axes_0_2
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_batched_non_square_rotation_backend_specific_3d_axes_1_2
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_batched_non_square_rotation_backend_specific_4d_axes_1_3
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_batched_non_square_rotation_backend_specific_4d_axes_2_3
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_edge_conditions_backend_agnostic_negative_values
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_edge_conditions_backend_agnostic_single_column
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_edge_conditions_backend_agnostic_single_row
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_edge_conditions_backend_specific_negative_values
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_edge_conditions_backend_specific_single_column
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_edge_conditions_backend_specific_single_row
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_error_conditions_backend_agnostic_1D_array
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_error_conditions_backend_agnostic_duplicate_axes
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_error_conditions_backend_specific_1D_array
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_error_conditions_backend_specific_duplicate_axes
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_image_processing_backend_agnostic_batch_images
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_image_processing_backend_agnostic_single_image
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_image_processing_backend_specific_batch_images
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_image_processing_backend_specific_single_image
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_k_parameter_variations_backend_agnostic_k_0
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_k_parameter_variations_backend_agnostic_k_1
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_k_parameter_variations_backend_agnostic_k_2
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_k_parameter_variations_backend_agnostic_k_5
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_k_parameter_variations_backend_agnostic_k_6
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_k_parameter_variations_backend_agnostic_k_neg1
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_k_parameter_variations_backend_specific_k_0
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_k_parameter_variations_backend_specific_k_1
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_k_parameter_variations_backend_specific_k_2
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_k_parameter_variations_backend_specific_k_5
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_k_parameter_variations_backend_specific_k_6
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_k_parameter_variations_backend_specific_k_neg1
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_non_square_rotation_backend_agnostic
+keras/src/ops/numpy_test.py::NumPyTestRot90::test_non_square_rotation_backend_specific
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_agnostic_bfloat16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_agnostic_bool
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_agnostic_float16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_agnostic_float32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_agnostic_int16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_agnostic_int32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_agnostic_int8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_agnostic_none
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_agnostic_uint16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_agnostic_uint32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_agnostic_uint8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_specific_bfloat16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_specific_bool
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_specific_float16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_specific_float32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_specific_int16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_specific_int32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_specific_int8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_specific_none
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_specific_uint16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_specific_uint32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_rot90_backend_specific_uint8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_agnostic_bfloat16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_agnostic_bool
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_agnostic_float16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_agnostic_float32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_agnostic_int16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_agnostic_int32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_agnostic_int8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_agnostic_none
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_agnostic_uint16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_agnostic_uint32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_agnostic_uint8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_specific_bfloat16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_specific_bool
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_specific_float16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_specific_float32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_specific_int16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_specific_int32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_specific_int8
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_specific_none
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_specific_uint16
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_specific_uint32
+keras/src/ops/numpy_test.py::NumpyDtypeTest::test_searchsorted_backend_specific_uint8
+keras/src/ops/numpy_test.py::NumpyOneInputOpsCorrectnessTest::test_searchsorted_backend_agnostic
+keras/src/ops/numpy_test.py::NumpyOneInputOpsCorrectnessTest::test_searchsorted_backend_specific
+keras/src/ops/numpy_test.py::NumpyTwoInputOpsDynamicShapeTest::test_searchsorted
+keras/src/ops/numpy_test.py::NumpyTwoInputOpsStaticShapeTest::test_searchsorted
+keras/src/ops/numpy_test.py::NumpyOneInputOpsCorrectnessTest::test_select_backend_agnostic
+keras/src/ops/numpy_test.py::NumpyOneInputOpsCorrectnessTest::test_select_backend_specific

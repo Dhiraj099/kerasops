@@ -1,0 +1,37 @@
+[
+ [
+  "base4b",
+  "9/9 answers",
+  "OK"
+ ],
+ [
+  "r3",
+  "9/9 answers",
+  "OK"
+ ],
+ [
+  "r4ad",
+  "9/9 answers",
+  "OK"
+ ],
+ [
+  "r1",
+  "NOT RUN: adapter not available",
+  "run r1: need exactly one attached adapter whose name contains ['r1', 'da0f12cb']; found [] among []"
+ ],
+ [
+  "r2a",
+  "NOT RUN: adapter not available",
+  "run r2a: need exactly one attached adapter whose name contains ['r2a', '40f3b0b4']; found [] among []"
+ ],
+ [
+  "base9b",
+  "9/9 answers",
+  "OK"
+ ],
+ [
+  "r2b",
+  "NOT RUN: adapter not available",
+  "run r2b: need exactly one attached adapter whose name contains ['r2b', '21dffc53']; found [] among []"
+ ]
+]

@@ -1,0 +1,21 @@
+isin             sample=0 SYNTAX_ERROR
+isneginf         sample=0 tests= 26 -> test_failure numpy:2/26
+isposinf         sample=0 SYNTAX_ERROR
+isreal           sample=0 tests= 26 -> test_failure numpy:2/26
+kron             sample=0 SYNTAX_ERROR
+percentile       sample=0 SYNTAX_ERROR
+rot90            sample=0 SYNTAX_ERROR
+searchsorted     sample=0 SYNTAX_ERROR
+select           sample=0 SYNTAX_ERROR
+{
+ "n": 9,
+ "pass@1": 0.0,
+ "tests_pass_rate": 0.0,
+ "categories": {
+  "syntax_error": 7,
+  "test_failure": 2
+ },
+ "by_split": {
+  "eval_fresh": 0.0
+ }
+}
