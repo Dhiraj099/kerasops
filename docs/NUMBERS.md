@@ -91,6 +91,8 @@ Exact two-sided McNemar. Largest strict p over the 5 runs: 0.031; 4 of 5 are bel
 | Run 3 (selected) | 1 | 0 | searchsorted |
 | Run 4-AD | 5 | 3 | isin, searchsorted |
 | Base 9B | 0 | 0 | - |
+| 397B as asked | 0 | 0 | - |
+| 397B, paths fixed (post hoc) | 6 | 6 | - |
 
 - r3 vs base4b: strict 1 -> 1 (p = 1); genuine 0 -> 0 (p = 1)
 - r4ad vs base4b: strict 1 -> 5 (p = 0.12); genuine 0 -> 3 (p = 0.25)

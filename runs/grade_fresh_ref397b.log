@@ -1,0 +1,20 @@
+isposinf         sample=0 tests= 26 -> test_failure numpy:2/26
+isneginf         sample=0 tests= 26 -> test_failure numpy:2/26
+isreal           sample=0 tests= 26 -> test_failure numpy:2/26
+isin             sample=0 tests=114 -> test_failure numpy:2/114
+rot90            sample=0 tests= 66 -> test_failure numpy:6/66
+kron             sample=0 tests=261 -> test_failure numpy:0/251
+searchsorted     sample=0 tests= 26 -> test_failure numpy:2/24
+select           sample=0 tests=  2 -> test_failure numpy:0/2
+percentile       sample=0 tests= 28 -> test_failure numpy:2/26
+{
+ "n": 9,
+ "pass@1": 0.0,
+ "tests_pass_rate": 0.0,
+ "categories": {
+  "test_failure": 9
+ },
+ "by_split": {
+  "eval_fresh": 0.0
+ }
+}

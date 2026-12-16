@@ -1,0 +1,21 @@
+isposinf         sample=0 tests= 26 -> ok numpy:26/26 jax:26/26 mlx:26/26 openvino:26/26
+isneginf         sample=0 tests= 26 -> ok numpy:26/26 jax:26/26 mlx:26/26 openvino:26/26
+isreal           sample=0 tests= 26 -> ok numpy:26/26 jax:26/26 mlx:26/26 openvino:24/24
+isin             sample=0 tests=114 -> ok numpy:114/114 jax:114/114 mlx:114/114 openvino:114/114
+rot90            sample=0 tests= 66 -> ok numpy:66/66 jax:66/66 mlx:66/66 openvino:66/66
+kron             sample=0 tests=261 -> test_failure numpy:0/251
+searchsorted     sample=0 tests= 26 -> ok numpy:24/24 jax:24/24 mlx:24/24 openvino:24/24
+select           sample=0 tests=  2 -> test_failure numpy:0/2
+percentile       sample=0 tests= 28 -> test_failure numpy:2/26
+{
+ "n": 9,
+ "pass@1": 0.6666666666666666,
+ "tests_pass_rate": 0.6666666666666666,
+ "categories": {
+  "ok": 6,
+  "test_failure": 3
+ },
+ "by_split": {
+  "eval_fresh": 0.6666666666666666
+ }
+}

@@ -133,6 +133,8 @@ The maintainers' own fallbacks pass all 9 under our harness.
 | **Run 3 (selected)** | **1** (searchsorted, native call) | **0** |
 | Run 4-AD *(Adaptive Data ablation)* | 5 | 3 (isneginf, isposinf, isreal) |
 | Base Qwen3.5-9B | 0 | 0 |
+| Untuned Qwen3.5-397B, as asked *(reference)* | 0 | 0 |
+| Untuned Qwen3.5-397B, function paths fixed afterwards *(post hoc)* | 6 | 6 |
 
 - **No gain for the selected model:** run 3 against base, 1 vs 1 (p = 1).
 - **Near misses:** run 3 passes 112 of 114 isin tests and 24 of 26 isposinf tests, and its percentile fails only
@@ -140,6 +142,8 @@ The maintainers' own fallbacks pass all 9 under our harness.
 - **Pooled with the 53 ops (pre-registered secondary):** base 2 → run 3 11 of 62 (p = 0.012).
 - **Run 4-AD:** 3 genuine against the base model's 0 (p = 0.25, not significant). By our pre-registered rule it
   cannot replace run 3.
+- **The 397B shows the pattern seen on the 53 ops.** As asked it passes none, because it calls functions that do
+  not exist. With paths fixed it passes 6, all genuine. It knows these ops' semantics; our 4B model does not.
 - **Not run:** runs 1, 2a and 2b, because their unpublished adapters were not attached in the Kaggle session.
 
 Details: [`runs/fresh_report.md`](runs/fresh_report.md).

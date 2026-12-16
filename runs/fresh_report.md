@@ -2,17 +2,17 @@
 
 Graded at Keras master `a228dc2` with each op's pinned tests on numpy, jax, mlx and openvino. ✓ = strict pass, (p) = passes only by calling the native op (not genuine). select has only 2 tests, so a pass on it is weak evidence.
 
-| Op | Base 4B | Run 3 (selected) | Run 4-AD | Base 9B |
-|---|---|---|---|---|
-| isin | · | · | ✓ (p) | · |
-| isneginf † | · | · | ✓ | · |
-| isposinf † | ✓ (p) | · | ✓ | · |
-| isreal | · | · | ✓ | · |
-| kron | · | · | · | · |
-| percentile † | · | · | · | · |
-| rot90 | · | · | · | · |
-| searchsorted | · | ✓ (p) | ✓ (p) | · |
-| select | · | · | · | · |
+| Op | Base 4B | Run 3 (selected) | Run 4-AD | Base 9B | 397B as asked | 397B, paths fixed (post hoc) |
+|---|---|---|---|---|---|---|
+| isin | · | · | ✓ (p) | · | · | ✓ |
+| isneginf † | · | · | ✓ | · | · | ✓ |
+| isposinf † | ✓ (p) | · | ✓ | · | · | ✓ |
+| isreal | · | · | ✓ | · | · | ✓ |
+| kron | · | · | · | · | · | · |
+| percentile † | · | · | · | · | · | · |
+| rot90 | · | · | · | · | · | ✓ |
+| searchsorted | · | ✓ (p) | ✓ (p) | · | · | ✓ |
+| select | · | · | · | · | · | · |
 
 † named (never implemented) in run 3's training data: isneginf and isposinf as native calls, percentile in docstring text.
 
@@ -22,6 +22,8 @@ Graded at Keras master `a228dc2` with each op's pinned tests on numpy, jax, mlx 
 | Run 3 (selected) | 1 | 0 | 1 | 0 |
 | Run 4-AD | 5 | 3 | 3 | 1 |
 | Base 9B | 0 | 0 | 0 | 0 |
+| 397B as asked | 0 | 0 | 0 | 0 |
+| 397B, paths fixed (post hoc) | 6 | 6 | 4 | 4 |
 
 | Comparison | Strict: base -> model | p | Genuine: base -> model | p |
 |---|---:|---:|---:|---:|

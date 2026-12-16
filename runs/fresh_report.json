@@ -82,6 +82,44 @@
     "searchsorted": false,
     "select": false
    }
+  },
+  "ref397b": {
+   "name": "397B as asked",
+   "strict": 0,
+   "genuine": 0,
+   "strict_6": 0,
+   "genuine_6": 0,
+   "passthrough": [],
+   "per_op": {
+    "isin": false,
+    "isneginf": false,
+    "isposinf": false,
+    "isreal": false,
+    "kron": false,
+    "percentile": false,
+    "rot90": false,
+    "searchsorted": false,
+    "select": false
+   }
+  },
+  "ref397b_pathfix": {
+   "name": "397B, paths fixed (post hoc)",
+   "strict": 6,
+   "genuine": 6,
+   "strict_6": 4,
+   "genuine_6": 4,
+   "passthrough": [],
+   "per_op": {
+    "isin": true,
+    "isneginf": true,
+    "isposinf": true,
+    "isreal": true,
+    "kron": false,
+    "percentile": false,
+    "rot90": true,
+    "searchsorted": true,
+    "select": false
+   }
   }
  },
  "pairs": [
