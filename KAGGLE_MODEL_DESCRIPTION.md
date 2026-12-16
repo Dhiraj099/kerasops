@@ -33,8 +33,8 @@ Held-out synthetic ops have no Keras tests, so they are graded by our 5 checks (
   p = 0.0003), against run 3's 10. Our control shows what that gain is: the base 27B with only its function
   paths fixed afterwards passes 17. Fine-tuning taught it Keras's layout and contract, not more of what the ops
   compute. Adapter: [`Bond789/kerasops-qwen3.6-27b-lora`](https://huggingface.co/Bond789/kerasops-qwen3.6-27b-lora).
-- **Our verifier catches what Keras's tests miss:** our test-blind verifier rejects 2 of those 5 although Keras's tests pass
-  them, such as an `arccosh` that uses log2. Sampling 8 answers and keeping one it accepts, the system passes 13
+- **Our verifier catches what Keras's tests miss:** our test-blind verifier rejects 2 of run 3's 5 clean-queue passes although
+  Keras's tests pass them, such as an `arccosh` that uses log2. Sampling 8 answers and keeping one it accepts, the system passes 13
   of the 53 ops and abstains on 35.
 - **Synthetic held-out ops:** 8 → 91 of 103.
 - **Reported in full:** selection pre-registered in git, controls including an untuned 397B model, every answer
