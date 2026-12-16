@@ -1,0 +1,236 @@
+{
+ "models": {
+  "base27b": {
+   "heldout_v2": "17/103",
+   "heldout_v1": "21/128",
+   "strict": 3,
+   "genuine": 3,
+   "clean_queue": 1,
+   "clean_queue_genuine": 1,
+   "recent_gold": 2,
+   "verifier": 5,
+   "strict_and_verifier": 3,
+   "passthrough": [],
+   "causes": {
+    "invented API path": 28,
+    "cut off (rambling)": 14,
+    "passed": 3,
+    "wrong logic": 8
+   }
+  },
+  "base27b_pathfix": {
+   "heldout_v2": "43/103",
+   "heldout_v1": "60/128",
+   "strict": 17,
+   "genuine": 17,
+   "clean_queue": 11,
+   "clean_queue_genuine": 11,
+   "recent_gold": 5,
+   "verifier": 21,
+   "strict_and_verifier": 16,
+   "passthrough": [],
+   "causes": {
+    "wrong logic": 12,
+    "cut off (rambling)": 14,
+    "passed": 17,
+    "invented API path": 9,
+    "contract (Gate 1)": 1
+   }
+  },
+  "r27b": {
+   "heldout_v2": "98/103",
+   "heldout_v1": "111/128",
+   "strict": 18,
+   "genuine": 16,
+   "clean_queue": 10,
+   "clean_queue_genuine": 9,
+   "recent_gold": 6,
+   "verifier": 23,
+   "strict_and_verifier": 15,
+   "passthrough": [
+    "correlate",
+    "cross"
+   ],
+   "causes": {
+    "wrong logic": 29,
+    "passed": 18,
+    "invented API path": 5,
+    "cut off (rambling)": 1
+   }
+  },
+  "r3": {
+   "heldout_v2": "91/103",
+   "heldout_v1": "91/128",
+   "strict": 10,
+   "genuine": 8,
+   "clean_queue": 5,
+   "clean_queue_genuine": 5,
+   "recent_gold": 4,
+   "verifier": 10,
+   "strict_and_verifier": 6,
+   "passthrough": [
+    "arctanh",
+    "gcd"
+   ],
+   "causes": {
+    "wrong logic": 35,
+    "invented API path": 3,
+    "passed": 10,
+    "undefined name": 3,
+    "contract (Gate 1)": 1,
+    "cut off (rambling)": 1
+   }
+  }
+ },
+ "primary": {
+  "53 ops, strict": {
+   "n": 53,
+   "a": 3,
+   "b": 18,
+   "b_only": 16,
+   "a_only": 1,
+   "p_exact_mcnemar": 0.000275
+  },
+  "53 ops, genuine": {
+   "n": 53,
+   "a": 3,
+   "b": 16,
+   "b_only": 14,
+   "a_only": 1,
+   "p_exact_mcnemar": 0.000977
+  },
+  "Clean queue (32), strict": {
+   "n": 32,
+   "a": 1,
+   "b": 10,
+   "b_only": 10,
+   "a_only": 1,
+   "p_exact_mcnemar": 0.0117
+  },
+  "held-out v2": {
+   "n": 103,
+   "a": 17,
+   "b": 98,
+   "b_only": 81,
+   "a_only": 0,
+   "p_exact_mcnemar": 8.27e-25
+  },
+  "held-out v1": {
+   "n": 128,
+   "a": 21,
+   "b": 111,
+   "b_only": 92,
+   "a_only": 2,
+   "p_exact_mcnemar": 4.51e-25
+  }
+ },
+ "control": {
+  "53 ops, strict": {
+   "n": 53,
+   "a": 17,
+   "b": 18,
+   "b_only": 9,
+   "a_only": 8,
+   "p_exact_mcnemar": 1.0
+  },
+  "53 ops, genuine": {
+   "n": 53,
+   "a": 17,
+   "b": 16,
+   "b_only": 7,
+   "a_only": 8,
+   "p_exact_mcnemar": 1.0
+  },
+  "Clean queue (32), strict": {
+   "n": 32,
+   "a": 11,
+   "b": 10,
+   "b_only": 6,
+   "a_only": 7,
+   "p_exact_mcnemar": 1.0
+  },
+  "held-out v2": {
+   "n": 103,
+   "a": 43,
+   "b": 98,
+   "b_only": 55,
+   "a_only": 0,
+   "p_exact_mcnemar": 5.55e-17
+  },
+  "held-out v1": {
+   "n": 128,
+   "a": 60,
+   "b": 111,
+   "b_only": 54,
+   "a_only": 3,
+   "p_exact_mcnemar": 4.29e-13
+  }
+ },
+ "overlap_with_run3": {
+  "strict": {
+   "both": 7,
+   "only_27b": 11,
+   "only_run3": 3,
+   "neither": 32,
+   "p": 0.0574
+  },
+  "genuine": {
+   "both": 6,
+   "only_27b": 10,
+   "only_run3": 2,
+   "neither": 35,
+   "p": 0.0386
+  },
+  "strict + verifier": {
+   "both": 5,
+   "only_27b": 10,
+   "only_run3": 1,
+   "neither": 37,
+   "p": 0.0117
+  }
+ },
+ "win_rate_table": [
+  {
+   "run": "Run 1",
+   "win_rate": 0.6241,
+   "heldout_v2": "94/103",
+   "strict53": 7,
+   "genuine53": 6
+  },
+  {
+   "run": "Run 2a",
+   "win_rate": 0.6791,
+   "heldout_v2": "88/103",
+   "strict53": 12,
+   "genuine53": 9
+  },
+  {
+   "run": "Run 2b",
+   "win_rate": 0.6383,
+   "heldout_v2": "86/103",
+   "strict53": 12,
+   "genuine53": 11
+  },
+  {
+   "run": "Run 3",
+   "win_rate": 0.6602,
+   "heldout_v2": "91/103",
+   "strict53": 10,
+   "genuine53": 8
+  },
+  {
+   "run": "Run 4-AD",
+   "win_rate": 0.7343,
+   "heldout_v2": "92/103",
+   "strict53": 9,
+   "genuine53": 8
+  },
+  {
+   "run": "27B tier",
+   "win_rate": 0.4268,
+   "heldout_v2": "98/103",
+   "strict53": 18,
+   "genuine53": 16
+  }
+ ]
+}

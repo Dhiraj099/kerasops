@@ -15,7 +15,7 @@
   - idempotency key `kerasops-26501f3d-6b73-42f2-9719-c52cc4b45699-Qwen3.6-27B`.
 - **Dec 16, 07:37 IST: training finished** (`status`, pasted by Dhiraj at 13:55 IST): `succeeded`, 3 of 3 rounds,
   **best win rate 0.4268**, short of the 0.7 target. Created 22:38:17 UTC, completed 02:07:30 UTC (about 3.5 h);
-  download available. For comparison: run 3 reached 0.73 and run 4-AD 0.7343, both stopping after round 2.
+  download available. For comparison: run 3 reached 0.6602 and run 4-AD 0.7343, both stopping after round 2 (corrected Dec 16 ~20:00 IST: this line first said 0.73 for run 3).
   - The win rate is AutoScientist's own judged comparison against the base model on its held-out rows. Here
     those rows can include the general-diversity rows, so it is not directly comparable with the 4B runs'
     win rates, and it is not one of our metrics.
@@ -75,3 +75,12 @@
     file and in the loaded model. The adapter records its base as `togethercomputer/Qwen3.6-27B`, the same
     pattern as our 4B adapters (`togethercomputer/Qwen3.5-4B`, loaded onto `Qwen/Qwen3.5-4B`).
   - **Speed:** 16/284 at 243 s, 32/284 at 338 s. Its answers end well before the token limit.
+- **Dec 16, 16:40–19:25 IST: grading interrupted.** Grading of the fine-tuned 27B was started in the background
+  at 16:38 and stopped about two minutes later, when the session halted background jobs.
+  - Held-out v2 (103/103) and v1 (128/128) had finished; the 53 Keras ops had graded 6 of 53.
+  - Resumed at 19:12 with the grader's `--resume` (the 6 kept), after restoring the half-spliced worktree file.
+  - Nothing was regraded selectively: every task was graded once, by the committed scripts.
+- **Dec 16, ~19:22 IST: base 27B answers received** (284 + 9; batch 16, torch 2.15.0, A100 PCIe). Committed before
+  grading. Both machines destroyed after their zips were checked.
+- **Dec 16, ~20:00 IST: everything graded** as pre-registered. The report is `runs/phase2b_report.md`
+  (`scripts/phase2b_report.py`); the fresh ops are in `runs/fresh_report.md`.
