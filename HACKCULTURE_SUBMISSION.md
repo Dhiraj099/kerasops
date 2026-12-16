@@ -25,27 +25,31 @@
    `scripts/final_numbers.py`.
 
 ## Brief description (for the form)
-KerasOps is an open-weights Qwen3.5-4B model that writes Keras 3 backend-agnostic op fallbacks: the code each new
-backend (MLX, OpenVINO, new accelerators) otherwise needs, op by op, by hand (keras-team/keras#24167). It is graded
-the hard way: each answer is spliced into Keras, and Keras's own tests run on numpy, jax, mlx and openvino.
+KerasOps trains open models to write the code Keras 3 is missing on some backends: backend-agnostic op fallbacks,
+which each new backend (MLX, OpenVINO, new accelerators) otherwise needs op by op (keras-team/keras#24167). It is
+graded the hard way: each answer is spliced into Keras, and Keras's own unmodified tests run on numpy, jax, mlx and
+openvino.
 
-Base model → ours, one greedy answer: all 53 real Keras ops 1 → 10 (p = 0.004); the pre-registered headline, the 32
-ops with no upstream fallback, 0 → 5 (p = 0.06), 2 of which our test-blind verifier rejects although Keras's tests
-pass them (an `arccosh` using log2); 103 synthetic held-out ops 8 → 91. The gain is consistent: each of our 6
-fine-tuned runs beats its base on the real ops (strict p ≤ 0.031). A pre-registered 27B tier passes 18 of 53 (base
-3), though its base with function paths fixed by hand passes 17. A
-pre-registered fresh test found no gain: on 9 ops Keras merged after our freeze, ours and the base each pass 1,
-both by calling the native op. Sampling 8 answers and keeping one the verifier accepts, the system passes 13 of
-the 53 ops and abstains on 35.
+Base model → ours, one greedy answer on 53 real Keras ops:
+- the released Qwen3.5-4B: 1 → 10 (p = 0.004); on the pre-registered headline, the 32 ops Keras still lacks, 0 → 5
+  (p = 0.06);
+- a pre-registered Qwen3.6-27B tier: 3 → 18 (p = 0.0003).
 
-Adaption: AutoScientist trained our runs; every synthetic training task was first verified on 4 backends, and
-Visualize charts that data. Adaptive Data rewrote all 2,298 training rows: with Keras's function layout in its
-blueprint and prompts left untouched, 85% of 2,095 code rewrites verify on 4 backends (38% in an earlier pilot).
-A pre-registered ablation trained on run 3's data plus those rewrites, released as its own adapter, shows no
-significant difference from run 3 (held-out 92 vs 91, real ops 9 vs 10).
+All 6 of our training runs beat their base. Controls set the limits: base models with their function paths fixed
+by hand come close on real ops (27B: 17), and a pre-registered test on 9 ops Keras merged after our freeze found
+no gain for the 4B. On 103 synthetic held-out ops: 8 → 91 (4B), 17 → 98 (27B).
 
-Pre-registered, with negative results and controls (including a 397B model) reported. Open adapter and merged
-weights, data, code, and Kaggle verifier and reproduction notebooks.
+A real-world check: our 4B wrote a sinc fallback on Dec 10; four days later a Keras maintainer opened a PR with
+the same approach (#24627), and our answer passes all 26 of its tests. Our test-blind verifier catches what Keras's
+tests miss, such as an arccosh using log2.
+
+Adaption: AutoScientist trained all 6 runs (the 27B with platform general-diversity rows to meet its data floor);
+Visualize charts the verified training data. Adaptive Data rewrote all 2,298 training rows: with Keras's function
+layout in the blueprint, 85% of the code rewrites verify on 4 backends (38% in an earlier pilot); an ablation
+trained on them shows no significant difference from run 3.
+
+Pre-registered in git, every answer and grade released, negative results included. Open adapters, merged weights,
+data, code, and Kaggle verifier and reproduction notebooks.
 
 ## The baseline
 The task is tracked upstream in [keras-team/keras#24167](https://github.com/keras-team/keras/issues/24167). Untuned
