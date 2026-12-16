@@ -13,3 +13,11 @@
   - `max_iterations: 3`, `target_win_rate: 0.7`;
   - hyperparameters passed: only `train_on_inputs: false`, `training_type: lora` (AutoScientist derives the rest);
   - idempotency key `kerasops-26501f3d-6b73-42f2-9719-c52cc4b45699-Qwen3.6-27B`.
+- **Dec 16, 07:37 IST: training finished** (`status`, pasted by Dhiraj at 13:55 IST): `succeeded`, 3 of 3 rounds,
+  **best win rate 0.4268**, short of the 0.7 target. Created 22:38:17 UTC, completed 02:07:30 UTC (about 3.5 h);
+  download available. For comparison: run 3 reached 0.73 and run 4-AD 0.7343, both stopping after round 2.
+  - The win rate is AutoScientist's own judged comparison against the base model on its held-out rows. Here
+    those rows can include the general-diversity rows, so it is not directly comparable with the 4B runs'
+    win rates, and it is not one of our metrics.
+  - As pre-registered, the adapter is evaluated and reported whatever it scores. The best round's
+    hyperparameters will be recorded from the `wait` output when the adapter is downloaded.
