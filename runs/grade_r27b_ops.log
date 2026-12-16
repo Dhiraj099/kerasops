@@ -1,0 +1,70 @@
+skipping 231 completions not in data/tasks_eval_v2.jsonl (e.g. held-out tasks; grade those with heldout_eval.py)
+corrcoef         sample=0 tests= 25 -> test_failure numpy:23/25
+correlate        sample=0 tests=123 -> ok numpy:123/123 jax:123/123 mlx:123/123 openvino:123/123
+divide_no_nan    sample=0 tests=116 -> ok numpy:114/114 jax:116/116 mlx:116/116 openvino:114/114
+dstack           sample=0 tests=114 -> test_failure numpy:112/114
+empty_like       sample=0 tests= 24 -> ok numpy:24/24 jax:24/24 mlx:24/24 openvino:24/24
+exp2             sample=0 tests= 26 -> ok numpy:26/26 jax:26/26 mlx:26/26 openvino:26/26
+resume: 6 already graded in runs/results_r27b_ops.jsonl
+skipping 231 completions not in data/tasks_eval_v2.jsonl (e.g. held-out tasks; grade those with heldout_eval.py)
+fabs             sample=0 tests= 26 -> ok numpy:26/26 jax:26/26 mlx:26/26 openvino:26/26
+fliplr           sample=0 tests=  4 -> ok numpy:4/4 jax:4/4 mlx:4/4 openvino:4/4
+flipud           sample=0 tests=  4 -> test_failure numpy:4/4 jax:4/4 mlx:4/4 openvino:2/4
+gcd              sample=0 tests= 34 -> test_failure numpy:2/34
+geomspace        sample=0 tests= 76 -> test_failure numpy:74/76
+hamming          sample=0 tests= 28 -> test_failure numpy:26/28
+hanning          sample=0 tests= 28 -> test_failure numpy:22/28
+histogram        sample=0 tests= 20 -> test_failure numpy:4/16
+hypot            sample=0 tests=116 -> test_failure numpy:112/114
+i0               sample=0 SYNTAX_ERROR
+inner            sample=0 tests=114 -> test_failure numpy:96/114
+kaiser           sample=0 tests= 14 -> test_failure numpy:0/14
+lcm              sample=0 tests= 18 -> test_failure numpy:3/18
+ldexp            sample=0 tests= 69 -> test_failure numpy:68/69
+logaddexp2       sample=0 tests= 59 -> test_failure numpy:58/58 jax:58/59
+logspace         sample=0 tests= 51 -> ok numpy:51/51 jax:51/51 mlx:50/50 openvino:51/51
+nan_to_num       sample=0 tests= 12 -> test_failure numpy:11/12
+ptp              sample=0 tests= 14 -> ok numpy:13/13 jax:13/13 mlx:13/13 openvino:13/13
+sinc             sample=0 tests= 14 -> ok numpy:14/14 jax:14/14 mlx:14/14 openvino:14/14
+trace            sample=0 tests= 14 -> test_failure numpy:2/14
+trapezoid        sample=0 tests= 14 -> test_failure numpy:13/14
+tri              sample=0 tests= 12 -> ok numpy:12/12 jax:12/12 mlx:12/12 openvino:12/12
+tril             sample=0 tests= 17 -> test_failure numpy:13/15
+vander           sample=0 tests= 14 -> test_failure numpy:12/13
+vdot             sample=0 tests= 58 -> test_failure numpy:49/58
+logsumexp        sample=0 tests=  8 -> ok numpy:8/8 jax:8/8 mlx:8/8 openvino:8/8
+rsqrt            sample=0 tests= 12 -> ok numpy:12/12 jax:12/12 mlx:12/12 openvino:12/12
+cdist            sample=0 tests= 41 -> test_failure numpy:5/41
+rgb_to_grayscale sample=0 tests=  9 -> ok numpy:8/8 jax:8/8 mlx:8/8 openvino:8/8
+logaddexp        sample=0 tests= 59 -> test_failure numpy:57/58
+meshgrid         sample=0 tests= 14 -> test_failure numpy:12/13
+trunc            sample=0 tests= 14 -> test_failure numpy:13/14
+tensordot        sample=0 tests= 58 -> test_failure numpy:2/58
+triu             sample=0 tests= 16 -> test_failure numpy:2/15
+unravel_index    sample=0 tests=  9 -> ok numpy:9/9 jax:9/9 mlx:9/9 openvino:9/9
+count_nonzero    sample=0 tests= 14 -> ok numpy:14/14 jax:14/14 mlx:14/14 openvino:14/14
+cross            sample=0 tests= 58 -> ok numpy:58/58 jax:58/58 mlx:58/58 openvino:58/58
+digitize         sample=0 tests= 13 -> test_failure numpy:12/13
+arcsinh          sample=0 tests= 14 -> test_failure numpy:13/14
+arctanh          sample=0 tests= 14 -> ok numpy:14/14 jax:14/14 mlx:14/14 openvino:14/14
+arccosh          sample=0 tests= 14 -> test_failure numpy:13/14
+erfc             sample=0 tests=  7 -> ok numpy:7/7 jax:7/7 mlx:7/7 openvino:7/7
+pinv             sample=0 tests=  7 -> test_failure numpy:2/7
+lstsq            sample=0 tests=  4 -> test_failure numpy:0/4
+rgb_to_hsv       sample=0 tests= 10 -> test_failure numpy:5/9
+hsv_to_rgb       sample=0 tests= 10 -> test_failure numpy:8/9
+gaussian_blur    sample=0 tests= 11 -> test_failure numpy:3/11
+{
+ "n": 53,
+ "pass@1": 0.33962264150943394,
+ "tests_pass_rate": 0.33962264150943394,
+ "categories": {
+  "test_failure": 34,
+  "ok": 18,
+  "syntax_error": 1
+ },
+ "by_split": {
+  "eval_queue": 0.3333333333333333,
+  "eval_recent_gold": 0.35294117647058826
+ }
+}

@@ -1,0 +1,1 @@
+held-out pass@1: 60/128 = 46.9% | {'ok': 60, 'forward_mismatch': 48, 'exec_error': 2, 'autodiff_nan_or_error': 6, 'symbolic_or_jit_violation': 4, 'dtype_promotion_error': 7, 'jit_compile_error': 1}

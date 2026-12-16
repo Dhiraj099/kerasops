@@ -1,0 +1,22 @@
+isin             sample=0 tests=114 -> ok numpy:114/114 jax:114/114 mlx:114/114 openvino:114/114
+isneginf         sample=0 tests= 26 -> ok numpy:26/26 jax:26/26 mlx:26/26 openvino:26/26
+isposinf         sample=0 tests= 26 -> ok numpy:26/26 jax:26/26 mlx:26/26 openvino:26/26
+isreal           sample=0 tests= 26 -> test_failure numpy:2/26
+kron             sample=0 SYNTAX_ERROR
+percentile       sample=0 SYNTAX_ERROR
+rot90            sample=0 SYNTAX_ERROR
+searchsorted     sample=0 SYNTAX_ERROR
+select           sample=0 tests=  2 -> test_failure numpy:0/2
+{
+ "n": 9,
+ "pass@1": 0.3333333333333333,
+ "tests_pass_rate": 0.3333333333333333,
+ "categories": {
+  "ok": 3,
+  "test_failure": 2,
+  "syntax_error": 4
+ },
+ "by_split": {
+  "eval_fresh": 0.3333333333333333
+ }
+}

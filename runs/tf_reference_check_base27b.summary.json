@@ -1,0 +1,12 @@
+{
+ "n": 3,
+ "pass@1": 0.0,
+ "tests_pass_rate": 0.0,
+ "categories": {
+  "syntax_error": 1,
+  "test_failure": 2
+ },
+ "by_split": {
+  "eval_queue": 0.0
+ }
+}
