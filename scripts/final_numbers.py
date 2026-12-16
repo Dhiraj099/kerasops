@@ -222,10 +222,23 @@ def main():
         c4 = {c["task_id"]: c["raw_output"] for c in jl("completions_r4ad.jsonl") if c["task_id"] in tasks}
         pt4 = {t for t, ok in st4.items() if ok and native_passthrough(extract_code_and_spec(c4[t])[0], tasks[t]["op"])}
         runs.append(("Run 4-AD", "Base 4B", st4, pt4))
-    DATA_VERSION = {"Run 1": "v2", "Run 2a": "v3", "Run 2b": "v3", "Run 3": "v4", "Run 4-AD": "v4 + Adaptive Data"}
+    # 27B tier (PHASE2B_SCALING_PROTOCOL.md) against base Qwen3.6-27B, both graded like run 4-AD.
+    BASE_EXTRA = {}
+    if (R / "results_r27b_ops_strict.jsonl").exists() and (R / "results_base27b_ops_strict.jsonl").exists():
+        def _st_pt(tag):
+            st_ = {r["task_id"]: r["passed"] for r in jl(f"results_{tag}_ops_strict.jsonl") if r["task_id"] in tasks}
+            cc = {c["task_id"]: c["raw_output"] for c in jl(f"completions_{tag}.jsonl") if c["task_id"] in tasks}
+            return st_, {t for t, ok in st_.items() if ok and native_passthrough(extract_code_and_spec(cc[t])[0], tasks[t]["op"])}
+        BASE_EXTRA["Base 27B"] = _st_pt("base27b")
+        runs.append(("27B tier", "Base 27B") + _st_pt("r27b"))
+    DATA_VERSION = {"Run 1": "v2", "Run 2a": "v3", "Run 2b": "v3", "Run 3": "v4", "Run 4-AD": "v4 + Adaptive Data",
+                    "27B tier": "v4 + Adaptive Data + 5,784 general rows"}
     rep_rows = []
     for name, base, st_, pt in runs:
-        bst, bpt = per_task[base]["strict"], set(out["models"][base]["passthrough_passes"])
+        if base in BASE_EXTRA:
+            bst, bpt = BASE_EXTRA[base][0], set(BASE_EXTRA[base][1])
+        else:
+            bst, bpt = per_task[base]["strict"], set(out["models"][base]["passthrough_passes"])
         pr = paired(bst, st_)
         g_run = {t: ok and t not in pt for t, ok in st_.items()}
         g_base = {t: ok and t not in bpt for t, ok in bst.items()}
@@ -243,11 +256,12 @@ def main():
     L += [f"| {r['run']} | {r['data']} | {r['base']} | {r['base_strict']} -> {r['run_strict']} | {r['lost']} | "
           f"{r['p_exact_mcnemar']:.2g} | {r['base_genuine']} -> {r['run_genuine']} | {r['p_exact_mcnemar_genuine']:.2g} |"
           for r in rep_rows]
-    n_lt01 = sum(r["p_exact_mcnemar"] < 0.01 for r in rep_rows)
+    bonf = 0.05 / len(rep_rows)
+    n_bonf = sum(r["p_exact_mcnemar"] < bonf for r in rep_rows)
     L += ["", f"Exact two-sided McNemar. Largest strict p over the {len(rep_rows)} runs: "
-          f"{max(r['p_exact_mcnemar'] for r in rep_rows):.2g}; {n_lt01} of {len(rep_rows)} are below 0.01 "
-          f"(Bonferroni over {len(rep_rows)} runs: 0.05/{len(rep_rows)} = 0.01). "
-          "The runs share the same 53 ops, overlapping training data (4 data versions) and, for 4 of them, the same "
+          f"{max(r['p_exact_mcnemar'] for r in rep_rows):.2g}; {n_bonf} of {len(rep_rows)} are below the Bonferroni "
+          f"threshold for {len(rep_rows)} runs (0.05/{len(rep_rows)} = {bonf:.2g}). "
+          "The runs share the same 53 ops, overlapping training data and, for 4 of them, the same "
           "base model, so they show consistency across training runs; they are not independent replications."]
     # Fresh test (SELECTION_PROTOCOL_ADDENDUM_7.md), recomputed by scripts/fresh_report.py from runs/results_fresh_*.
     if (R / "fresh_report.json").exists():

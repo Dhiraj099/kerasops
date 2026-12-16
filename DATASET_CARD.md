@@ -167,10 +167,11 @@ synthetic tasks and 36 from the gold helpers.
 - fewer near-copy repairs;
 - verified answers sampled from the model.
 
-**Size is the scaling limit.** A pre-registered 27B run on this exact data was refused by AutoScientist:
-27–35B models need at least 10,000 rows (`PHASE2_LOG.md`). Reaching that without lowering the verification bar
-needs about 2,280 more verified tasks. The only larger model it accepted, gpt-oss-20b, is a different family,
-and we did not run it.
+**Scaling.** A pre-registered 27B run on this exact data was refused by AutoScientist: 27–35B models need at
+least 10,000 rows (`PHASE2_LOG.md`). A second, pre-registered 27B run (`PHASE2B_SCALING_PROTOCOL.md`) trained on
+the 4,216 rows of `training_run4ad` plus 5,784 platform general-diversity rows; domain augmentation rows stayed at 0.
+It passes 18 of the 53 Keras ops (base 3), though the base with its function paths fixed passes 17
+(`runs/phase2b_report.md`).
 
 ## Adaptive Data (`ADAPTIVE_DATA_STUDY.md`)
 - **Run 4-AD** (pre-registered in `SELECTION_PROTOCOL_ADDENDUM_6.md` before it ran): with Keras's function layout

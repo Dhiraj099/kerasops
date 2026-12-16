@@ -926,6 +926,23 @@
     "passthrough_passes": [
      "queue:cross"
     ]
+   },
+   {
+    "run": "27B tier",
+    "data": "v4 + Adaptive Data + 5,784 general rows",
+    "base": "Base 27B",
+    "base_strict": 3,
+    "run_strict": 18,
+    "gained": 16,
+    "lost": 1,
+    "p_exact_mcnemar": 0.000275,
+    "base_genuine": 3,
+    "run_genuine": 16,
+    "p_exact_mcnemar_genuine": 0.000977,
+    "passthrough_passes": [
+     "gold:correlate",
+     "queue:cross"
+    ]
    }
   ]
  },
@@ -1283,6 +1300,67 @@
      "searchsorted": true,
      "select": false
     }
+   },
+   "base27b": {
+    "name": "Base 27B",
+    "strict": 0,
+    "genuine": 0,
+    "strict_6": 0,
+    "genuine_6": 0,
+    "passthrough": [],
+    "per_op": {
+     "isin": false,
+     "isneginf": false,
+     "isposinf": false,
+     "isreal": false,
+     "kron": false,
+     "percentile": false,
+     "rot90": false,
+     "searchsorted": false,
+     "select": false
+    }
+   },
+   "base27b_pathfix": {
+    "name": "Base 27B, paths fixed (post hoc)",
+    "strict": 3,
+    "genuine": 3,
+    "strict_6": 1,
+    "genuine_6": 1,
+    "passthrough": [],
+    "per_op": {
+     "isin": true,
+     "isneginf": true,
+     "isposinf": true,
+     "isreal": false,
+     "kron": false,
+     "percentile": false,
+     "rot90": false,
+     "searchsorted": false,
+     "select": false
+    }
+   },
+   "r27b": {
+    "name": "27B tier",
+    "strict": 5,
+    "genuine": 2,
+    "strict_6": 3,
+    "genuine_6": 2,
+    "passthrough": [
+     "fresh:isneginf",
+     "fresh:isposinf",
+     "fresh:searchsorted"
+    ],
+    "per_op": {
+     "isin": false,
+     "isneginf": true,
+     "isposinf": true,
+     "isreal": true,
+     "kron": false,
+     "percentile": false,
+     "rot90": false,
+     "searchsorted": true,
+     "select": true
+    }
    }
   },
   "pairs": [
@@ -1324,6 +1402,26 @@
      "b_only": 3,
      "a_only": 0,
      "p_exact_mcnemar": 0.25
+    }
+   },
+   {
+    "model": "r27b",
+    "base": "base27b",
+    "strict": {
+     "n": 9,
+     "a": 0,
+     "b": 5,
+     "b_only": 5,
+     "a_only": 0,
+     "p_exact_mcnemar": 0.0625
+    },
+    "genuine": {
+     "n": 9,
+     "a": 0,
+     "b": 2,
+     "b_only": 2,
+     "a_only": 0,
+     "p_exact_mcnemar": 0.5
     }
    }
   ],

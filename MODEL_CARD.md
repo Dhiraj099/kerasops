@@ -70,15 +70,19 @@ on all 4 backends. Held-out synthetic ops have no Keras tests, so they are grade
 - **Real Keras ops:** one greedy answer passes every Keras test for **10 of 53 ops** (base model: 1; p = 0.004).
   On the pre-registered headline, the 32 ops with no upstream fallback, it passes 5 (base: 0; p = 0.06, not
   significant).
-- **Consistent across all 5 training runs** (4 data versions, 2 model sizes): each passes more of the 53 real
-  Keras ops than its own base model (7–12 vs 0–1; 6–11 vs 0–1 counting only genuine fallbacks), and none fails
-  an op its base passed. Strict p ≤ 0.031 for every run and below 0.01 for 4 of 5. The runs share the same 53
-  ops, so this shows consistency, not independent replication. The released model was chosen by a
-  pre-registered rule on synthetic held-out tasks, never on these.
+- **Consistent across all 6 training runs** (4 data versions, 3 model sizes): each passes more of the 53 real
+  Keras ops than its own base model (7–18 vs 0–3; 6–16 counting only genuine fallbacks). Across all six, only
+  one op a base model passed is lost. Strict p ≤ 0.031 for every run; 5 of 6 survive a Bonferroni correction.
+  The runs share the same 53 ops, so this shows consistency, not independent replication. The released 4B
+  model was chosen by a pre-registered rule on synthetic held-out tasks, never on these.
 - **A fresh test found no gain:** on 9 ops that Keras merged after we froze the model (pre-registered; graded
   by the maintainers' new tests), run 3 and the base model each pass 1, both only by calling the native op.
   Pooled with the 53 ops, run 3's gain holds (2 → 11 of 62, p = 0.012). Run 4-AD, our Adaptive Data ablation,
   passes 5 of the 9 (3 genuine; not significant).
+- **A pre-registered 27B tier is our best model on real ops:** 18 of the 53 (16 genuine; base Qwen3.6-27B: 3,
+  p = 0.0003), against run 3's 10. Our control shows what that gain is: the base 27B with only its function
+  paths fixed afterwards passes 17. Fine-tuning taught it Keras's layout and contract, not more of what the ops
+  compute. Adapter: [`Bond789/kerasops-qwen3.6-27b-lora`](https://huggingface.co/Bond789/kerasops-qwen3.6-27b-lora).
 - **Our verifier catches what Keras's tests miss:** our test-blind verifier rejects 2 of those 5 although Keras's tests pass
   them, such as an `arccosh` that uses log2. Sampling 8 answers and keeping one it accepts, the system passes 13
   of the 53 ops and abstains on 35.
@@ -184,8 +188,8 @@ Run 3's answer reuses the zero-safe division pattern of a training row, `_sinhc`
   - the code on [GitHub](https://github.com/Dhiraj099/kerasops);
   - a [Kaggle reproduction notebook](https://www.kaggle.com/code/dhirajmatam/kerasops-reproduce): a fresh run from the public release reproduced 5 of 32 on numpy + jax, the same 5 ops as recorded.
 - **Adaption:**
-  - AutoScientist trained this adapter (run 3), one of 5 runs in all (the fifth, run 4-AD, an Adaptive Data
-    ablation), plus a refused 27B attempt;
+  - AutoScientist trained this adapter (run 3), one of 6 runs in all (run 4-AD, an Adaptive Data ablation; and a
+    pre-registered 27B tier);
   - Visualize: 5 charts of the final training data and a row lookup;
   - a pre-registered Adaptive Data pilot was stopped by its gate (40% of rows failed our prompt checks); its code
     rewrites verified 38% as written. With Keras's function layout added to the blueprint and prompts left untouched (run 4-AD,
@@ -381,14 +385,15 @@ op on all 4 backends, with the agnostic flag at its default and forced on, with 
   - clean queue: the 9B was 1 strict op higher (7 vs 6), and 2 genuine (7 vs 5);
   - all 53: tied at 12 strict, and 2 genuine higher (11 vs 9);
   - held-out: lower on both sets.
-- **27B.** A pre-registered 27B run on run 3's exact data (`PHASE2_SCALING_PROTOCOL.md`) was refused by
-  AutoScientist before any run was created. Qwen3.6-27B, Qwen3.6-35B-A3B, Gemma-4-31B and Nemotron-30B all need
-  at least 10,000 training rows; our dataset has 2,298 (`PHASE2_LOG.md`).
-  - The only larger model accepted, gpt-oss-20b, is a different family, so we did not run it.
-  - Addendum 2 had said there would be no further training run after run 3. Phase 2 had its own protocol and
-    would not have changed the selection, but it departed from that line; this is disclosed in `PHASE2_LOG.md`.
-    Run 4-AD departed from it too: Addendum 6 pre-registered it as an Adaptive Data ablation that can never
-    replace run 3.
+- **27B.** The first pre-registered 27B run (Dec 10) was refused: 27–35B models need at least 10,000 training rows
+  (`PHASE2_LOG.md`). The second (`PHASE2B_SCALING_PROTOCOL.md`, Dec 16) used our 4,216 verified rows plus 5,784
+  platform general-diversity rows.
+  - **Result:** fine-tuned Qwen3.6-27B passes 18 of the 53 ops (16 genuine; base 3, p = 0.0003). It is released
+    as [`Bond789/kerasops-qwen3.6-27b-lora`](https://huggingface.co/Bond789/kerasops-qwen3.6-27b-lora).
+  - **Control:** the base 27B with only its function paths fixed afterwards passes 17. So on real ops,
+    fine-tuning added Keras's layout and contract, not more of what the ops compute (`runs/phase2b_report.md`).
+  - Addendum 2 had said there would be no further training run after run 3. Phases 2 and 2b had their own
+    protocols and select nothing, but they depart from that line; run 4-AD did too (Addendum 6).
   - Growing the verified data, especially tasks built on real library functions, is the next step.
 
 ## Limitations

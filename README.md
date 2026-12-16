@@ -15,15 +15,19 @@ own test suite** on numpy, jax, mlx and openvino.
 - **Real Keras ops:** one greedy answer passes every Keras test for **10 of 53 ops** (base model: 1; p = 0.004).
   On the pre-registered headline, the 32 ops with no upstream fallback, it passes 5 (base: 0; p = 0.06, not
   significant).
-- **Consistent across all 5 training runs** (4 data versions, 2 model sizes): each passes more of the 53 real
-  Keras ops than its own base model (7–12 vs 0–1; 6–11 vs 0–1 counting only genuine fallbacks), and none fails
-  an op its base passed. Strict p ≤ 0.031 for every run and below 0.01 for 4 of 5. The runs share the same 53
-  ops, so this shows consistency, not independent replication. The released model was chosen by a
-  pre-registered rule on synthetic held-out tasks, never on these.
+- **Consistent across all 6 training runs** (4 data versions, 3 model sizes): each passes more of the 53 real
+  Keras ops than its own base model (7–18 vs 0–3; 6–16 counting only genuine fallbacks). Across all six, only
+  one op a base model passed is lost. Strict p ≤ 0.031 for every run; 5 of 6 survive a Bonferroni correction.
+  The runs share the same 53 ops, so this shows consistency, not independent replication. The released 4B
+  model was chosen by a pre-registered rule on synthetic held-out tasks, never on these.
 - **A fresh test found no gain:** on 9 ops that Keras merged after we froze the model (pre-registered; graded
   by the maintainers' new tests), run 3 and the base model each pass 1, both only by calling the native op.
   Pooled with the 53 ops, run 3's gain holds (2 → 11 of 62, p = 0.012). Run 4-AD, our Adaptive Data ablation,
   passes 5 of the 9 (3 genuine; not significant).
+- **A pre-registered 27B tier is our best model on real ops:** 18 of the 53 (16 genuine; base Qwen3.6-27B: 3,
+  p = 0.0003), against run 3's 10. Our control shows what that gain is: the base 27B with only its function
+  paths fixed afterwards passes 17. Fine-tuning taught it Keras's layout and contract, not more of what the ops
+  compute. Adapter: [`Bond789/kerasops-qwen3.6-27b-lora`](https://huggingface.co/Bond789/kerasops-qwen3.6-27b-lora).
 - **Our verifier catches what Keras's tests miss:** our test-blind verifier rejects 2 of those 5 although Keras's tests pass
   them, such as an `arccosh` that uses log2. Sampling 8 answers and keeping one it accepts, the system passes 13
   of the 53 ops and abstains on 35.
@@ -135,6 +139,9 @@ The maintainers' own fallbacks pass all 9 under our harness.
 | Base Qwen3.5-9B | 0 | 0 |
 | Untuned Qwen3.5-397B, as asked *(reference)* | 0 | 0 |
 | Untuned Qwen3.5-397B, function paths fixed afterwards *(post hoc)* | 6 | 6 |
+| Base Qwen3.6-27B *(27B tier's base)* | 0 | 0 |
+| Base Qwen3.6-27B, function paths fixed afterwards *(post hoc)* | 3 | 3 |
+| 27B tier (fine-tuned) | 5 | 2 |
 
 - **No gain for the selected model:** run 3 against base, 1 vs 1 (p = 1).
 - **Near misses:** run 3 passes 112 of 114 isin tests and 24 of 26 isposinf tests, and its percentile fails only
@@ -147,6 +154,34 @@ The maintainers' own fallbacks pass all 9 under our harness.
 - **Not run:** runs 1, 2a and 2b, because their unpublished adapters were not attached in the Kaggle session.
 
 Details: [`runs/fresh_report.md`](runs/fresh_report.md).
+
+### 27B tier (pre-registered, separate; [`PHASE2B_SCALING_PROTOCOL.md`](PHASE2B_SCALING_PROTOCOL.md))
+AutoScientist fine-tuned Qwen3.6-27B on our 4,216 verified rows plus 5,784 platform general-diversity rows (run
+`12d2388c`; LoRA r 32, 3 epochs). It was graded exactly like run 4-AD. It selects nothing; run 3 stays the headline.
+
+| | Base 27B (as asked) | Base 27B, paths fixed afterwards *(post hoc)* | **27B tier** | Run 3 (4B) |
+|---|---:|---:|---:|---:|
+| 53 real Keras ops, strict | 3 | 17 | **18** | 10 |
+| ... genuine | 3 | 17 | **16** | 8 |
+| ... clean queue (32) | 1 | 11 | **10** | 5 |
+| ... also accepted by our verifier | 3 | 16 | **15** | 6 |
+| Held-out v2 (103) | 17 | 43 | **98** | 91 |
+
+- **Pre-registered comparison:** base → fine-tuned 3 → 18 on the 53 ops (+16/−1, p = 0.0003); clean queue
+  1 → 10 (p = 0.012).
+- **What the gain is:** against the paths-fixed base, +9/−8 (p = 1).
+  - Fine-tuning removed invented paths (28 → 5) and rambling, cut-off answers (14 → 1).
+  - 29 of its 35 failures are still wrong logic.
+  - On synthetic held-out tasks it added far more than paths: 43 → 98.
+- **Against run 3** (descriptive; different base models): 15 vs 6 answers that pass both Keras's tests and our
+  verifier (p = 0.012).
+- **Deviations, disclosed in [`PHASE2B_LOG.md`](PHASE2B_LOG.md):**
+  - batch 16 instead of 8, for time;
+  - two A100s;
+  - grading interrupted once and resumed.
+- **AutoScientist's win rate:** 0.43, the lowest of our 6 runs, for the model that does best on real ops.
+
+Full report, with the analyses declared before any 27B answer existed: [`runs/phase2b_report.md`](runs/phase2b_report.md).
 
 ### Controls
 A much larger model, and fixing function paths afterwards (same prompts and grading; details in [`REFERENCE_RESULT.md`](REFERENCE_RESULT.md)).
@@ -190,7 +225,7 @@ A much larger model, and fixing function paths afterwards (same prompts and grad
 - **Findings:** two blind spots in Keras's tests, and an open Keras bug reproduced and patched (patch authored
   outside the model, with Claude; not model output).
 - **All three Adaption tools used:**
-  - AutoScientist: 5 runs (the fifth, run 4-AD, an Adaptive Data ablation), plus a pre-registered 27B attempt;
+  - AutoScientist: 6 runs, five at 4B/9B (the fifth, run 4-AD, an Adaptive Data ablation) and a pre-registered 27B tier;
   - Visualize: 5 charts and a row lookup;
   - Adaptive Data: a gated 300-row pilot, then all 2,298 training rows for run 4-AD (85% of code rewrites verified).
 
@@ -225,14 +260,16 @@ A much larger model, and fixing function paths afterwards (same prompts and grad
   only one op: 7/53, against verified@8's 13/53 (`REPAIR_RESULT.md`). Run 3 mostly repeats its code when shown
   an error. The training data predicts this: its repair rows fix small, planted bugs, and in them the broken
   code is a median 93% similar to the fix.
-- **Scaling up.** We pre-registered a 27B run on the same data (`PHASE2_SCALING_PROTOCOL.md`). AutoScientist
-  refused before any run was created, because 27–35B models need at least 10,000 training rows. Ours has
-  2,298 rows.
-  - The only larger model it accepted, gpt-oss-20b, is a different model family, so it could not be a
-    one-variable test. We did not run it.
-  - The next step is more verified data, especially tasks built on real library functions (`PHASE2_LOG.md`).
-  - A disclosure: Addendum 2 had said there would be no further training run after run 3. Phase 2 had its own
-    protocol and would not have changed the selection, but it did depart from that line (`PHASE2_LOG.md`).
+- **Scaling up.** On Dec 10 AutoScientist refused a pre-registered 27B run, because 27–35B models need at least
+  10,000 training rows and we had 2,298 (`PHASE2_LOG.md`).
+  - On Dec 16 we pre-registered a second attempt (`PHASE2B_SCALING_PROTOCOL.md`): our 4,216 verified rows plus
+    5,784 platform general-diversity rows, with domain rows (unverified Keras code) still at 0.
+  - Fine-tuned Qwen3.6-27B passes 18 of the 53 ops (base: 3), as many as the 397B with paths fixed.
+  - But the base 27B with paths fixed passes 17, so on real ops fine-tuning's contribution is Keras's layout and
+    contract (`runs/phase2b_report.md`). Knowing what each op computes still has to come from the base model, or
+    from more real-API training data.
+  - A disclosure: Addendum 2 had said there would be no further training run after run 3. Phases 2 and 2b had
+    their own protocols and select nothing, but they depart from that line (`PHASE2_LOG.md`, `PHASE2B_LOG.md`).
 - **Synthetic vs real ops.** Run 3 solves 88% of held-out synthetic tasks but 19% of real Keras ops. 35 of its
   43 real-op failures are logic errors. By our reading of each op's first failing test:
   - 16 are shape, axis or indexing errors;
@@ -243,9 +280,10 @@ A much larger model, and fixing function paths afterwards (same prompts and grad
   The mostly synthetic training data covers these real-API rules thinly ([dataset card](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops)).
 
 ## How Adaption was used
-- **AutoScientist:** 5 SFT LoRA runs (4B and 9B; data v2 → v3 → v4, then v4 plus Adaptive Data for the run 4-AD
-  ablation). We fixed LoRA and loss on answers only. AutoScientist chose the rest, and it chose differently per run
-  (`runs/run*_adaption_result.json`). A pre-registered run at 27B was refused for dataset size.
+- **AutoScientist:** 6 SFT LoRA runs (4B, 9B and 27B; data v2 → v3 → v4, then v4 plus Adaptive Data for the run
+  4-AD ablation, and that plus 5,784 platform general-diversity rows for the 27B tier). We fixed LoRA and loss on
+  answers only. AutoScientist chose the rest, and it chose differently per run (`runs/run*_adaption_result.json`,
+  `PHASE2B_LOG.md`).
 - **Visualize:** 5 charts of the training data and a row lookup, each checked against the CSV (`visualize/`).
 - **Adaptive Data:** a pre-registered 300-row pilot, then the full training set (run 4-AD).
   - Adaption's grade for the data rose from D to A.
@@ -346,7 +384,7 @@ prompt = json.loads(open("data/tasks_eval_v2.jsonl").readline())["prompt"]  # an
   - the withdrawn `cross`, `arccosh` and `rgb_to_grayscale` patches;
   - the Adaptive Data gate;
   - repair@4;
-  - the refused 27B run;
+  - the refused 27B run, and the 27B tier's real-op gain matching what fixing its function paths does;
   - the fresh test: no gain for run 3 on 9 ops Keras merged after our freeze.
 - **History:** `docs/RESEARCH_LOG.md` (working log through Dec 9) and `RUN_COMPARISON.md`.
 

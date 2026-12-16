@@ -35,10 +35,18 @@ DATASET_FILES = [
     "runs/verified8_report.json", "runs/repair_report_r3.json", "runs/repair_report_base4b.json",
     "runs/completions_v8_r3_selected.summary.json", "runs/completions_v8_base4b_selected.summary.json",
     "runs/completions_repair_r3_selected.summary.json", "runs/completions_repair_base4b_selected.summary.json",
+    # Dec 16: fresh test (addendum 7), 27B tier (Phase 2b), upstream checks
+    "data/tasks_fresh.jsonl", "runs/fresh_report.md", "runs/fresh_report.json", "runs/fresh_test_ids.txt",
+    "runs/fresh_generation_summary.json", "runs/fresh_control_sweep.json",
+    "runs/phase2b_report.md", "runs/phase2b_report.json", "runs/probe_27b.txt",
+    "runs/env_base27b.json", "runs/env_r27b.json",
+    "runs/passthrough_audit_r4ad.json", "runs/passthrough_audit_r4ad.md",
+    "runs/sinc_r3_vs_pr24627_tests.summary.json",
 ]
 DATA_DIRS = ["data/repair"]   # repair@4 prompts, every round
 CODE_DIRS = ["scripts", "release"]
-NOTEBOOKS = ["kaggle_reproduce.ipynb", "kaggle_publish.ipynb", "kaggle_verifier.ipynb", "kaggle_batch_4ad.ipynb"]
+NOTEBOOKS = ["kaggle_reproduce.ipynb", "kaggle_publish.ipynb", "kaggle_verifier.ipynb", "kaggle_batch_4ad.ipynb",
+             "kaggle_fresh.ipynb"]
 
 
 def stage_dataset(tmp):
@@ -77,7 +85,8 @@ def stage_dataset(tmp):
               "SELECTION_PROTOCOL_ADDENDUM_3.md", "ADAPTIVE_DATA_STUDY.md", "SELECTION_PROTOCOL_ADDENDUM_4.md",
               "MODEL_CARD.md", "KAGGLE_MODEL_DESCRIPTION.md", "LICENSE",
               "REPAIR_RESULT.md", "PHASE2_SCALING_PROTOCOL.md", "PHASE2_LOG.md", "SELECTION_PROTOCOL_ADDENDUM_5.md", "REFERENCE_RESULT.md",
-              "POSTHOC_PLAN_2.md", "SELECTION_PROTOCOL_ADDENDUM_6.md"]:
+              "POSTHOC_PLAN_2.md", "SELECTION_PROTOCOL_ADDENDUM_6.md", "SELECTION_PROTOCOL_ADDENDUM_7.md",
+              "PHASE2B_SCALING_PROTOCOL.md", "PHASE2B_ADDENDUM_1.md", "PHASE2B_LOG.md"]:
         if (ROOT / f).exists():
             shutil.copy2(ROOT / f, out / f)
     if (ROOT / "docs").exists():

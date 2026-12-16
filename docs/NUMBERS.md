@@ -80,8 +80,9 @@ Strict passes and native passthroughs:
 | Run 3 | v4 | Base 4B | 1 -> 10 | 0 | 0.0039 | 1 -> 8 | 0.016 |
 | Run 2b | v3 | Base 9B | 0 -> 12 | 0 | 0.00049 | 0 -> 11 | 0.00098 |
 | Run 4-AD | v4 + Adaptive Data | Base 4B | 1 -> 9 | 0 | 0.0078 | 1 -> 8 | 0.016 |
+| 27B tier | v4 + Adaptive Data + 5,784 general rows | Base 27B | 3 -> 18 | 1 | 0.00028 | 3 -> 16 | 0.00098 |
 
-Exact two-sided McNemar. Largest strict p over the 5 runs: 0.031; 4 of 5 are below 0.01 (Bonferroni over 5 runs: 0.05/5 = 0.01). The runs share the same 53 ops, overlapping training data (4 data versions) and, for 4 of them, the same base model, so they show consistency across training runs; they are not independent replications.
+Exact two-sided McNemar. Largest strict p over the 6 runs: 0.031; 5 of 6 are below the Bonferroni threshold for 6 runs (0.05/6 = 0.0083). The runs share the same 53 ops, overlapping training data and, for 4 of them, the same base model, so they show consistency across training runs; they are not independent replications.
 
 ## Fresh test: 9 ops Keras merged after our Dec 7 pin (addendum 7; pre-registered)
 
@@ -93,9 +94,13 @@ Exact two-sided McNemar. Largest strict p over the 5 runs: 0.031; 4 of 5 are bel
 | Base 9B | 0 | 0 | - |
 | 397B as asked | 0 | 0 | - |
 | 397B, paths fixed (post hoc) | 6 | 6 | - |
+| Base 27B | 0 | 0 | - |
+| Base 27B, paths fixed (post hoc) | 3 | 3 | - |
+| 27B tier | 5 | 2 | isneginf, isposinf, searchsorted |
 
 - r3 vs base4b: strict 1 -> 1 (p = 1); genuine 0 -> 0 (p = 1)
 - r4ad vs base4b: strict 1 -> 5 (p = 0.12); genuine 0 -> 3 (p = 0.25)
+- r27b vs base27b: strict 0 -> 5 (p = 0.062); genuine 0 -> 2 (p = 0.5)
 - Pooled 53 + 9 = 62 ops, run 3 vs base 4B (pre-registered secondary): 2 -> 11 (p = 0.012)
 
 ## Large-model reference (addendum 5), run 4-AD (addendum 6) and base 4B with paths fixed (post-hoc plan 2); descriptive
