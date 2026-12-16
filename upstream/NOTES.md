@@ -80,3 +80,6 @@ KerasOps project; it is not model output.
 - **The fix the bot asks for:** open an issue for the change, have a maintainer approve and assign it, link it
   with `Fixes #…`, then mark the PR ready for review. That needs a maintainer, so the cards say "awaiting
   maintainer approval".
+- **Dec 17, ~00:45 IST:** Dhiraj opened [keras-team/keras#24656](https://github.com/keras-team/keras/issues/24656)
+  for the change, asking a maintainer to approve it and assign it to him (AI use disclosed), and added `Fixes #24656`
+  to #24655's description.

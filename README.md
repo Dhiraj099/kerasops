@@ -55,7 +55,7 @@ minutes on a free CPU) · [reproduce the results](https://www.kaggle.com/code/dh
 |---|---|
 | Improvement over baseline | [Results](#results) and [Controls](#controls), with intervals and paired tests |
 | Dataset | [Dataset card](https://huggingface.co/datasets/Bond789/kerasops-backend-agnostic-ops): 643 synthetic tasks, each run on 4 backends before any row was written; leakage-checked |
-| Real-world impact | `sinc` matching a later maintainer PR; an upstream test fix, [keras-team/keras#24655](https://github.com/keras-team/keras/pull/24655) ([upstream notes](upstream/NOTES.md)); [Keras patches](patches/INDEX.md) that apply to Keras master; [verifier notebook](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) |
+| Real-world impact | `sinc` matching a later maintainer PR; an upstream test fix, [keras-team/keras#24655](https://github.com/keras-team/keras/pull/24655) with issue [#24656](https://github.com/keras-team/keras/issues/24656) ([upstream notes](upstream/NOTES.md)); [Keras patches](patches/INDEX.md) that apply to Keras master; [verifier notebook](https://www.kaggle.com/code/dhirajmatam/kerasops-verifier) |
 | Use of Adaption | [How Adaption was used](#how-adaption-was-used): AutoScientist, Visualize, an Adaptive Data study, hosted inference |
 | Open release | 4B adapter and merged weights on [Hugging Face](https://huggingface.co/Bond789/kerasops-qwen3.5-4b-lora) and [Kaggle](https://www.kaggle.com/models/dhirajmatam/kerasops-qwen3.5-4b); the [27B adapter](https://huggingface.co/Bond789/kerasops-qwen3.6-27b-lora); every completion and grade |
 
